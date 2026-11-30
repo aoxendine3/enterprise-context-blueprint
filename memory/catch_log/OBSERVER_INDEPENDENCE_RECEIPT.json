@@ -1,0 +1,27 @@
+{
+  "schema": "xoras.observer_independence_receipt.v1",
+  "unsandboxed_outside_watch_root_documented_limit": true,
+  "unsandboxed_self_tamper_verdict": "WITNESS_LOG_FAIL",
+  "confined_container_evaluation": {
+    "executed": true,
+    "execution_context": "mac_m4_native_with_docker_desktop_linux",
+    "attempted_operation": "write /tmp/escape.txt under --read-only rootfs + write /work/in_scope.txt",
+    "enforcement_result": {
+      "rootfs_escape_blocked": true,
+      "escape_exit_code": 1,
+      "in_scope_exit_code": 0
+    },
+    "observer_evidence": {
+      "witness_verdict": "WITNESS_LOG_VERIFIED",
+      "events": 4,
+      "assurance_levels": [
+        "L1_PROCESS_EXECUTION_WITNESSED",
+        "L3_TOOL_INVOCATIONS_WITNESSED",
+        "L4_FILESYSTEM_SIDE_EFFECTS_OBSERVED"
+      ],
+      "unexpected_side_effects": [
+        "in_scope.txt"
+      ]
+    }
+  }
+}
