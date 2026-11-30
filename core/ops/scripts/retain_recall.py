@@ -208,6 +208,7 @@ def recall_with_vault(query: str, limit: int = 5, journal: Path = None) -> dict:
     vault_dir = ROOT / "data_center" / "research" / "lancedb_vault"
     lancedb_hits = []
     lancedb_available = False
+    lancedb_error = None
     if vault_dir.is_dir():
         try:
             import lancedb  # type: ignore
@@ -226,12 +227,13 @@ def recall_with_vault(query: str, limit: int = 5, journal: Path = None) -> dict:
                         lancedb_hits.append({"table": tname, "score": overlap, "preview": text[:240]})
             lancedb_hits.sort(key=lambda r: r["score"], reverse=True)
             lancedb_hits = lancedb_hits[:limit]
-        except Exception:
-            pass
+        except Exception as exc:
+            lancedb_error = f"{type(exc).__name__}: {exc}"
     return {
         "gamma_hits": gamma_hits,
         "lancedb_hits": lancedb_hits,
         "lancedb_available": lancedb_available,
+        "lancedb_error": lancedb_error,
     }
 
 
