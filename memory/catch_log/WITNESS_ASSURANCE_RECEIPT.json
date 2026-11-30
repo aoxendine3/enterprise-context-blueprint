@@ -1,0 +1,17 @@
+{
+  "schema": "xoras.witness_assurance_receipt.v1",
+  "verdict": "WITNESS_ASSURANCE_PASS",
+  "separate_process_verification": {
+    "verdict": "WITNESS_LOG_VERIFIED",
+    "events": 2,
+    "head_hash": "9e886c1c0acf428e93335c970847fac4695896d5bd7529fd2c46877cd2ec4748",
+    "errors": []
+  },
+  "observed_capabilities": [
+    "OutOfProcessWitness append-only flock + fsync JSONL stream",
+    "Actual OS subprocess TOOL_START -> TOOL_END + exit code + stdout/stderr SHA-256",
+    "8-thread concurrent serialization without torn lines",
+    "Crash recovery detection (incomplete TOOL_START and truncated JSONL tail)"
+  ],
+  "explicit_unobserved_boundary": "OutOfProcessWitness observes tools invoked through run_witnessed_subprocess() / wrap_tool(). Raw OS syscalls executed directly by an unconfined process outside the wrapper require kernel-level Seccomp/BPF or container namespace enforcement."
+}
