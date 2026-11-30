@@ -1,10 +1,15 @@
 """
 XORAS Dart DB — durable HexCell transition store for DART
 =========================================================
+DART = Data Accounts Reverse/Recall Tracking: a retrospective state-accounting,
+historical recall, and checkpoint-based state recovery subsystem (distinct from
+external/commercial project-management or task-coordination tools).
+
 Hot path: 4096 x 512 HexCell ring (DartMemoryManager).
 Durable path: append-only WAL + epoch Merkle spine + SQLite cold spill.
 Rollback: named checkpoints + hooks into sovereign_rollback_manager so
-safe points stay current as the DB advances.
+safe points stay current as the DB advances (recalling a historical state and
+restoring the entire system to that state are distinct operations).
 
 Contract (unchanged from DART):
   record / recall_backlog(LIFO) / monotonic sequence / Stage 1 Wake.

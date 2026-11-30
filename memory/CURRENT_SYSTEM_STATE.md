@@ -120,11 +120,13 @@
 ---
 
 ## 4.6 DART Architecture (Data Accounts Reverse/Recall Tracking)
-- **Hot engine:** `core/memory/dart_ring_buffer.py` (4096 × 512 HexCell LIFO ring).
-- **Durable engine (ACTIVE):** `core/memory/dart_db.py` → `memory/tri_brain/dart_db/`
-  - WAL (`wal.jsonl`), Merkle epochs (`merkle_epochs.jsonl`), SQLite cold spill (`cold.sqlite`).
-  - Local checkpoints under `dart_db/checkpoints/` + sovereign snapshot/promote (safe points stay current).
-- **Stage 1 Wake:** `recall_backlog(limit=50)` LIFO; deep wake via `recall_sequence_range`.
+- **Technical Purpose:** Retrospective state-accounting, historical recall, and checkpoint-based state recovery subsystem. DART records how an agent or system arrived at its current state, preserves transition history, and supports recovery through durable checkpoints.
+- **Disambiguation (Non-Claims):** XORAS **DART** (*Data Accounts Reverse/Recall Tracking*) is **not** a team project-management, task-delegation, or workflow-coordination workplace (and is unrelated to external commercial "Dart" / "Dart AI" task-management products). Its governing questions are: *where did the system come from, what happened between then and now, what is its current recorded state, what historical state can be retrieved, and can a previous checkpoint be restored?*
+- **Four Distinct Sub-Concepts:**
+  1. **State Provenance:** Monotonic sequence tracking, 512-byte `HexCell` transition records, and capability-lattice access control (`PUBLIC < INTERNAL < RESTRICTED < SEALED`).
+  2. **Event History:** Append-only WAL (`wal.jsonl`), Merkle epochs (`merkle_epochs.jsonl`), and SQLite cold spill (`cold.sqlite`).
+  3. **Retrospective Recall:** `4,096 × 512` `HexCell` hot LIFO ring (`core/memory/dart_ring_buffer.py`), `recall_backlog(limit=50)` for Stage 1 Wake, and `recall_sequence_range`.
+  4. **Checkpoint Recovery:** Durable checkpoints under `dart_db/checkpoints/` (`core/memory/dart_db.py` → `memory/tri_brain/dart_db/`) + sovereign snapshot/promote. *Recalling an earlier state and restoring the entire system to that state are distinct operations governed by the recovery scope.*
 - **Formal Verification:** Z3 UNSAT on reverse-order violation (`DART_RETROSPECTIVE_RECALL_RECEIPT.json`).
 - **Dart DB Acceptance:** `memory/catch_log/DART_DB_ACCEPTANCE_RECEIPT.json` (`VERIFIED_DART_DB_ACCEPTANCE`).
 - **Orchestrator:** `agents/orchestrator/model_orchestrator.py` records into Dart DB when online.

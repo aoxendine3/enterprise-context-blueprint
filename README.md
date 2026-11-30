@@ -127,7 +127,9 @@ MTPO is the concurrency model for long-horizon autonomous workloads. Rather than
 
 The **REASONS Canvas** compiles intent into a version-controlled engineering spec (Requirements, Entities, Approach, Structure, Operations, Norms, Safeguards) that the Conductor turns into a DAG intent graph; cyclic or ambiguous plans halt before execution. The **MARS Framework** decouples execution from validation through an independent Observer-Critic and a four-layer mechanical gate: AST/lint verification; agentic SAST and Ed25519 envelope checks; ASAN/TSAN sandbox compilation; and functional correctness with an 80% test-coverage floor. These are the discipline behind the production gates, not a separate marketing claim.
 
-### DART cage (capability lattice)
+### DART (Data Accounts Reverse/Recall Tracking) & Capability Lattice
+
+XORAS **DART** (*Data Accounts Reverse/Recall Tracking*) is a retrospective state-accounting, historical recall, and checkpoint-based state recovery subsystem—spanning **state provenance** (monotonic sequences and `512`-byte `HexCell` records), **event history** (append-only WAL, Merkle epochs, SQLite cold storage), **retrospective recall** (`4,096`-cell LIFO hot ring via `recall_backlog()` and `recall_sequence_range()`), and **checkpoint recovery** (durable checkpoints and rollback integration, where recalling an earlier state and restoring the entire system to that state are distinct operations governed by recovery scope). It is **not** a team project-management, task-delegation, or workflow-coordination workplace (unrelated to commercial "Dart" / "Dart AI" task-management products).
 
 The DART durable substrate carries a capability lattice `PUBLIC < INTERNAL < RESTRICTED < SEALED` at record time. Recall is filtered by caller clearance: higher-tainted cells never surface to lower callers, legacy rows fail closed to `RESTRICTED`, and a Z3 proof (`core/ops/security/cage_containment.smt2`, `unsat`) establishes that no path carries `SEALED` data to an egress-capable cell without a verified downgrade. Acceptance is receipted in `memory/catch_log/DART_CAGE_LATTICE_RECEIPT.json`.
 
