@@ -1,8 +1,15 @@
 {
-  "schema": "xoras.doc_truth_audit.v1",
-  "timestamp_utc": "2026-11-30T18:17:54Z",
+  "schema": "xoras.doc_truth_audit.v2",
+  "timestamp_utc": "2026-11-30T18:36:25Z",
   "verdict": "DOC_TRUTH_PASS",
-  "active_docs_scanned": 287,
+  "expected_version": "5.0.0-rc.1",
+  "active_docs_scanned": 289,
+  "non_md_surfaces_scanned": 15,
   "v4_violations": [],
-  "broken_public_links": []
+  "broken_public_links": [],
+  "obsolete_clone_slugs": [],
+  "version_mismatches": [],
+  "receipt_mismatches": [],
+  "classification_gaps": [],
+  "external_urls_count": 17
 }
