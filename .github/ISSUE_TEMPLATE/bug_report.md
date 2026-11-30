@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Create a report to help us improve UPGP v4.0 Ultra
+about: Create a report to help us improve UPGP v5.0 Ultra / Agent Notary
 title: '[BUG]: '
 labels: bug
 assignees: ''

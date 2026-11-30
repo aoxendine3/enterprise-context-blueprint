@@ -1,0 +1,8 @@
+{
+  "schema": "xoras.doc_truth_audit.v1",
+  "timestamp_utc": "2026-11-30T18:17:54Z",
+  "verdict": "DOC_TRUTH_PASS",
+  "active_docs_scanned": 287,
+  "v4_violations": [],
+  "broken_public_links": []
+}
