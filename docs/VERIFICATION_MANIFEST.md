@@ -48,6 +48,15 @@ git clone https://github.com/aoxendine3/enterprise-context-blueprint.git
 cd enterprise-context-blueprint
 bash ops/scripts/reproduce_all.sh
 python3 core/ops/benchmarks/maximum_verification_gauntlet.py
+python3 core/ops/scripts/verify_bundle_independent.py
+```
+
+### A2. Browser-Independent Bundle Verification (Outside Cockpit JS)
+An external reviewer can verify `workspaces/telemetry_cockpit/dist/evidence-bundle.json` against the pinned public key `identity/cockpit_bundle_pub.pem` without trusting any browser JavaScript:
+```bash
+python3 core/ops/scripts/verify_bundle_independent.py \
+  --bundle workspaces/telemetry_cockpit/dist/evidence-bundle.json \
+  --pub-pem identity/cockpit_bundle_pub.pem
 ```
 
 ### B. Linux Container Reproduction (Exact Image Digest)
