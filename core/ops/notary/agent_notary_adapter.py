@@ -336,9 +336,9 @@ class WorkspaceSideEffectObserver:
 class SQLiteSideEffectObserver:
     """
     Non-filesystem database side-effect observer for SQLite databases.
-    Snapshots table schemas and deterministic row-order digests before & after
-    execution, producing L4_DB_SIDE_EFFECTS_OBSERVED evidence distinct from
-    filesystem snapshots.
+    Snapshots table schemas, deterministic row-order digests, PRAGMA metadata,
+    WAL activity (-wal), and DB inode/file digest before & after execution,
+    producing L4_DB_SIDE_EFFECTS_OBSERVED evidence distinct from filesystem snapshots.
     """
 
     def __init__(self, db_paths: List[Path]):
@@ -352,8 +352,18 @@ class SQLiteSideEffectObserver:
             if not dbp.is_file():
                 state[str(dbp)] = {"exists": False, "tables": {}}
                 continue
+            st = os.lstat(dbp)
+            wal_path = Path(str(dbp) + "-wal")
+            wal_info: Dict[str, Any] = {"exists": wal_path.is_file()}
+            if wal_path.is_file():
+                wbytes = wal_path.read_bytes()
+                wal_info["size"] = len(wbytes)
+                wal_info["sha256"] = _sha256_hex(wbytes)
             conn = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True)
             try:
+                schema_ver = conn.execute("PRAGMA schema_version").fetchone()[0]
+                user_ver = conn.execute("PRAGMA user_version").fetchone()[0]
+                journal_mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
                 tables: Dict[str, Any] = {}
                 cur = conn.execute(
                     "SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
@@ -366,7 +376,16 @@ class SQLiteSideEffectObserver:
                         "row_count": len(rows),
                         "rows_sha256": _sha256_hex(_canonical(row_hashes)),
                     }
-                state[str(dbp)] = {"exists": True, "tables": tables}
+                state[str(dbp)] = {
+                    "exists": True,
+                    "db_ino": st.st_ino,
+                    "db_file_sha256": _sha256_hex(dbp.read_bytes()),
+                    "schema_version": schema_ver,
+                    "user_version": user_ver,
+                    "journal_mode": journal_mode,
+                    "wal": wal_info,
+                    "tables": tables,
+                }
             finally:
                 conn.close()
         return state
@@ -374,9 +393,31 @@ class SQLiteSideEffectObserver:
     @staticmethod
     def diff(before: Dict[str, Any], after: Dict[str, Any]) -> Dict[str, Any]:
         mutations: List[Dict[str, Any]] = []
+        file_replaced: List[Dict[str, Any]] = []
+        wal_changed: List[Dict[str, Any]] = []
+        schema_changed: List[Dict[str, Any]] = []
         for dbp in sorted(set(before.keys()) | set(after.keys())):
-            b_tables = (before.get(dbp) or {}).get("tables", {})
-            a_tables = (after.get(dbp) or {}).get("tables", {})
+            b_db = before.get(dbp) or {}
+            a_db = after.get(dbp) or {}
+            if b_db.get("db_ino") != a_db.get("db_ino") or (
+                b_db.get("db_file_sha256") != a_db.get("db_file_sha256")
+                and b_db.get("tables") == a_db.get("tables")
+            ):
+                file_replaced.append({
+                    "db": dbp,
+                    "before_ino": b_db.get("db_ino"),
+                    "after_ino": a_db.get("db_ino"),
+                })
+            if b_db.get("wal") != a_db.get("wal"):
+                wal_changed.append({"db": dbp, "before": b_db.get("wal"), "after": a_db.get("wal")})
+            if b_db.get("schema_version") != a_db.get("schema_version"):
+                schema_changed.append({
+                    "db": dbp,
+                    "before_schema_version": b_db.get("schema_version"),
+                    "after_schema_version": a_db.get("schema_version"),
+                })
+            b_tables = b_db.get("tables", {})
+            a_tables = a_db.get("tables", {})
             for tbl in sorted(set(b_tables.keys()) | set(a_tables.keys())):
                 if b_tables.get(tbl) != a_tables.get(tbl):
                     mutations.append({
@@ -389,7 +430,10 @@ class SQLiteSideEffectObserver:
             "before_db_sha256": _sha256_hex(_canonical(before)),
             "after_db_sha256": _sha256_hex(_canonical(after)),
             "mutations": mutations,
-            "total_db_mutations": len(mutations),
+            "file_replaced": file_replaced,
+            "wal_changed": wal_changed,
+            "schema_changed": schema_changed,
+            "total_db_mutations": len(mutations) + len(file_replaced) + len(wal_changed) + len(schema_changed),
         }
 
 
@@ -503,11 +547,12 @@ class OutOfProcessWitness:
         self,
         archive_dir: Path,
         signing_key: Optional[ed25519.Ed25519PrivateKey] = None,
+        epoch_seq: Optional[int] = None,
     ) -> Dict[str, Any]:
         """
         Verify current log (fail-closed), archive raw events, and rotate log
-        anchored to the archived epoch's Merkle root, head hash, and optional
-        Ed25519 trust-anchor signature.
+        anchored to the archived epoch's Merkle root, head hash, monotonic
+        epoch_seq, and optional Ed25519 trust-anchor signature.
         """
         rep = verify_witness_log(self.log_path)
         if rep["verdict"] != "WITNESS_LOG_VERIFIED":
@@ -515,7 +560,10 @@ class OutOfProcessWitness:
         raw_lines = [ln for ln in self.log_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
         events = [json.loads(ln) for ln in raw_lines]
         if not events:
-            return {"compacted": 0, "merkle_root": GENESIS_HASH}
+            return {"compacted": 0, "merkle_root": GENESIS_HASH, "epoch_seq": 0}
+        if epoch_seq is None:
+            prev_epoch_seq = int(events[0].get("epoch_seq", 0)) if events[0].get("phase") == "EPOCH_ANCHOR" else 0
+            epoch_seq = prev_epoch_seq + 1
         merkle_root = self._merkle_root([ev["event_hash"] for ev in events])
         head_hash = events[-1]["event_hash"]
         next_seq = int(events[-1]["seq"]) + 1
@@ -535,6 +583,7 @@ class OutOfProcessWitness:
             "output_sha256": head_hash,
             "exit_code": 0,
             "prev_hash": head_hash,
+            "epoch_seq": int(epoch_seq),
             "epoch_merkle_root": merkle_root,
             "archived_count": len(events),
             "archive_file": archive_name,
@@ -547,6 +596,7 @@ class OutOfProcessWitness:
             anchor_spki_sha256 = _sha256_hex(pub_der)
             anchor_sig = signing_key.sign(
                 _canonical({
+                    "epoch_seq": int(epoch_seq),
                     "epoch_merkle_root": merkle_root,
                     "head_hash": head_hash,
                     "archived_count": len(events),
@@ -561,6 +611,7 @@ class OutOfProcessWitness:
         self.log_path.write_text(json.dumps(anchor_ev, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
         return {
             "compacted": len(events),
+            "epoch_seq": int(epoch_seq),
             "merkle_root": merkle_root,
             "head_hash": head_hash,
             "archive_file": str(archive_file),
@@ -638,6 +689,10 @@ class OutOfProcessWitness:
         tool_name: Optional[str] = None,
         docker_context: Optional[str] = None,
         mount_dir: Optional[Path] = None,
+        mount_rw: bool = False,
+        read_only_rootfs: bool = False,
+        watch_roots: Optional[List[Path]] = None,
+        expected_paths: Optional[List[Path]] = None,
     ) -> subprocess.CompletedProcess:
         """Run untrusted code inside a hardened, network-disabled, cap-dropped container."""
         docker_cmd = ["docker"]
@@ -650,11 +705,19 @@ class OutOfProcessWitness:
             "--cap-drop=ALL",
             "--security-opt=no-new-privileges",
         ]
+        if read_only_rootfs:
+            docker_cmd.append("--read-only")
         if mount_dir is not None:
-            docker_cmd += ["-v", f"{Path(mount_dir).resolve()}:/work:ro", "-w", "/work"]
+            mode = "rw" if mount_rw else "ro"
+            docker_cmd += ["-v", f"{Path(mount_dir).resolve()}:/work:{mode}", "-w", "/work"]
         docker_cmd.append(image)
         docker_cmd.extend(cmd)
-        return self.run_witnessed_subprocess(docker_cmd, tool_name=tool_name or f"container:{image}")
+        return self.run_witnessed_subprocess(
+            docker_cmd,
+            tool_name=tool_name or f"container:{image}",
+            watch_roots=watch_roots,
+            expected_paths=expected_paths,
+        )
 
 
 def verify_witness_log(
@@ -662,6 +725,7 @@ def verify_witness_log(
     dead_letter_path: Optional[Path] = None,
     archive_dir: Optional[Path] = None,
     expected_anchor_spki_sha256: Optional[str] = None,
+    min_epoch_seq: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Independently verify an OutOfProcessWitness JSONL log (crash/tamper fail-closed)."""
     errors: List[str] = []
@@ -697,6 +761,10 @@ def verify_witness_log(
         if idx == 0 and phase == "EPOCH_ANCHOR":
             expected_seq = int(ev.get("seq", 0))
             expected_prev = str(ev.get("prev_hash", ""))
+            if min_epoch_seq is not None:
+                got_epoch_seq = int(ev.get("epoch_seq", 0))
+                if got_epoch_seq < int(min_epoch_seq):
+                    errors.append(f"EPOCH_ROLLBACK_DETECTED:got={got_epoch_seq}<min={min_epoch_seq}")
             if expected_anchor_spki_sha256 is not None:
                 try:
                     pub_der = base64.b64decode(ev.get("anchor_spki_b64", ""))
@@ -708,6 +776,7 @@ def verify_witness_log(
                         pub_key.verify(
                             sig,
                             _canonical({
+                                "epoch_seq": ev.get("epoch_seq"),
                                 "epoch_merkle_root": ev.get("epoch_merkle_root"),
                                 "head_hash": ev.get("output_sha256"),
                                 "archived_count": ev.get("archived_count"),
