@@ -35,7 +35,7 @@ Every value below is backed by a file in this repository. Where a count may drif
 - **Not GA, and no paying customer.** There has been no paying-customer production deployment, and no claim of operation at an organization's scale is made.
 - **Not independently benchmark-replicated.** No third party has reproduced the results; no independent challenger or witness has signed them.
 - **Not publicly audited.** No public or external audit of the gates or receipts has been performed.
-- **Not a "100% verified" product.** The golden groundedness gate currently passes (`GOLDEN_PASS`, `pass_rate: 96.0` vs the `80.0` floor) but remains blocking on every re-run; the cockpit resolves to `HALTED` while unresolved slots remain.
+- **Not a "100% verified" product.** The golden groundedness gate currently passes (`GOLDEN_PASS`, `pass_rate: 96.0` vs the `80.0` floor) and remains blocking on every re-run; `bash ops/scripts/reproduce_all.sh` must pass on your own checkout before quoting any status.
 - **Not backed by an external audit.** Branch protection and 4 required CI checks are active on `main` (PR #3), but historical local runs are not quoted as fresh — run `bash ops/scripts/reproduce_all.sh` to verify on your machine.
 - **Not the producer of the `xoras.infotech` site.** That is a separate site. This repository publishes its `docs/` tree via `.github/workflows/deploy_pages.yml` to the `enterprise-context-blueprint` GitHub Pages target.
 - **Not a legal opinion.** The dual-license notices describe terms, not advice (see `NOTICE.md`).
@@ -62,7 +62,7 @@ z3 -smt2 -T:30 core/ops/security/cage_containment.smt2   # must print unsat
 bash ops/scripts/verify_sovereign_file_writer.sh
 bash ops/scripts/verify_cockpit.sh
 bash ops/scripts/verify_ci_surface.sh                    # WASM + doc-sync
-python3 core/ops/scripts/verify_golden_groundedness.py   # gate verifier (FAIL today)
+python3 core/ops/scripts/verify_golden_groundedness.py   # blocking floor gate (96.0 >= 80.0)
 python3 scratch/golden_groundedness_harness.py           # fail-closed harness
 
 # 3. Documentation and WASM integrity.
@@ -109,7 +109,7 @@ The executed behavior of `ops/scripts/reality_gate.sh` is the canonical gate gra
 8. Golden groundedness — floor metric (`python3 core/ops/scripts/verify_golden_groundedness.py`).
 9. `world_file.db` lineage witness (`select count(*) from lineage_nodes`).
 
-The current receipt reports `8/9` passed with step 8 as the first failure. The receipt, not any prose count, is authoritative; re-run before quoting a number. WASM and doc-sync are folded into step 7 (CI surface), not separate top-level steps.
+The latest native Mac M4 receipt reports `9/9` passed (`REALITY_GATE_PASS`), while the Linux container run (`CONTAINER_GAUNTLET_RECEIPT.json`) reports `7/9` Reality Gate (`4/6` gauntlet) due to macOS `.dylib` / toolchain portability gaps. The receipt, not any prose count, is authoritative; re-run before quoting a number. WASM and doc-sync are folded into step 7 (CI surface), not separate top-level steps.
 
 **Open documentation discrepancy (not resolvable here):** `AGENTS.md §6.4` describes an older gate set and says the runner "stops at the first failure." That no longer matches the executed graph above, and historical `CHANGELOG.md` entries describe earlier semantics. `AGENTS.md` is outside this document's ownership; aligning it is an open item for its owner.
 
@@ -186,7 +186,7 @@ To avoid conflating historical designs, stubs, and live runtime paths, every sub
 | Component | Status | Execution Path Reality |
 | --- | --- | --- |
 | **Legacy `hippocampus`** | **Legacy** | Historical artifacts only (`core/memory/tri_brain/merkle_registry/legacy_hippocampus_*.json`). Inactive. |
-| **Neon PostgreSQL (`core/ops/cloud/neon_postgres_client.py`)** | **Stubbed** | `execute_sql()` returns a mock success payload without running a live SQL query. |
+| **Neon PostgreSQL (`core/ops/cloud/neon_postgres_client.py`)** | **Fail-Closed Optional** | `execute_sql()` fails closed unless a live `DATABASE_URL` + `psycopg2` driver are configured (no mock success). |
 | **SQLite (`memory/tri_brain/world_file.db`)** | **Live (Beta CAS Ledger)** | Active single-writer, append-only, CAS-versioned checkpoint ledger in `core/ops/scripts/retain_recall.py`. |
 | **Gamma Journal (`memory/agent_logs/knowledge_objects.jsonl`)** | **Live** | Append-only SHA-256 hash-chained Knowledge Object store (`retain_recall.py`). |
 | **LanceDB (`data_center/research/lancedb_vault/`)** | **Live (Local Vault)** | Populated locally (`sovereign_swarm_autoresearch_corpus.lance`) and used by research/embedding scripts; not yet unified into `retain_recall.py` recall. |

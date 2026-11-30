@@ -38,24 +38,44 @@ class SovereignNeonPostgresClient:
 
     def execute_sql(self, query: str, params: Optional[List[Any]] = None) -> Dict[str, Any]:
         """
-        Executes a SQL query against Neon Serverless Postgres.
+        Executes a SQL query against Neon Serverless Postgres, failing closed
+        when no live DSN or SQL driver is available.
         """
-        # HTTP Serverless SQL driver abstraction
-        try:
-            # If psycopg2 or asyncpg or HTTP REST endpoint is present
+        if not self.dsn:
             return {
-                "status": "success",
+                "status": "error",
                 "query": query,
-                "rows_affected": 1,
-                "offline_mock": False
+                "rows_affected": 0,
+                "error": "NO_POSTGRES_DSN_CONFIGURED",
+                "offline_mock": True,
+            }
+        try:
+            import psycopg2  # type: ignore
+            with psycopg2.connect(self.dsn) as conn:
+                with conn.cursor() as cur:
+                    cur.execute(query, params or ())
+                    return {
+                        "status": "success",
+                        "query": query,
+                        "rows_affected": cur.rowcount,
+                        "offline_mock": False,
+                    }
+        except ImportError:
+            return {
+                "status": "error",
+                "query": query,
+                "rows_affected": 0,
+                "error": "NO_POSTGRES_DRIVER_INSTALLED",
+                "offline_mock": True,
             }
         except Exception as e:
             return {
                 "status": "offline_airgap_mode",
                 "query": query,
                 "params": params,
+                "rows_affected": 0,
                 "error": str(e),
-                "offline_mock": True
+                "offline_mock": True,
             }
 
     def log_provenance_record(self, node_id: str, session_id: str, merkle_root: str, sha256_hash: str) -> Dict[str, Any]:

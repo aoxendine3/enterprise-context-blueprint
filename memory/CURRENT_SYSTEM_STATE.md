@@ -39,7 +39,7 @@
 | Component | Classification | Actual Execution Path / Ground Truth |
 |---|---|---|
 | **Legacy `hippocampus`** | **Legacy / Retired** | Historical registry artifacts only (`core/memory/tri_brain/merkle_registry/legacy_hippocampus_*.json`). Not the active coordinator. |
-| **Neon PostgreSQL (`core/ops/cloud/neon_postgres_client.py`)** | **Stubbed** | `SovereignNeonPostgresClient.execute_sql()` returns a hardcoded `{"status": "success", ...}` response without executing SQL against a Postgres database. |
+| **Neon PostgreSQL (`core/ops/cloud/neon_postgres_client.py`)** | **Fail-Closed Optional Cloud Sink** | `SovereignNeonPostgresClient.execute_sql()` fails closed (`NO_POSTGRES_DSN_CONFIGURED` / `NO_POSTGRES_DRIVER_INSTALLED`) unless `DATABASE_URL` and `psycopg2` are present. |
 | **SQLite (`memory/tri_brain/world_file.db`)** | **Live (Beta CAS Ledger)** | Active single-writer, append-only, CAS-versioned (`step` monotonic), hash-chained checkpoint ledger in `core/ops/scripts/retain_recall.py`. Retained deliberately as the local transactional Beta ledger, not the whole memory fabric. |
 | **Gamma Journal (`memory/agent_logs/knowledge_objects.jsonl`)** | **Live** | Append-only SHA-256 hash-chained Knowledge Object journal (`retain_recall.py distill / verify / recall / retract`). |
 | **LanceDB (`data_center/research/lancedb_vault/`)** | **Live (Populated Local Vault)** | Populated locally (`sovereign_swarm_autoresearch_corpus.lance`), exercised by `core/ops/scripts/lancedb_demo_create.py`, `multitask_orchestrator.py`, `generate_embeddings.py`, and `live_quad_research_engine.py`. Not yet the unified recall path inside `retain_recall.py`. |
