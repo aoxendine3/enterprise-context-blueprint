@@ -12,13 +12,18 @@ bash ops/scripts/reality_gate.sh
 echo "[2/3] Running identical-workload Blackboard + MCP head-to-head..."
 python3 core/ops/benchmarks/blackboard_mcp_head_to_head.py
 
-echo "[3/3] Running head-to-head, memory, fuzz, Windows client, and voice suites..."
+echo "[3/4] Running browser-independent Agent Notary bundle verifier..."
+python3 core/ops/scripts/verify_bundle_independent.py
+
+echo "[4/4] Running head-to-head, memory, fuzz, doc-truth, verifier, Windows client, and voice suites..."
 python3 -m pytest -q \
   tests/test_blackboard_mcp_head_to_head.py \
   tests/test_retain_recall.py \
   tests/test_retain_recall_fuzz.py \
   tests/test_windows_sovereign_client.py \
   tests/test_collective_report_voice.py \
-  tests/test_upstream_claim_gate.py
+  tests/test_upstream_claim_gate.py \
+  tests/test_verify_bundle_independent.py \
+  tests/test_doc_truth_audit.py
 
-echo "REPRODUCE_ALL_PASS: Reality Gate (9/9), Blackboard+MCP head-to-head, and all targeted suites verified."
+echo "REPRODUCE_ALL_PASS: Reality Gate (9/9), Blackboard+MCP head-to-head, independent bundle verifier, and all targeted suites verified."
