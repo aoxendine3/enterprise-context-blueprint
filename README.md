@@ -265,7 +265,29 @@ The root `version.json` is the machine-readable version SSOT. `data/version.json
 - **No public audit** of gates or receipts.
 - **Doc-sync script header drift.** `core/ops/scripts/enforce_doc_sync_gate.py` has a header that still names "UPGP v4.0 Ultra" while its body checks for "v5.0 Ultra". The script is owned by the CI worker and was not modified here; aligning its header is an open item. The gate still passes because `README.md` contains the required `v5.0` string.
 - **AGENTS.md §6.4 gate-graph mismatch** — see the realized gate graph above; aligning that document is an open item for its owner.
+- Verification manifest (commit SHA, container digest, full 16-skip inventory, and reproduction commands): [`docs/VERIFICATION_MANIFEST.md`](docs/VERIFICATION_MANIFEST.md)
 - Product completion requires both the golden gate to pass and the cockpit to resolve to `VERIFIED` with zero unresolved slots; the cockpit currently resolves to `HALTED`, which is the correct fail-closed result.
+
+---
+
+## Original Sources, Upstream Foundations & XORAS Contributions
+
+XORAS builds transparently on established formal methods, cryptography, and storage standards while contributing an integrated fail-closed agent-assurance architecture.
+
+### Original Sources & Upstream Foundations Cited
+- **SMT & Formal Verification:** Z3 Theorem Prover — L. de Moura & N. Bjørner, *"Z3: An Efficient SMT Solver,"* TACAS 2008 (used in `core/ops/security/cage_containment.smt2` and `dist/sovereign_falsification_suite/agm_mtpo_monotonicity.smt2`).
+- **Interactive Theorem Proving:** Lean 4 — L. de Moura & S. Ullrich, *"The Lean 4 Theorem Prover and Programming Language,"* CADE-28, 2021 (used in `dist/sovereign_falsification_suite/lean/MtpoMonotonicity/Basic.lean`).
+- **Cryptographic Signatures & Digests:** Ed25519 — D. J. Bernstein et al. (IETF RFC 8032, 2017) for detached bundle/lineage signatures; SHA-256 — NIST FIPS 180-4 for append-only hash chains and asset locks.
+- **Compensating Transactions (Sagas):** H. Garcia-Molina & K. Salem, *"Sagas,"* ACM SIGMOD 1987 (basis for MTPO's deterministic three-phase `Prepare -> Execute -> Reverse` undo model).
+- **Hyperbolic Geometry:** M. Nickel & D. Kiela, *"Poincaré Embeddings for Learning Hierarchical Representations,"* NeurIPS 2017 (mathematical basis; note that `poincare_semantic_gate.py` implements a deterministic non-neural scalar/lexical projection).
+- **Storage & Vector Substrates:** SQLite Consortium (WAL mode + single-writer transactional ledger in `memory/tri_brain/world_file.db`), LanceDB / Apache Arrow (local columnar vector vault in `data_center/research/lancedb_vault/`), and ARM64 NEON SIMD intrinsics.
+
+### Original XORAS Contributions (What Makes the Difference)
+- **Agent Notary & Independent Claim Verification (`upstream_claim_gate.py`, `reality_gate.sh`):** Fail-closed admission control that recomputes evidence, enforces retrieval-span/schema grounding before emission, and aggregates 9 independent gates without stopping at the first failure.
+- **REASONS → MTPO → MARS Execution Stack:** Separation of structured intent DAG compilation (`REASONS`), monotonic trajectory pre-order rank serialization (`MTPO`, with lock-free C/POSIX SHM advisory signals in `labs/workspaces/sovra_lang/mtpo_dispatcher_engine.c`), and independent adversarial 4-layer validation (`MARS`).
+- **DART Capability Lattice (`core/memory/dart_db.py`, `cage_containment.smt2`):** Hardware-agnostic `PUBLIC < INTERNAL < RESTRICTED < SEALED` taint lattice with Z3-proven (`unsat`) non-egress containment and reverse-order LIFO recall.
+- **Lossless Alpha → Beta → Gamma Spine (`core/ops/scripts/retain_recall.py`):** Hash-chained Knowledge Object journal (`knowledge_objects.jsonl`), CAS-versioned monotonic SQLite checkpoints (`world_file.db`), `ROOT`/tempdir symlink-confined artifact hashing, and read-only LanceDB vault bridging (`recall_with_vault()`).
+- **Cross-Substrate Runtime Enforcement (`SovereignMCPDispatcher`, `identity_scope_guard.py`, `maximum_verification_gauntlet.py`):** Pre-sanitized MCP dispatch, OS-enforced `0444 + uchg` constitution/card seals, and identical-workload adversarial benchmarking (`5/5` blocked vs. `0/5` baseline).
 
 ---
 
