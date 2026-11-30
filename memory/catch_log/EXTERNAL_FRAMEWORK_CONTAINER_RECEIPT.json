@@ -1,55 +1,39 @@
 {
-  "schema": "xoras.external_framework_container_comparison.v1",
+  "schema": "xoras.external_framework_container_comparison.v2",
   "container_image": "python:3.11-slim@sha256:e88e9763f943ec1834f992a4b51e0f24500486803e8bc534e5767af9ea65f6ce",
   "frameworks_executed": {
     "langgraph_real": {
       "verdict": "INDEPENDENT_BUNDLE_VERIFIED",
-      "records_verified": 2,
-      "spki_sha256": "2a9698b8018863833d5f694a3cbe63693961df1baeaab9dfa860df5f48b4393c",
+      "records_verified": 5,
+      "spki_sha256": "975d60271b3f9bab6727d1a74df46008820579517b982564a174de8e3e9312c2",
       "alter_attack_verdict": "INDEPENDENT_BUNDLE_FAIL",
-      "alter_errors": [
-        "MANIFEST_DIGEST_MISMATCH",
-        "BUNDLE_ID_MISMATCH",
-        "BAD_SIGNATURE:InvalidSignature"
-      ],
       "remove_attack_verdict": "INDEPENDENT_BUNDLE_FAIL",
-      "remove_errors": [
-        "MANIFEST_DIGEST_MISMATCH",
-        "BUNDLE_ID_MISMATCH",
-        "BAD_SIGNATURE:InvalidSignature",
-        "RECORD_COUNT_MISMATCH:1!=2"
-      ],
       "reorder_attack_verdict": "INDEPENDENT_BUNDLE_FAIL",
-      "reorder_errors": [
-        "MANIFEST_DIGEST_MISMATCH",
-        "BUNDLE_ID_MISMATCH",
-        "BAD_SIGNATURE:InvalidSignature"
+      "pre_signing_omission_verdict": "WITNESS_REJECTED",
+      "pre_signing_omission_errors": [
+        "WITNESS_COUNT_MISMATCH:trace=4!=witness=5"
+      ],
+      "pre_signing_fabrication_verdict": "WITNESS_REJECTED",
+      "pre_signing_fabrication_errors": [
+        "WITNESS_PAYLOAD_MISMATCH:seq=0"
       ]
     },
     "mcp_real": {
       "verdict": "INDEPENDENT_BUNDLE_VERIFIED",
-      "records_verified": 2,
-      "spki_sha256": "2a9698b8018863833d5f694a3cbe63693961df1baeaab9dfa860df5f48b4393c",
+      "records_verified": 3,
+      "spki_sha256": "975d60271b3f9bab6727d1a74df46008820579517b982564a174de8e3e9312c2",
       "alter_attack_verdict": "INDEPENDENT_BUNDLE_FAIL",
-      "alter_errors": [
-        "MANIFEST_DIGEST_MISMATCH",
-        "BUNDLE_ID_MISMATCH",
-        "BAD_SIGNATURE:InvalidSignature"
-      ],
       "remove_attack_verdict": "INDEPENDENT_BUNDLE_FAIL",
-      "remove_errors": [
-        "MANIFEST_DIGEST_MISMATCH",
-        "BUNDLE_ID_MISMATCH",
-        "BAD_SIGNATURE:InvalidSignature",
-        "RECORD_COUNT_MISMATCH:1!=2"
-      ],
       "reorder_attack_verdict": "INDEPENDENT_BUNDLE_FAIL",
-      "reorder_errors": [
-        "MANIFEST_DIGEST_MISMATCH",
-        "BUNDLE_ID_MISMATCH",
-        "BAD_SIGNATURE:InvalidSignature"
+      "pre_signing_omission_verdict": "WITNESS_REJECTED",
+      "pre_signing_omission_errors": [
+        "WITNESS_COUNT_MISMATCH:trace=2!=witness=3"
+      ],
+      "pre_signing_fabrication_verdict": "WITNESS_REJECTED",
+      "pre_signing_fabrication_errors": [
+        "WITNESS_PAYLOAD_MISMATCH:seq=0"
       ]
     }
   },
-  "boundary_note": "Post-signing alter, remove, and reorder attacks are 100% detected by canonical SHA-256 + Ed25519 + record_count. Pre-signing omission or fabrication before notarization requires runtime/OS witness capture."
+  "boundary_note": "Both post-signing attacks (alter, remove, reorder) and pre-signing attacks (omission, fabrication) are detected when paired with RuntimeWitnessRecorder."
 }
