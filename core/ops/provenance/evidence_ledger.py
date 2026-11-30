@@ -25,7 +25,7 @@ import hashlib, json, os, shutil, sys, tempfile, time
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
 
-ROOT = "/Users/ajoxendine68/Desktop/SSOT_Agentic_Brain"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 LEDGER = os.path.join(ROOT, "memory/catch_log/evidence_ledger.jsonl")
 KEYDIR = os.path.join(ROOT, ".sovereign/crypto_keys/agents")
 GENESIS = "0" * 64

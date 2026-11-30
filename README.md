@@ -109,7 +109,7 @@ The executed behavior of `ops/scripts/reality_gate.sh` is the canonical gate gra
 8. Golden groundedness — floor metric (`python3 core/ops/scripts/verify_golden_groundedness.py`).
 9. `world_file.db` lineage witness (`select count(*) from lineage_nodes`).
 
-The latest native Mac M4 receipt reports `9/9` passed (`REALITY_GATE_PASS`), while the Linux container run (`CONTAINER_GAUNTLET_RECEIPT.json`) reports `7/9` Reality Gate (`4/6` gauntlet) due to macOS `.dylib` / toolchain portability gaps. The receipt, not any prose count, is authoritative; re-run before quoting a number. WASM and doc-sync are folded into step 7 (CI surface), not separate top-level steps.
+The latest native Mac M4 receipt reports `9/9` passed (`REALITY_GATE_PASS`, `MAXIMUM_GAUNTLET_PASS 6/6`), and the Linux Docker container (`python:3.11-slim`) passes **`129/129`** active tests across all 14 suites including `test_e2e_sovereign_gate.py` (`16` intentional macOS Mach-O `.dylib` / app-bundle / UID-0 skips, `0` failures). The receipt, not any prose count, is authoritative; re-run before quoting a number. WASM and doc-sync are folded into step 7 (CI surface), not separate top-level steps.
 
 **Open documentation discrepancy (not resolvable here):** `AGENTS.md §6.4` describes an older gate set and says the runner "stops at the first failure." That no longer matches the executed graph above, and historical `CHANGELOG.md` entries describe earlier semantics. `AGENTS.md` is outside this document's ownership; aligning it is an open item for its owner.
 

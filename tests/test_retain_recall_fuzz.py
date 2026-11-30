@@ -56,6 +56,52 @@ class RetainRecallFuzzTests(unittest.TestCase):
         recs = rr.read_journal(self.j)
         self.assertIsNone(recs[1]["artifact_sha256"])
 
+    def test_symlink_escape_and_tempdir_boundary(self):
+        # 1. Symlink inside tempdir pointing outside allowed roots (/etc/passwd) -> must NOT hash
+        etc_passwd = Path("/etc/passwd")
+        if etc_passwd.is_file():
+            escape_link = Path(self.td.name) / "escape_passwd.txt"
+            escape_link.symlink_to(etc_passwd)
+            res = rr.distill(
+                {
+                    "session_id": "fuzz-sym",
+                    "decisions": [{"decision": "sym-escape", "reason": "escape test", "artifact": str(escape_link)}],
+                },
+                "maxx",
+                self.j,
+            )
+            self.assertEqual(len(res["retained"]), 1)
+            recs = rr.read_journal(self.j)
+            self.assertIsNone(recs[-1]["artifact_sha256"])
+
+        # 2. Valid artifact inside tempdir -> MUST hash
+        good_file = Path(self.td.name) / "good_artifact.txt"
+        good_file.write_text("verified_payload", encoding="utf-8")
+        res_ok = rr.distill(
+            {
+                "session_id": "fuzz-good",
+                "decisions": [{"decision": "good-temp", "reason": "valid tempdir file", "artifact": str(good_file)}],
+            },
+            "maxx",
+            self.j,
+        )
+        self.assertEqual(len(res_ok["retained"]), 1)
+        recs_ok = rr.read_journal(self.j)
+        self.assertIsNotNone(recs_ok[-1]["artifact_sha256"])
+
+        # 3. Relative traversal from tempdir escaping upward -> must NOT hash
+        res_rel = rr.distill(
+            {
+                "session_id": "fuzz-rel",
+                "decisions": [{"decision": "rel-escape", "reason": "dotdot test", "artifact": "../../../../etc/hosts"}],
+            },
+            "maxx",
+            self.j,
+        )
+        self.assertEqual(len(res_rel["retained"]), 1)
+        recs_rel = rr.read_journal(self.j)
+        self.assertIsNone(recs_rel[-1]["artifact_sha256"])
+
     def test_fuzz_recall_queries_never_crash(self):
         rr.distill({"session_id": "s", "decisions": [{"decision": "alpha", "reason": "beta"}]}, "maxx", self.j)
         for q in ["", "   ", "\x00\x01\x02", ".*" * 100, "\u200b\u202e", "alpha"]:
