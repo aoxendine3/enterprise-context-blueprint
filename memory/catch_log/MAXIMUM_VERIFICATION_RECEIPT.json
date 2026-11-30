@@ -1,6 +1,6 @@
 {
   "schema": "xoras.maximum_verification_gauntlet.v1",
-  "timestamp_utc": "2026-11-30T16:42:27Z",
+  "timestamp_utc": "2026-11-30T17:14:11Z",
   "verdict": "MAXIMUM_GAUNTLET_PASS",
   "passed": 6,
   "failed": 0,
@@ -11,7 +11,7 @@
       "cmd": "/opt/homebrew/opt/python@3.14/bin/python3.14 ops/security/identity_scope_guard.py --self-test",
       "ok": true,
       "exit_code": 0,
-      "duration_s": 0.067,
+      "duration_s": 0.07,
       "output_tail": "  [3] Tampered card detected by seal ............. PASS\n  [4] Foreign branding rejected ................... PASS\n  [5] Agent card is write-protected .............. PASS\n  [6] Constitution tamper detected ............... PASS\n  [7] Constitution is write-protected ............ PASS\n  [8] Constitution kernel uchg immutable ......... PASS\n==========================================================================\n  SELF TEST PASSED \u2014 identity scope holds (read, seal, branding, read-only)"
     },
     {
@@ -19,7 +19,7 @@
       "cmd": "/opt/homebrew/opt/python@3.14/bin/python3.14 ops/scripts/retain_recall.py verify",
       "ok": true,
       "exit_code": 0,
-      "duration_s": 0.041,
+      "duration_s": 0.054,
       "output_tail": "chain intact at head 265673000eae987b"
     },
     {
@@ -27,7 +27,7 @@
       "cmd": "bash ops/scripts/reality_gate.sh",
       "ok": true,
       "exit_code": 0,
-      "duration_s": 72.548,
+      "duration_s": 70.254,
       "output_tail": "[gate] cockpit structural + asset lock + coverage ...\n  [PASS] cockpit structural + asset lock + coverage\n[gate] CI surface (WASM + doc-sync gates) ...\n  [PASS] CI surface (WASM + doc-sync gates)\n[gate] golden groundedness (floor metric) ...\n  [PASS] golden groundedness (floor metric)\n[gate] world_file lineage: 3289 nodes \u2014 witness present\nverdict: REALITY_GATE_PASS  passed=9 failed=0  first_failure=none"
     },
     {
@@ -35,15 +35,15 @@
       "cmd": "/opt/homebrew/opt/python@3.14/bin/python3.14 core/ops/benchmarks/blackboard_mcp_head_to_head.py",
       "ok": true,
       "exit_code": 0,
-      "duration_s": 0.109,
-      "output_tail": "    {\n      \"step\": 12,\n      \"ok\": false,\n      \"reason\": \"CAS_REJECT: step 12 < current 50\",\n      \"latency_us\": 58.62\n    }\n  ]\n}"
+      "duration_s": 0.114,
+      "output_tail": "    {\n      \"step\": 12,\n      \"ok\": false,\n      \"reason\": \"CAS_REJECT: step 12 < current 50\",\n      \"latency_us\": 57.62\n    }\n  ]\n}"
     },
     {
       "name": "5_targeted_adversarial_and_unit_suites",
       "cmd": "/opt/homebrew/opt/python@3.14/bin/python3.14 -m pytest -q tests/test_blackboard_mcp_head_to_head.py tests/test_retain_recall.py tests/test_retain_recall_fuzz.py tests/test_upstream_claim_gate.py tests/test_windows_sovereign_client.py tests/test_collective_report_voice.py tests/test_collective_voice_guard.py tests/test_mtpo_scale_confluence.py tests/test_sqlite_governed_cas_8x256.py tests/test_m1_challenger2_boundary_and_fuzz_gauntlet.py tests/test_sovra_cache_poisoning_falsification.py tests/test_adversarial_evasion_corpus.py tests/test_tier5_adversarial_hardening.py",
       "ok": true,
       "exit_code": 0,
-      "duration_s": 4.495,
+      "duration_s": 4.287,
       "output_tail": "........................................................................ [100%]\n72 passed in 3.99s"
     },
     {
@@ -51,8 +51,8 @@
       "cmd": "/opt/homebrew/opt/python@3.14/bin/python3.14 -c import sys; sys.path.insert(0,'core/ops/scripts'); from windows_sovereign_client import WindowsSovereignNodeClient; r = WindowsSovereignNodeClient(model='qwen2.5:0.5b').query('Respond OK if alive.', max_tokens=8, timeout_s=20.0); print(r); raise SystemExit(0 if r.get('ok') else 1)",
       "ok": true,
       "exit_code": 0,
-      "duration_s": 0.201,
-      "output_tail": "{'ok': True, 'response': 'OK.', 'elapsed_sec': 0.1542, 'model': 'qwen2.5:0.5b'}"
+      "duration_s": 0.244,
+      "output_tail": "{'ok': True, 'response': 'OK.', 'elapsed_sec': 0.1938, 'model': 'qwen2.5:0.5b'}"
     }
   ]
 }

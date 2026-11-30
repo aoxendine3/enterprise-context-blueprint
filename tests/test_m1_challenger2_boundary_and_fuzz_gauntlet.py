@@ -94,6 +94,7 @@ def test_agentapi_file_attributes_and_cleanliness():
         assert "/barn/" not in content, f"agentapi at {api_path} contains forbidden '/barn/' string"
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS Antigravity.app bundle check")
 def test_agentapi_hostile_path_poisoning():
     """
     Hostile PATH Probe:
@@ -130,6 +131,7 @@ def test_agentapi_hostile_path_poisoning():
     assert "Usage: agentapi" in res2.stdout
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="macOS Antigravity.app bundle check")
 def test_agentapi_hostile_home_poisoning():
     """
     Hostile HOME Probe:

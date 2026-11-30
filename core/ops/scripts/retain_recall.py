@@ -155,8 +155,15 @@ def distill(session: dict, author: str, journal: Path = None) -> dict:
                 duplicates.append(oid)
                 continue
             art_hash = None
-            if artifact and Path(artifact).is_file():
-                art_hash = _sha(Path(artifact).read_bytes())
+            if artifact and ".." not in Path(artifact).parts:
+                try:
+                    import tempfile
+                    art_p = (ROOT / artifact).resolve() if not Path(artifact).is_absolute() else Path(artifact).resolve()
+                    allowed_roots = (ROOT.resolve(), Path(tempfile.gettempdir()).resolve())
+                    if any(art_p.is_relative_to(r) for r in allowed_roots) and art_p.is_file():
+                        art_hash = _sha(art_p.read_bytes())
+                except Exception:
+                    art_hash = None
             body = {
                 "object_id": oid,
                 "kind": "KNOWLEDGE_OBJECT",
@@ -193,6 +200,37 @@ def recall(query: str, limit: int = 5, journal: Path = None) -> list:
             scored.append((score, rec["created_utc"], rec))
     scored.sort(key=lambda t: (t[0], t[1]), reverse=True)
     return [dict(r, score=s) for s, _, r in scored[:limit]]
+
+
+def recall_with_vault(query: str, limit: int = 5, journal: Path = None) -> dict:
+    """Return authoritative Gamma journal hits plus optional read-only LanceDB vault hits."""
+    gamma_hits = recall(query, limit=limit, journal=journal)
+    vault_dir = ROOT / "data_center" / "research" / "lancedb_vault"
+    lancedb_hits = []
+    lancedb_available = False
+    if vault_dir.is_dir():
+        try:
+            import lancedb  # type: ignore
+            db = lancedb.connect(str(vault_dir))
+            lancedb_available = True
+            q_tokens = set(_tokens(query))
+            for tname in db.list_tables():
+                tbl = db.open_table(tname)
+                rows = tbl.to_arrow().to_pylist()
+                for row in rows:
+                    text = " ".join(str(v) for k, v in row.items() if k != "vector")
+                    overlap = len(q_tokens & set(_tokens(text)))
+                    if overlap:
+                        lancedb_hits.append({"table": tname, "score": overlap, "preview": text[:240]})
+            lancedb_hits.sort(key=lambda r: r["score"], reverse=True)
+            lancedb_hits = lancedb_hits[:limit]
+        except Exception:
+            pass
+    return {
+        "gamma_hits": gamma_hits,
+        "lancedb_hits": lancedb_hits,
+        "lancedb_available": lancedb_available,
+    }
 
 
 # ----------------------------------------------------------------- Beta ----
