@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "product": "Agent Notary by XORAS",
+  "version": "5.0.0-rc.1",
+  "release_status": "release-candidate",
+  "substrate": "Enterprise Context Blueprint / UPGP v5.0 Ultra",
+  "components": {
+    "agent-notary": {
+      "version": "5.0.0-rc.1",
+      "role": "primary verifier product"
+    },
+    "enterprise-context-blueprint": {
+      "version": "5.0.0-rc.1",
+      "role": "engineering substrate (gates, receipts, witnesses, DART cage, Merkle spine, formal proofs)"
+    },
+    "upgp": {
+      "version": "5.0.0-rc.1",
+      "designation": "UPGP v5.0 Ultra",
+      "role": "proving-ground and containment substrate"
+    }
+  },
+  "source_of_truth": "VERSIONING.md",
+  "changelog": "CHANGELOG.md",
+  "license": {
+    "open": "LICENSE",
+    "commercial": "LICENSE_COMMERCIAL.md",
+    "summary": "NOTICE.md",
+    "spdx": "MIT"
+  },
+  "citation": "CITATION.cff",
+  "package_manifest": "package.json",
+  "generated_at": "2026-11-15T08:37:07Z",
+  "generated_at_source": "Derived from git commit time (`git log -1 --format=%cI`) of HEAD ad3b9577b4d753f76be7a80e0762d1b00a1a2fa1 (2026-11-15T03:37:07-05:00), normalized to UTC. Deterministic for a given HEAD; this is a documented fixed value, not wall-clock time.",
+  "signature": {
+    "status": "unsigned",
+    "note": "This is an unsigned manifest. No signature is asserted because none was produced."
+  }
+}
