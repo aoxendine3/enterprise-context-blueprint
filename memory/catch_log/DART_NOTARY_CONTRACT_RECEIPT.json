@@ -1,0 +1,61 @@
+{
+  "schema": "xoras.dart_notary_contract_receipt.v1",
+  "field_ownership": {
+    "transition_id": "DART",
+    "checkpoint_id": "DART",
+    "sequence_number": "DART",
+    "epoch_index": "DART",
+    "dart_merkle_root": "DART",
+    "wal_sha256": "DART",
+    "state_sha256": "DART",
+    "recorded_status": "DART",
+    "recovery_scope": "DART",
+    "restoration_outcome": "DART",
+    "witness_log_sha256": "AGENT_NOTARY",
+    "witness_verdict": "AGENT_NOTARY",
+    "bundle_id": "AGENT_NOTARY",
+    "bundle_sha256": "AGENT_NOTARY",
+    "signature_spki_sha256": "AGENT_NOTARY",
+    "notary_verdict": "AGENT_NOTARY",
+    "observed_assurance_levels": "AGENT_NOTARY"
+  },
+  "level_1_only": {
+    "schema": "xoras.dart_notary_handoff_verdict.v1",
+    "verdict": "HANDOFF_VALID",
+    "achieved_levels": [
+      "L1_RECORDED_HISTORICAL_STATE"
+    ],
+    "recorded_status": "RECORDED",
+    "notary_verdict": "UNKNOWN",
+    "restoration_outcome": "NOT_ATTEMPTED",
+    "recovery_scope": "dart_db_durable_files_only",
+    "errors": []
+  },
+  "level_2_only": {
+    "schema": "xoras.dart_notary_handoff_verdict.v1",
+    "verdict": "HANDOFF_VALID",
+    "achieved_levels": [
+      "L1_RECORDED_HISTORICAL_STATE",
+      "L2_VERIFIED_HISTORICAL_STATE"
+    ],
+    "recorded_status": "RECORDED",
+    "notary_verdict": "VERIFIED",
+    "restoration_outcome": "NOT_ATTEMPTED",
+    "recovery_scope": "dart_db_durable_files_only",
+    "errors": []
+  },
+  "level_3_bounded_restore": {
+    "schema": "xoras.dart_notary_handoff_verdict.v1",
+    "verdict": "HANDOFF_VALID",
+    "achieved_levels": [
+      "L1_RECORDED_HISTORICAL_STATE",
+      "L2_VERIFIED_HISTORICAL_STATE",
+      "L3_SUCCESSFULLY_RESTORED_STATE"
+    ],
+    "recorded_status": "RECORDED",
+    "notary_verdict": "VERIFIED",
+    "restoration_outcome": "RESTORED_IN_SCOPE",
+    "recovery_scope": "dart_db_durable_files_only",
+    "errors": []
+  }
+}
