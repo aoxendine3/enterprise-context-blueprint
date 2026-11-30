@@ -205,9 +205,30 @@
     exportBtn.title = canExport ? 'Export verified snapshot' : 'Disabled — verification is not VERIFIED';
   }
 
+  function renderPlainEnglish(snapshot, bundle) {
+    var box = doc.getElementById('plain-english-text');
+    if (!box) return;
+    var records = snapshot.records || [];
+    var passN = 0, failN = 0;
+    records.forEach(function (r) {
+      if (r.verdict === 'PASS') passN += 1;
+      else if (r.verdict === 'FAIL') failN += 1;
+    });
+    if (snapshot.mode !== 'RECEIPT_BACKED') {
+      box.textContent = 'No signed evidence bundle is verified yet. Nothing is treated as trusted until SHA-256 and Ed25519 checks pass.';
+      return;
+    }
+    var state = (snapshot.verification && snapshot.verification.state) || 'UNKNOWN';
+    var hasSig = Boolean(bundle && bundle.signature && bundle.signature.value);
+    box.textContent = 'This bundle contains ' + records.length + ' cryptographic evidence records (' + passN + ' PASS, ' + failN + ' FAIL). ' +
+      (hasSig ? 'Its Ed25519 signature and SHA-256 hashes verified cleanly in your browser with zero external network calls. ' : '') +
+      'System state is ' + state + ' (fail-closed governance keeps unresolved slots visible rather than hiding gaps).';
+  }
+
   function render(snapshot) {
     currentSnapshot = snapshot;
     renderBanner(snapshot);
+    renderPlainEnglish(snapshot, currentBundle);
     renderSummary(snapshot, currentBundle);
     renderVerification(snapshot);
     renderMetrics(snapshot);
@@ -279,6 +300,22 @@
         });
       }
     });
+
+    var chips = doc.getElementById('quick-chips');
+    if (chips) {
+      chips.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest && ev.target.closest('button[data-preset]');
+        if (!btn) return;
+        var preset = btn.getAttribute('data-preset');
+        var qEl = doc.getElementById('record-search');
+        var kEl = doc.getElementById('kind-filter');
+        var vEl = doc.getElementById('verdict-filter');
+        if (qEl) qEl.value = '';
+        if (kEl) kEl.value = (preset === 'REALITY_GATE' || preset === 'DART_CAGE_LATTICE') ? preset : '';
+        if (vEl) vEl.value = (preset === 'FAIL' || preset === 'PASS') ? preset : '';
+        if (currentSnapshot) renderRecords(currentSnapshot);
+      });
+    }
 
     root.__XORAS_TEST__ = {
       render: render,

@@ -1,12 +1,12 @@
 {
   "algorithm": "sha256",
   "assets": {
-    "cockpit.css": "40233d3ea66aeb164756d19c7fa2d5cd2664d533bea8664c8d0a8645c7a2ead4",
-    "cockpit.js": "f8a97bb883c7d9ac63117a18707e2b86a5ad6600bae427ea3720358a1bf248d5",
-    "evidence-bundle.json": "5bacd72f8ac26c72dcff58ca7f527919d73ef6a207a9e9ce9679bd4892c319d2",
-    "index.html": "2955ea7eef66535c24548b55e6e41bbc4bf8c82a82b3e292ae5888c2a722ac86",
-    "known_good_sources.json": "4f6c8f5351c10a8cab3de8b653b882e62fe4e2d5819473c4e04b9b295d587da4",
-    "trust_root.js": "26344aae3624c4aabe0f5876ab6bd12dd6a6ac78c636135bb175c7926174dd73"
+    "cockpit.css": "b88cbf98daed05902a327eb4c7c91953fddb1c1abc6f668ab9b609828a948e5d",
+    "cockpit.js": "01aaa14829593a9f45a7841d9cc56eafbcf195a9940c5e4baa4f4c852e327b33",
+    "evidence-bundle.json": "2a4b390bcb68737863c0a8dbdc62beeb53ed2286bb523db1c79716f5acd331b0",
+    "index.html": "225e9960900d024d0e000f8a191e8a635c0f8e0da0a4b62f37a3730e2786a875",
+    "known_good_sources.json": "b41b9115fc9074c984e8ff8ef50086194cacf01589faf10a78ad8e2827e06770",
+    "trust_root.js": "c2bbbcee257893d21c8ea72ea1c837718e928a47126adc179f62a57c209fa000"
   },
   "schema_version": "xoras.cockpit.assets-lock.v1"
 }

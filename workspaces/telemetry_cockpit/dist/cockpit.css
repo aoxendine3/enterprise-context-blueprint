@@ -104,6 +104,12 @@ button:hover:not(:disabled) { border-color: var(--cyan); }
   border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px;
 }
 .filter-bar input[type="search"] { flex: 1 1 260px; }
+.plain-panel { border-left: 3px solid var(--cyan); }
+.plain-text { font-size: 13px; color: #e2e8f0; line-height: 1.5; margin-bottom: 8px; }
+.cli-box { background: var(--obsidian-950); border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px; color: var(--muted); word-break: break-all; }
+.cli-box code { color: var(--cyan); }
+.quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chip-btn { font-size: 10px; padding: 4px 8px; border-radius: 2px; }
 
 ul#unknowns-list { margin: 0; padding-left: 18px; font-family: "JetBrains Mono", Menlo, monospace; font-size: 10px; }
 ul#unknowns-list li { margin-bottom: 3px; color: var(--amber); }
