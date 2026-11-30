@@ -14,8 +14,11 @@ Closes BOTH halves of the assurance boundary:
 from __future__ import annotations
 
 import base64
+import fcntl
 import hashlib
 import json
+import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -194,3 +197,94 @@ class AgentNotaryAdapter:
         bundle_path.write_bytes(_canonical(bundle) + b"\n")
         pub_path.write_bytes(self.pub_pem_bytes)
         return vbi.verify_bundle(bundle_path, pub_path, expected_spki_sha256=self.spki_sha256)
+
+
+class OutOfProcessWitness:
+    """
+    Append-only, flock-synchronized, fsynced external witness log that
+    observes actual tool/subprocess invocations (TOOL_START -> TOOL_END).
+    """
+
+    def __init__(self, log_path: Path):
+        self.log_path = Path(log_path)
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+
+    def _append(self, phase: str, tool: str, input_val: Any, output_val: Any, exit_code: Optional[int] = None) -> Dict[str, Any]:
+        with open(self.log_path, "a+", encoding="utf-8") as fh:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            try:
+                fh.seek(0)
+                lines = [ln for ln in fh.read().splitlines() if ln.strip()]
+                seq = len(lines)
+                prev_hash = json.loads(lines[-1])["event_hash"] if lines else GENESIS_HASH
+                body: Dict[str, Any] = {
+                    "seq": seq,
+                    "phase": phase,
+                    "tool": str(tool),
+                    "input_sha256": _sha256_hex(_canonical(input_val)),
+                    "output_sha256": _sha256_hex(_canonical(output_val)),
+                    "exit_code": exit_code,
+                    "prev_hash": prev_hash,
+                }
+                ev = dict(body, event_hash=_sha256_hex(_canonical(body)))
+                fh.write(json.dumps(ev, sort_keys=True, separators=(",", ":")) + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+                return ev
+            finally:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+    def run_witnessed_subprocess(self, cmd: List[str], tool_name: Optional[str] = None) -> subprocess.CompletedProcess:
+        tname = tool_name or (cmd[0] if cmd else "subprocess")
+        self._append("TOOL_START", tname, cmd, None, exit_code=None)
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        self._append("TOOL_END", tname, cmd, res.stdout + res.stderr, exit_code=res.returncode)
+        return res
+
+
+def verify_witness_log(log_path: Path) -> Dict[str, Any]:
+    """Independently verify an OutOfProcessWitness JSONL log (crash/tamper fail-closed)."""
+    errors: List[str] = []
+    if not log_path.is_file():
+        return {"verdict": "WITNESS_LOG_FAIL", "events": 0, "errors": ["MISSING_WITNESS_LOG"]}
+
+    raw_lines = [ln for ln in log_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    expected_prev = GENESIS_HASH
+    open_starts: Dict[str, int] = {}
+    parsed_count = 0
+
+    for idx, raw in enumerate(raw_lines):
+        try:
+            ev = json.loads(raw)
+        except Exception as exc:
+            errors.append(f"WITNESS_CORRUPT_LINE:idx={idx}:{type(exc).__name__}")
+            break
+        parsed_count += 1
+        if ev.get("seq") != idx:
+            errors.append(f"WITNESS_SEQ_MISMATCH:idx={idx}")
+        if ev.get("prev_hash") != expected_prev:
+            errors.append(f"WITNESS_CHAIN_BROKEN:idx={idx}")
+        body = {k: v for k, v in ev.items() if k != "event_hash"}
+        if _sha256_hex(_canonical(body)) != ev.get("event_hash"):
+            errors.append(f"WITNESS_HASH_MISMATCH:idx={idx}")
+        expected_prev = ev.get("event_hash", "")
+        phase = ev.get("phase")
+        tool = str(ev.get("tool", ""))
+        if phase == "TOOL_START":
+            open_starts[tool] = open_starts.get(tool, 0) + 1
+        elif phase == "TOOL_END":
+            if open_starts.get(tool, 0) <= 0:
+                errors.append(f"ORPHAN_TOOL_END:idx={idx}:{tool}")
+            else:
+                open_starts[tool] -= 1
+
+    incomplete = {k: v for k, v in open_starts.items() if v > 0}
+    if incomplete:
+        errors.append(f"INCOMPLETE_EXECUTION_OR_CRASH:{incomplete}")
+
+    return {
+        "verdict": "WITNESS_LOG_VERIFIED" if not errors else "WITNESS_LOG_FAIL",
+        "events": parsed_count,
+        "head_hash": expected_prev if parsed_count else GENESIS_HASH,
+        "errors": errors,
+    }
