@@ -52,11 +52,12 @@ python3 core/ops/scripts/verify_bundle_independent.py
 ```
 
 ### A2. Browser-Independent Bundle Verification (Outside Cockpit JS)
-An external reviewer can verify `workspaces/telemetry_cockpit/dist/evidence-bundle.json` against the pinned public key `identity/cockpit_bundle_pub.pem` without trusting any browser JavaScript:
+An external reviewer can verify `workspaces/telemetry_cockpit/dist/evidence-bundle.json` against the pinned public key `identity/cockpit_bundle_pub.pem` and out-of-band SPKI SHA-256 trust-anchor fingerprint (`2aee557b124bca5558ea4d2da6570de9efdb43ef74bdc4079b8a26990f022db3`) without trusting any browser JavaScript:
 ```bash
 python3 core/ops/scripts/verify_bundle_independent.py \
   --bundle workspaces/telemetry_cockpit/dist/evidence-bundle.json \
-  --pub-pem identity/cockpit_bundle_pub.pem
+  --pub-pem identity/cockpit_bundle_pub.pem \
+  --expected-spki-sha256 2aee557b124bca5558ea4d2da6570de9efdb43ef74bdc4079b8a26990f022db3
 ```
 
 ### B. Linux Container Reproduction (Exact Image Digest)
