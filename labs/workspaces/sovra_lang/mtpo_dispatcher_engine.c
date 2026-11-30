@@ -18,8 +18,24 @@
 #include <stdbool.h>
 #include <string.h>
 #include <stdatomic.h>
+#if defined(__aarch64__) || defined(__arm64__)
 #include <arm_neon.h>
+#endif
+#ifdef __APPLE__
 #include <mach/mach_time.h>
+#else
+#include <time.h>
+#endif
+
+static inline uint64_t mtpo_now_ticks(void) {
+#ifdef __APPLE__
+    return mach_absolute_time();
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
+#endif
+}
 
 #define MTPO_MAX_AGENTS             256
 #define MTPO_AGENT_INBOX_SIZE       1024
@@ -103,7 +119,7 @@ int mtpo_commit_rank(uint32_t agent_id, uint64_t proposed_sigma, uint32_t *advis
     if (agent_id >= MTPO_MAX_AGENTS) return -1;
 
     uint32_t adv_count = 0;
-    uint64_t now_mach = mach_absolute_time();
+    uint64_t now_mach = mtpo_now_ticks();
 
     // 1. Verify monotonic advance on global trajectory
     uint64_t prev_global = atomic_load_explicit(&g_global_monotonic_sigma, memory_order_acquire);
