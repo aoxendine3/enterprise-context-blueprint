@@ -250,8 +250,8 @@ The root `version.json` is the machine-readable version SSOT. `data/version.json
 
 **Receipt-backed claims**
 
-- Reality gate **FAIL** at `8/9` (`REALITY_GATE_RECEIPT.json`, `2026-11-16T22:03:13Z`): production `6/6`, writer PASS, cockpit PASS, CI-surface PASS, `3651` lineage nodes; first failure `golden groundedness (floor metric)`. Eight gates are receipted green; the ninth is receipted FAIL.
-- Cockpit bundle is structurally complete and signed (Ed25519), pinned by `dist/trust_root.js` at `build_seq 14` (rebuilt 2026-11-24 from the live PASS receipt to break the stale-bundle verification oscillation).
+- Reality gate **PASS** at `9/9` on native Mac M4 (`REALITY_GATE_RECEIPT.json`; `PREMERGE_PASS`) and **`129 passed, 16 skipped, 0 failed`** across all 14 suites in the pinned `python:3.11-slim` Linux container (`docs/VERIFICATION_MANIFEST.md`).
+- Cockpit bundle is structurally complete and signed (Ed25519), pinned by `dist/trust_root.js` at `build_seq 30` (`74/74` Node tests, `95.42%` line coverage).
 - DART cage lattice acceptance and side-channel axes are receipted in `memory/catch_log/`.
 - Formal proofs and falsification harnesses are present in `dist/sovereign_falsification_suite/`.
 
@@ -263,7 +263,6 @@ The root `version.json` is the machine-readable version SSOT. `data/version.json
 - **Attestation binding (pending).** The trust-root pin is generated in the same build, so it proves consistency, not third-party attestation.
 - **No independent benchmark replication or external challenger witness.**
 - **No public audit** of gates or receipts.
-- **Doc-sync script header drift.** `core/ops/scripts/enforce_doc_sync_gate.py` has a header that still names "UPGP v4.0 Ultra" while its body checks for "v5.0 Ultra". The script is owned by the CI worker and was not modified here; aligning its header is an open item. The gate still passes because `README.md` contains the required `v5.0` string.
 - **AGENTS.md §6.4 gate-graph mismatch** — see the realized gate graph above; aligning that document is an open item for its owner.
 - Verification manifest (commit SHA, container digest, full 16-skip inventory, and reproduction commands): [`docs/VERIFICATION_MANIFEST.md`](docs/VERIFICATION_MANIFEST.md)
 - Product completion requires both the golden gate to pass and the cockpit to resolve to `VERIFIED` with zero unresolved slots; the cockpit currently resolves to `HALTED`, which is the correct fail-closed result.
@@ -295,7 +294,7 @@ XORAS builds transparently on established formal methods, cryptography, and stor
 
 These are **static labels, not live CI** — see the receipts above for current values.
 
-![Version 5.0.0-rc.1](https://img.shields.io/badge/version-5.0.0--rc.1-orange) ![Status release candidate](https://img.shields.io/badge/status-release_candidate-yellow) ![Reality gate see receipt](https://img.shields.io/badge/reality_gate-see_receipt-blue) ![Build RED golden gate](https://img.shields.io/badge/build-RED_%28golden_gate%29-red) ![UPGP v5.0 Ultra substrate](https://img.shields.io/badge/UPGP-v5.0_Ultra_substrate-00f2fe) ![License MIT + commercial spec](https://img.shields.io/badge/license-MIT_%2B_commercial_spec-blue)
+![Version 5.0.0-rc.1](https://img.shields.io/badge/version-5.0.0--rc.1-orange) ![Status release candidate](https://img.shields.io/badge/status-release_candidate-yellow) ![Reality gate 9/9 PASS](https://img.shields.io/badge/reality_gate-9%2F9_PASS-brightgreen) ![Golden gate PASS 96%](https://img.shields.io/badge/golden_gate-PASS_96%25-brightgreen) ![UPGP v5.0 Ultra substrate](https://img.shields.io/badge/UPGP-v5.0_Ultra_substrate-00f2fe) ![License MIT + commercial spec](https://img.shields.io/badge/license-MIT_%2B_commercial_spec-blue)
 
 - Reality gate authority: [`memory/catch_log/REALITY_GATE_RECEIPT.json`](memory/catch_log/REALITY_GATE_RECEIPT.json)
 - Manifest: [`version.json`](version.json) · Policy: [`VERSIONING.md`](VERSIONING.md) · Licensing: [`NOTICE.md`](NOTICE.md)
