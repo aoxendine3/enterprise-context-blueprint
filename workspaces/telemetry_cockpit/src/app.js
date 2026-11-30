@@ -105,13 +105,77 @@
     });
   }
 
+  function renderSummary(snapshot, bundle) {
+    var grid = doc.getElementById('summary-grid');
+    if (!grid) return;
+    clear(grid);
+    var records = snapshot.records || [];
+    var counts = { PASS: 0, FAIL: 0, UNKNOWN: 0, UNRECOGNIZED: 0 };
+    records.forEach(function (r) {
+      var v = r.verdict || 'UNKNOWN';
+      counts[v] = (counts[v] || 0) + 1;
+    });
+    var manifest = (bundle && bundle.manifest) || {};
+    var items = [
+      { label: 'BUNDLE MODE', value: snapshot.mode || 'SIMULATION' },
+      { label: 'BUILD SEQ', value: manifest.build_seq !== undefined ? String(manifest.build_seq) : '—' },
+      { label: 'ED25519 SIGNATURE', value: manifest.signature_b64 ? 'SIGNED (ATTACHED)' : 'UNVERIFIED' },
+      { label: 'VERDICT COUNTS', value: 'PASS ' + counts.PASS + ' · FAIL ' + counts.FAIL + ' · UNK ' + (counts.UNKNOWN + counts.UNRECOGNIZED) }
+    ];
+    items.forEach(function (it) {
+      var box = el('div', 'summary-stat');
+      box.appendChild(el('div', 'summary-stat-label', it.label));
+      box.appendChild(el('div', 'summary-stat-value', it.value));
+      grid.appendChild(box);
+    });
+  }
+
+  function populateKindFilter(records) {
+    var sel = doc.getElementById('kind-filter');
+    if (!sel) return;
+    var current = sel.value;
+    var kinds = {};
+    records.forEach(function (r) { if (r.kind) kinds[r.kind] = true; });
+    clear(sel);
+    var allOpt = el('option', '', 'ALL KINDS');
+    allOpt.value = '';
+    sel.appendChild(allOpt);
+    Object.keys(kinds).sort().forEach(function (k) {
+      var o = el('option', '', k);
+      o.value = k;
+      sel.appendChild(o);
+    });
+    if (current && kinds[current]) sel.value = current;
+  }
+
   function renderRecords(snapshot) {
     var list = doc.getElementById('records-list');
     clear(list);
-    var records = snapshot.records || [];
-    doc.getElementById('record-count').textContent = String(records.length);
+    var allRecords = snapshot.records || [];
+    populateKindFilter(allRecords);
+
+    var qEl = doc.getElementById('record-search');
+    var kEl = doc.getElementById('kind-filter');
+    var vEl = doc.getElementById('verdict-filter');
+    var q = qEl ? qEl.value.trim().toLowerCase() : '';
+    var k = kEl ? kEl.value : '';
+    var v = vEl ? vEl.value : '';
+
+    var records = allRecords.filter(function (r) {
+      if (k && r.kind !== k) return false;
+      if (v && (r.verdict || 'UNKNOWN') !== v) return false;
+      if (q) {
+        var hay = ((r.subject || '') + ' ' + (r.kind || '') + ' ' +
+          ((r.provenance && r.provenance.locator) || '') + ' ' +
+          ((r.provenance && r.provenance.observed_sha256) || '')).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    doc.getElementById('record-count').textContent = records.length + ' / ' + allRecords.length;
     if (!records.length) {
-      list.appendChild(el('div', 'empty', 'No records loaded. Evidence is absent, so nothing can be verified.'));
+      list.appendChild(el('div', 'empty', allRecords.length ? 'No records match the current filter.' : 'No records loaded. Evidence is absent, so nothing can be verified.'));
       return;
     }
     records.slice(0, 60).forEach(function (r) {
@@ -130,7 +194,7 @@
       list.appendChild(row);
     });
     if (records.length > 60) {
-      list.appendChild(el('div', 'muted', '+' + (records.length - 60) + ' more records (not hidden from verification)'));
+      list.appendChild(el('div', 'muted', '+' + (records.length - 60) + ' more matching records (use filters above to narrow)'));
     }
   }
 
@@ -144,6 +208,7 @@
   function render(snapshot) {
     currentSnapshot = snapshot;
     renderBanner(snapshot);
+    renderSummary(snapshot, currentBundle);
     renderVerification(snapshot);
     renderMetrics(snapshot);
     renderUnknowns(snapshot);
@@ -203,6 +268,16 @@
       currentBundle = null;
       input.value = '';
       render(adapter.simulationSnapshot());
+    });
+
+    ['record-search', 'kind-filter', 'verdict-filter'].forEach(function (id) {
+      var ctrl = doc.getElementById(id);
+      if (ctrl) {
+        var evt = id === 'record-search' ? 'input' : 'change';
+        ctrl.addEventListener(evt, function () {
+          if (currentSnapshot) renderRecords(currentSnapshot);
+        });
+      }
     });
 
     root.__XORAS_TEST__ = {

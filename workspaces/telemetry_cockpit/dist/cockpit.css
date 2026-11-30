@@ -89,6 +89,22 @@ button:hover:not(:disabled) { border-color: var(--cyan); }
 .metric-foot { display: flex; gap: 8px; align-items: center; font-size: 10px; }
 .derivation { margin-top: 6px; font-size: 9px; color: var(--muted); font-family: "JetBrains Mono", Menlo, monospace; }
 
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.summary-stat {
+  background: var(--obsidian-950); border: 1px solid var(--line);
+  border-radius: 3px; padding: 8px 10px;
+}
+.summary-stat-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-family: "JetBrains Mono", Menlo, monospace; }
+.summary-stat-value { font-size: 13px; font-weight: 700; color: #f1f5f9; margin-top: 4px; word-break: break-all; font-family: "JetBrains Mono", Menlo, monospace; }
+
+.filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.filter-bar input[type="search"], .filter-bar select {
+  font-family: "JetBrains Mono", Menlo, monospace; font-size: 11px;
+  background: var(--obsidian-950); color: var(--text);
+  border: 1px solid var(--line); border-radius: 3px; padding: 6px 8px;
+}
+.filter-bar input[type="search"] { flex: 1 1 260px; }
+
 ul#unknowns-list { margin: 0; padding-left: 18px; font-family: "JetBrains Mono", Menlo, monospace; font-size: 10px; }
 ul#unknowns-list li { margin-bottom: 3px; color: var(--amber); }
 
