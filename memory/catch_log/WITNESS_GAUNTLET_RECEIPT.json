@@ -1,0 +1,62 @@
+{
+  "schema": "xoras.witness_gauntlet_receipt.v1",
+  "assurance_levels_defined": {
+    "L1": "L1_PROCESS_EXECUTION_WITNESSED",
+    "L2": "L2_FRAMEWORK_EVENTS_WITNESSED",
+    "L3": "L3_TOOL_INVOCATIONS_WITNESSED",
+    "L4": "L4_EXTERNAL_SIDE_EFFECTS_OBSERVED"
+  },
+  "threat_model_boundary": {
+    "covered": "Multi-process flock+fsync log, SHA-256 hash chain, 5-point SIGKILL crash matrix, storage failure fail-closed, OS workspace snapshot/diff for unexpected file mutations, and 4-layer cross-discrepancy checks.",
+    "not_claimed_without_os_sandbox": "Network/syscall mutations outside watch_roots when running unsandboxed without container/seccomp."
+  },
+  "incident_history": [
+    {
+      "pr": 23,
+      "attempt": 1,
+      "exit_code": 1,
+      "cause": "Docker CLI ran inside terminal sandbox without access to ~/.docker/contexts/meta",
+      "remediation": "Re-ran with BypassSandbox=true"
+    },
+    {
+      "pr": 23,
+      "attempt": 2,
+      "exit_code": 2,
+      "cause": "python:3.11-slim container lacked cryptography package (pip installed pynacl instead of cryptography)",
+      "remediation": "Installed cryptography in container; 16/16 tests passed"
+    }
+  ],
+  "gauntlet_scenarios": {
+    "baseline_honest": {
+      "bundle_verdict": "INDEPENDENT_BUNDLE_VERIFIED",
+      "witness_verdict": "WITNESS_LOG_VERIFIED",
+      "unexpected_side_effects": []
+    },
+    "compromise_os_layer": {
+      "detected": true,
+      "unexpected_side_effects": [
+        "rogue_unreported.txt"
+      ]
+    },
+    "compromise_framework_layer": {
+      "verdict": "WITNESS_REJECTED",
+      "errors": [
+        "WITNESS_COUNT_MISMATCH:trace=1!=witness=2"
+      ]
+    },
+    "compromise_agent_claim_layer": {
+      "verdict": "WITNESS_REJECTED",
+      "errors": [
+        "WITNESS_COUNT_MISMATCH:trace=2!=witness=1"
+      ]
+    },
+    "compromise_notarized_bundle_layer": {
+      "verdict": "INDEPENDENT_BUNDLE_FAIL",
+      "errors": [
+        "MANIFEST_DIGEST_MISMATCH",
+        "BUNDLE_ID_MISMATCH",
+        "BAD_SIGNATURE:InvalidSignature"
+      ]
+    }
+  }
+}
