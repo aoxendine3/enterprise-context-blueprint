@@ -26,6 +26,12 @@
 
     <div id="mode-banner" class="banner banner-sim"></div>
 
+    <div id="plain-english-panel" class="panel plain-panel">
+      <div class="section-label">PLAIN-ENGLISH EXECUTIVE SUMMARY (FOR NON-CODERS &amp; AUDITORS)</div>
+      <div id="plain-english-text" class="plain-text">Loading evidence bundle...</div>
+      <div class="cli-box mono tiny">Verify outside browser JS: <code>python3 core/ops/scripts/verify_bundle_independent.py --pub-pem identity/cockpit_bundle_pub.pem</code></div>
+    </div>
+
     <div id="summary-strip" class="panel">
       <div class="section-label">BUNDLE INTEGRITY &amp; ATTESTATION SUMMARY</div>
       <div id="summary-grid" class="summary-grid"></div>
@@ -45,6 +51,13 @@
 
     <div class="panel">
       <div class="section-label">EVIDENCE RECORDS — <span id="record-count">0</span></div>
+      <div class="quick-chips" id="quick-chips">
+        <button type="button" class="chip-btn" data-preset="ALL">ALL RECORDS</button>
+        <button type="button" class="chip-btn" data-preset="FAIL">FAIL ONLY</button>
+        <button type="button" class="chip-btn" data-preset="PASS">PASS ONLY</button>
+        <button type="button" class="chip-btn" data-preset="REALITY_GATE">REALITY GATE</button>
+        <button type="button" class="chip-btn" data-preset="DART_CAGE_LATTICE">DART CAGE</button>
+      </div>
       <div class="filter-bar">
         <input id="record-search" type="search" placeholder="Filter by subject, locator, or SHA-256...">
         <select id="kind-filter" aria-label="Filter by record kind">

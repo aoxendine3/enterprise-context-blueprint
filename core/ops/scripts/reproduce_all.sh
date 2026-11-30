@@ -24,6 +24,7 @@ python3 -m pytest -q \
   tests/test_collective_report_voice.py \
   tests/test_upstream_claim_gate.py \
   tests/test_verify_bundle_independent.py \
+  tests/test_agent_notary_adapter.py \
   tests/test_doc_truth_audit.py
 
 echo "REPRODUCE_ALL_PASS: Reality Gate (9/9), Blackboard+MCP head-to-head, independent bundle verifier, and all targeted suites verified."
