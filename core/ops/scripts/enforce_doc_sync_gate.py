@@ -2,7 +2,7 @@
 """
 Automated Documentation Integrity & Version Sync Gate Engine (Log Entry #078)
 Guarantees that customer-facing documentation, README files, release manifests,
-and version headers 100% match the current software build (UPGP v4.0 Ultra) before commit/push.
+and version headers match the current software build (UPGP v5.0 Ultra) before commit/push.
 """
 import subprocess
 import time
@@ -11,7 +11,9 @@ import os
 import sys
 
 # Script lives at <repo>/core/ops/scripts; three levels up is the repository root.
-REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+# NOTE: resolve symlinks first (ops -> core/ops) so the walk-up is depth-correct
+# regardless of whether the script is invoked via the canonical or symlinked path.
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", ".."))
 
 DOC_FILES_TO_CHECK = [
     os.path.join(REPO_ROOT, "README.md"),
