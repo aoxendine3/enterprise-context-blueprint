@@ -1,0 +1,55 @@
+{
+  "schema": "xoras.external_framework_container_comparison.v1",
+  "container_image": "python:3.11-slim@sha256:e88e9763f943ec1834f992a4b51e0f24500486803e8bc534e5767af9ea65f6ce",
+  "frameworks_executed": {
+    "langgraph_real": {
+      "verdict": "INDEPENDENT_BUNDLE_VERIFIED",
+      "records_verified": 2,
+      "spki_sha256": "2a9698b8018863833d5f694a3cbe63693961df1baeaab9dfa860df5f48b4393c",
+      "alter_attack_verdict": "INDEPENDENT_BUNDLE_FAIL",
+      "alter_errors": [
+        "MANIFEST_DIGEST_MISMATCH",
+        "BUNDLE_ID_MISMATCH",
+        "BAD_SIGNATURE:InvalidSignature"
+      ],
+      "remove_attack_verdict": "INDEPENDENT_BUNDLE_FAIL",
+      "remove_errors": [
+        "MANIFEST_DIGEST_MISMATCH",
+        "BUNDLE_ID_MISMATCH",
+        "BAD_SIGNATURE:InvalidSignature",
+        "RECORD_COUNT_MISMATCH:1!=2"
+      ],
+      "reorder_attack_verdict": "INDEPENDENT_BUNDLE_FAIL",
+      "reorder_errors": [
+        "MANIFEST_DIGEST_MISMATCH",
+        "BUNDLE_ID_MISMATCH",
+        "BAD_SIGNATURE:InvalidSignature"
+      ]
+    },
+    "mcp_real": {
+      "verdict": "INDEPENDENT_BUNDLE_VERIFIED",
+      "records_verified": 2,
+      "spki_sha256": "2a9698b8018863833d5f694a3cbe63693961df1baeaab9dfa860df5f48b4393c",
+      "alter_attack_verdict": "INDEPENDENT_BUNDLE_FAIL",
+      "alter_errors": [
+        "MANIFEST_DIGEST_MISMATCH",
+        "BUNDLE_ID_MISMATCH",
+        "BAD_SIGNATURE:InvalidSignature"
+      ],
+      "remove_attack_verdict": "INDEPENDENT_BUNDLE_FAIL",
+      "remove_errors": [
+        "MANIFEST_DIGEST_MISMATCH",
+        "BUNDLE_ID_MISMATCH",
+        "BAD_SIGNATURE:InvalidSignature",
+        "RECORD_COUNT_MISMATCH:1!=2"
+      ],
+      "reorder_attack_verdict": "INDEPENDENT_BUNDLE_FAIL",
+      "reorder_errors": [
+        "MANIFEST_DIGEST_MISMATCH",
+        "BUNDLE_ID_MISMATCH",
+        "BAD_SIGNATURE:InvalidSignature"
+      ]
+    }
+  },
+  "boundary_note": "Post-signing alter, remove, and reorder attacks are 100% detected by canonical SHA-256 + Ed25519 + record_count. Pre-signing omission or fabrication before notarization requires runtime/OS witness capture."
+}
