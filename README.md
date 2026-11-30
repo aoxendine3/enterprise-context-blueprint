@@ -179,6 +179,24 @@ Scope note: `retain_recall.py` uses SHA-256 hash chains for tamper evidence (not
 
 ---
 
+## Authoritative Memory & Compute Fabric Status
+
+To avoid conflating historical designs, stubs, and live runtime paths, every substrate is classified strictly by what executes in this repository today:
+
+| Component | Status | Execution Path Reality |
+| --- | --- | --- |
+| **Legacy `hippocampus`** | **Legacy** | Historical artifacts only (`core/memory/tri_brain/merkle_registry/legacy_hippocampus_*.json`). Inactive. |
+| **Neon PostgreSQL (`core/ops/cloud/neon_postgres_client.py`)** | **Stubbed** | `execute_sql()` returns a mock success payload without running a live SQL query. |
+| **SQLite (`memory/tri_brain/world_file.db`)** | **Live (Beta CAS Ledger)** | Active single-writer, append-only, CAS-versioned checkpoint ledger in `core/ops/scripts/retain_recall.py`. |
+| **Gamma Journal (`memory/agent_logs/knowledge_objects.jsonl`)** | **Live** | Append-only SHA-256 hash-chained Knowledge Object store (`retain_recall.py`). |
+| **LanceDB (`data_center/research/lancedb_vault/`)** | **Live (Local Vault)** | Populated locally (`sovereign_swarm_autoresearch_corpus.lance`) and used by research/embedding scripts; not yet unified into `retain_recall.py` recall. |
+| **Poincaré Gate (`poincare_semantic_gate.py`)** | **Live (Deterministic)** | Active in `REASONS -> MTPO -> MARS` and `blackboard_mcp_head_to_head.py`; deterministic scalar/lexical hashing (non-neural). |
+| **Native RAM / SIMD (`core/ops/native/`, `tonydb_core.zig`)** | **Implemented** | Compiled/verified in native benchmarks and saturation engines; separate from standard Python orchestration paths. |
+| **GraphRAG / RagLite** | **Experimental / Docs-Only** | Documented in research notes (`XORAS_016_STORAGE_MEANS_AND_TRANSACTIONAL_SAFETY_RESEARCH.md`); not integrated as a live recall replacement. |
+| **Local Transformers (Plane 1 & Plane 2)** | **Live** | Local Ollama (`xoras-golden:latest` on Mac M4; `192.168.1.211:11434` via `windows_sovereign_client.py` with `num_ctx=4096`). |
+
+---
+
 ## Products and repositories
 
 | Product | Role | Honest status | Location |
