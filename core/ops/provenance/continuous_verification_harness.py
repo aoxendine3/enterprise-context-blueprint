@@ -21,9 +21,10 @@ import sys
 import time
 import json
 import subprocess
+from typing import Any, Dict, List, Optional
 import z3
 
-WORKSPACE_ROOT = os.path.expanduser("~/Desktop/SSOT_Agentic_Brain")
+WORKSPACE_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__)))))
 
 class ContinuousVerificationHarness:
     def __init__(self, root_dir: str = WORKSPACE_ROOT):

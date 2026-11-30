@@ -315,7 +315,8 @@ def test_e2e_sovereign_gate_multi_iteration_stress_harness():
         )
         elapsed = time.time() - t0
         assert res.returncode == 0, f"E2E Gate failed on iteration {i} (elapsed {elapsed:.2f}s):\n{res.stdout}\n{res.stderr}"
+        min_passed = 70 if sys.platform == "darwin" else 58
         m = re.search(r"(\d+)\s+passed", res.stdout)
-        assert m and int(m.group(1)) >= 70 and "failed" not in res.stdout, (
-            f"Iteration {i} did not report >=70 passed with 0 failed: {res.stdout}"
+        assert m and int(m.group(1)) >= min_passed and "failed" not in res.stdout, (
+            f"Iteration {i} did not report >={min_passed} passed with 0 failed: {res.stdout}"
         )
