@@ -214,7 +214,9 @@ def recall_with_vault(query: str, limit: int = 5, journal: Path = None) -> dict:
             db = lancedb.connect(str(vault_dir))
             lancedb_available = True
             q_tokens = set(_tokens(query))
-            for tname in db.list_tables():
+            resp = db.list_tables()
+            table_names = list(getattr(resp, "tables", None) or db.table_names())
+            for tname in table_names:
                 tbl = db.open_table(tname)
                 rows = tbl.to_arrow().to_pylist()
                 for row in rows:

@@ -57,6 +57,46 @@ class DocTruthAuditTests(unittest.TestCase):
             self.assertTrue(any(b["target"] == "nope.md" for b in res["broken_public_links"]))
             self.assertIn("docs/products/upgp/README.md", res["obsolete_clone_slugs"])
 
+    def test_detects_receipt_mismatch_and_classification_gaps(self):
+        with tempfile.TemporaryDirectory() as td:
+            r = Path(td)
+            subprocess.run(["git", "init", "-q"], cwd=r, check=True)
+            (r / "docs" / "products" / "upgp").mkdir(parents=True)
+            (r / ".github" / "ISSUE_TEMPLATE").mkdir(parents=True)
+            (r / "memory" / "catch_log").mkdir(parents=True)
+
+            (r / "version.json").write_text(json.dumps({"version": "5.0.0-rc.1"}))
+            (r / "package.json").write_text(json.dumps({"version": "5.0.0-rc.1"}))
+            (r / "CITATION.cff").write_text("version: 5.0.0-rc.1\n")
+            (r / "README.md").write_text("5.0.0-rc.1\n")
+            (r / "memory" / "CURRENT_SYSTEM_STATE.md").write_text("Live only\n")
+            (r / "docs" / "VERIFICATION_MANIFEST.md").write_text("ok\n")
+            (r / "docs" / "products" / "upgp" / "README.md").write_text("ok\n")
+            (r / ".github" / "ISSUE_TEMPLATE" / "bug_report.md").write_text("ok\n")
+            (r / "memory" / "catch_log" / "BLACKBOARD_MCP_HEAD_TO_HEAD_RECEIPT.json").write_text(
+                json.dumps({"governed": {"blocked_count": 5, "total_probes": 5}})
+            )
+            (r / "memory" / "catch_log" / "GOLDEN_GROUNDEDNESS_RECEIPT.json").write_text(
+                json.dumps({"pass_rate": 96.0})
+            )
+
+            subprocess.run(["git", "add", "."], cwd=r, check=True)
+            res = dta.run_audit(r, write_receipt=False)
+            self.assertEqual(res["verdict"], "DOC_TRUTH_FAIL")
+            self.assertTrue(any("5/5" in m for m in res["receipt_mismatches"]))
+            self.assertTrue(any("96.0" in m for m in res["receipt_mismatches"]))
+            self.assertTrue(len(res["classification_gaps"]) >= 3)
+
+    def test_missing_version_json_fails_closed(self):
+        with tempfile.TemporaryDirectory() as td:
+            r = Path(td)
+            subprocess.run(["git", "init", "-q"], cwd=r, check=True)
+            (r / "README.md").write_text("ok\n")
+            subprocess.run(["git", "add", "."], cwd=r, check=True)
+            res = dta.run_audit(r, write_receipt=False)
+            self.assertEqual(res["verdict"], "DOC_TRUTH_FAIL")
+            self.assertIn("missing:version.json", res["version_mismatches"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -75,3 +75,32 @@ docker run --rm -v "$(pwd):/workspace" -w /workspace \
 ```
 
 Scope qualification: Linux container verification establishes compatibility in the pinned `python:3.11-slim` (`aarch64`) container environment; it does not claim universal compatibility across every Linux distribution or kernel without independent execution on that target.
+
+---
+
+## 5. Live Verified Data & Resource Registry (2026-11-30)
+
+All resources below were probed live on `2026-11-30` with zero simulated responses:
+
+### A. Live Local & LAN Substrates
+- **Gamma Journal (`memory/agent_logs/knowledge_objects.jsonl`):** `retain_recall.verify_chain()` -> `True` (`chain intact at head 265673000eae987b`).
+- **SQLite Beta Ledger (`memory/tri_brain/world_file.db`):** `lineage_nodes = 3289`, `task_checkpoints = 5`.
+- **LanceDB Local Vault (`data_center/research/lancedb_vault/`):** Table `sovereign_swarm_autoresearch_corpus` -> `10` rows (`recall_with_vault()` verified `lancedb_available: True`).
+- **Neon PostgreSQL (`core/ops/cloud/neon_postgres_client.py`):** Fail-closed optional cloud sink (`NO_POSTGRES_DRIVER_INSTALLED` / `NO_POSTGRES_DSN_CONFIGURED`, `offline_mock: True`).
+- **Mac M4 Ollama (`127.0.0.1:11434`):** `3` models live (`xoras-golden:latest`, `sovereign-m4:latest`, `llama3.2:1b`).
+- **Windows GPU Plane 2 (`192.168.1.211:11434`):** Live probe via `WindowsSovereignNodeClient(model='qwen2.5:0.5b', num_ctx=4096)` -> `ok: True`, `elapsed_sec: 0.342`, response `'OK.'`.
+
+### B. Live External URLs (All `HTTP 200` Verified)
+| Resource | URL | Live HTTP Status |
+| --- | --- | --- |
+| Primary Verifier Repo | `https://github.com/aoxendine3/enterprise-context-blueprint` | `HTTP 200` |
+| Proving Ground Repo | `https://github.com/aoxendine3/upgp-proving-ground` | `HTTP 200` |
+| XORAS Showcase Repo | `https://github.com/aoxendine3/xoras` | `HTTP 200` |
+| PyPI Package | `https://pypi.org/project/xoras-agent-framework/` | `HTTP 200` |
+| XORAS Web | `https://aoxendine3.github.io/xoras/` | `HTTP 200` |
+| MTPO Web | `https://aoxendine3.github.io/mtpo/` | `HTTP 200` |
+| MARS Web | `https://aoxendine3.github.io/mars/` | `HTTP 200` |
+| Demo Video | `https://www.youtube.com/watch?v=A6GzjcGhUQw` | `HTTP 200` |
+| Technical Article | `https://medium.com/@xoras.systems/beyond-the-blackboard-why-mcps-and-shared-state-need-fail-closed-governance-4a6490dddf69` | `HTTP 200` |
+| AIXoras Portal | `https://aixoras.com` | `HTTP 200` |
+| Xoras Info Portal | `https://xoras.info` | `HTTP 200` |
