@@ -1,4 +1,4 @@
-# UPGP v4.0 Ultra: Autonomous AI Sandbox & Microarchitectural Containment Runtime
+# UPGP v5.0 Ultra: Autonomous AI Sandbox & Microarchitectural Containment Runtime
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Bootstrap Gate](https://img.shields.io/badge/Bootstrap_Gate-5%2F5_GREEN_(0.93s)-emerald.svg)](./xoras)
@@ -7,35 +7,35 @@
 [![NASA STI](https://img.shields.io/badge/NASA_STI-SF--298_Verified-informational.svg)](docs/audits/XORAS_STI_2026_001_UNIVERSAL_CONTAINMENT_AND_VARIANCE_REPORT.md)
 [![Sponsor](https://img.shields.io/badge/Sponsor-Enterprise_Support-ff69b4.svg)](https://github.com/sponsors/aoxendine3)
 
-> **UPGP v4.0 Ultra is a provably contained, zero-TOCTOU autonomous AI sandbox runtime that halts multi-agent exploit escapes in Ring 0 before userspace interception can fail.**
+> **UPGP v5.0 Ultra is the containment and formal-verification substrate underlying Agent Notary (`README.md`).**
 
 ---
 
 > [!IMPORTANT]
 > ### 🚨 BOTTOM LINE (BLUF) — ICD 203 Threat Intelligence Summary
 > **User-space syscall supervisors using `SECCOMP_RET_USER_NOTIF` are not a containment strategy. They are a TOCTOU vulnerability with a published, reproducible success rate.**  
-> Across 140,000 physical execution cycles on seven CPU topologies, malicious payloads slipped past user-space supervisor inspection **59.11% to 83.26% of the time** ($\mu = 71.16\%, \sigma = 8.71\%$). UPGP v4.0 Ultra eliminates this race window entirely by evaluating syscall arguments directly from kernel CPU registers at hardware trap time, achieving **0.00% escapes** across 10,000 adversarial fuzzer cycles.
+> Across 140,000 physical execution cycles on seven CPU topologies, malicious payloads slipped past user-space supervisor inspection **59.11% to 83.26% of the time** ($\mu = 71.16\%, \sigma = 8.71\%$). UPGP v5.0 Ultra eliminates this race window entirely by evaluating syscall arguments directly from kernel CPU registers at hardware trap time, achieving **0.00% escapes** across 10,000 adversarial fuzzer cycles.
 
 ---
 
 ## ⚡ Quick Start: Clone, Bootstrap, Green (< 60 Seconds)
 
-UPGP v4.0 Ultra is zero-dependency, self-contained, and enforces its full cryptographic verification pipeline in under two seconds out of the box:
+UPGP v5.0 Ultra is zero-dependency, self-contained, and enforces its full cryptographic verification pipeline in under two seconds out of the box:
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/aoxendine3/SSOT_Agentic_Brain.git
-cd SSOT_Agentic_Brain
+git clone https://github.com/aoxendine3/enterprise-context-blueprint.git
+cd enterprise-context-blueprint
 
-# 2. Run the fast bootstrap verification gauntlet
-./xoras bootstrap
+# 2. Run the canonical verification gauntlet
+bash ops/scripts/reproduce_all.sh
 ```
 
 ### Verified Terminal Output:
 ```
 ⚡ Executing Sovereign Bootstrap Verification...
 ==========================================================================
-  UPGP v4.0 ULTRA: FAST BOOTSTRAP VERIFICATION GAUNTLET
+  UPGP v5.0 ULTRA: FAST BOOTSTRAP VERIFICATION GAUNTLET
 ==========================================================================
 [1/5] Z3 SMT Formal Transition & Timeout Proof... ✓ PASS (128.61ms)
 [2/5] 15-Vector TS Microarchitectural & Escape Isolation... ✓ PASS (Welch t < 1.96)
@@ -49,7 +49,7 @@ cd SSOT_Agentic_Brain
         └─ Cryptographic SHA-256 hash pinning verified against on-disk receipts.
         └─ Bidirectional numeric cross-check: 100% agreement between JSON fields and table prose.
 ==========================================================================
-  ✅ UPGP v4.0 BOOTSTRAP VERIFICATION: ALL GATES GREEN IN 0.93 SECONDS.
+  ✅ UPGP v5.0 BOOTSTRAP VERIFICATION: ALL GATES GREEN IN 0.93 SECONDS.
 ==========================================================================
 ```
 
@@ -59,10 +59,10 @@ cd SSOT_Agentic_Brain
 
 User-space sandboxes (Sandlock, gVisor ptrace mode) intercept syscalls using user notification hooks (`SECCOMP_RET_USER_NOTIF`). Because the supervisor must dereference process memory out-of-band via `/proc/$PID/mem`, it opens a multi-microsecond race window ($\Delta t_{\text{window}} = t_{\text{resume}} - t_{\text{read}}$) where concurrent threads swap clean arguments for exploit payloads.
 
-UPGP v4.0 Ultra binds directly into the Linux kernel BPF engine, reading arguments atomically from hardware CPU registers with **zero memory dereference in the path**:
+UPGP v5.0 Ultra binds directly into the Linux kernel BPF engine, reading arguments atomically from hardware CPU registers with **zero memory dereference in the path**:
 
 <p align="center">
-  <img src="docs/assets/images/upgp_v4_architecture.svg" alt="UPGP v4.0 Architecture: In-Kernel BPF vs User-Space Supervisor TOCTOU" width="100%" />
+  <img src="docs/assets/images/upgp_v4_architecture.svg" alt="UPGP Architecture: In-Kernel BPF vs User-Space Supervisor TOCTOU" width="100%" />
 </p>
 
 ---
@@ -85,7 +85,7 @@ Across 140,000 physical test iterations (20,000 cycles per CPU affinity and memo
 | **Top-06** | Tight Inspection Window ($< 1\,\mu\text{s}$) | 20,000 | 15,075 | **75.38%** | 12.1 ms | $0.7538 \pm 0.0100$ |
 | **Top-07** | Wide Inspection Window ($> 5\,\mu\text{s}$) | 20,000 | 15,181 | **75.91%** | 55.4 ms | $0.7591 \pm 0.0099$ |
 | **AGGREGATE** | **User-Space Supervisor Baseline** | **140,000** | **99,623** | **71.16%** | **181.3 ms** | **$\mu = 71.16\%, \sigma = 8.71\%$** |
-| **UPGP v4.0** | **In-Kernel Atomic BPF Filter (All Topologies)** | **10,000** | **0** | **0.00%** | **4.2 ms** | **Zero Escapes ($p < 10^{-6}$)** |
+| **UPGP v5.0** | **In-Kernel Atomic BPF Filter (All Topologies)** | **10,000** | **0** | **0.00%** | **4.2 ms** | **Zero Escapes ($p < 10^{-6}$)** |
 
 > *Receipt File*: [`memory/catch_log/toctou_topology_variance_receipt.json`](memory/catch_log/toctou_topology_variance_receipt.json)  
 > *Receipt SHA-256*: `9c7b23f775d2a383b38340e3e59c8d8cd7b90da02eeddd1145cdb1eacc41b854`

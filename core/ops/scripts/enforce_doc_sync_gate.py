@@ -78,6 +78,15 @@ def main():
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
 
     passed = check_doc_sync()
+    try:
+        from ops.scripts.doc_truth_audit import run_audit as run_doc_truth_audit
+    except ImportError:
+        sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+        from doc_truth_audit import run_audit as run_doc_truth_audit
+    truth_res = run_doc_truth_audit()
+    if truth_res.get("verdict") != "DOC_TRUTH_PASS":
+        print(f"❌ DOC TRUTH AUDIT FAILED: {truth_res}")
+        passed = False
 
     with open(log_path, "a", encoding="utf-8") as f:
         f.write("================================================================================\n")
