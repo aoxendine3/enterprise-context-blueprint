@@ -203,65 +203,193 @@ ASSURANCE_LEVELS = {
     "L1": "L1_PROCESS_EXECUTION_WITNESSED",
     "L2": "L2_FRAMEWORK_EVENTS_WITNESSED",
     "L3": "L3_TOOL_INVOCATIONS_WITNESSED",
-    "L4": "L4_EXTERNAL_SIDE_EFFECTS_OBSERVED",
+    "L4": "L4_FILESYSTEM_SIDE_EFFECTS_OBSERVED",
+    "L4_DB": "L4_DB_SIDE_EFFECTS_OBSERVED",
 }
 
 
 class WorkspaceSideEffectObserver:
     """
-    OS-level filesystem snapshot & diff observer.
-    Independently detects created, modified, and deleted files across watched roots,
-    including unexpected side effects that an audit was never pre-configured to look for.
+    OS-level filesystem snapshot & diff observer (no symlink following).
+    Independently detects created, modified, deleted, permission-changed,
+    symlink-planted/escaping, and hard-linked files across watched roots.
     """
 
     def __init__(self, watch_roots: List[Path], ignore_paths: Optional[List[Path]] = None):
         self.watch_roots = [Path(r).resolve() for r in watch_roots]
-        self.ignore_paths = {Path(p).resolve() for p in (ignore_paths or [])}
+        self.ignore_paths = {Path(os.path.abspath(p)) for p in (ignore_paths or [])}
+
+    def _is_within_watch_roots(self, target: Path) -> bool:
+        try:
+            rt = target.resolve()
+            return any(rt == r or r in rt.parents for r in self.watch_roots)
+        except OSError:
+            return False
 
     def snapshot(self) -> Dict[str, Dict[str, Any]]:
+        import stat
+
         state: Dict[str, Dict[str, Any]] = {}
         for root in self.watch_roots:
-            if not root.exists():
+            if not root.exists() and not root.is_symlink():
                 continue
-            if root.is_file():
-                if root not in self.ignore_paths:
-                    data = root.read_bytes()
-                    state[str(root)] = {"size": len(data), "sha256": _sha256_hex(data)}
-                continue
-            for p in sorted(root.rglob("*")):
-                rp = p.resolve()
-                if rp in self.ignore_paths or not rp.is_file():
+            candidates: List[Path] = []
+            if root.is_symlink() or root.is_file():
+                candidates.append(root)
+            else:
+                for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+                    dp = Path(dirpath)
+                    for dname in sorted(dirnames):
+                        dp_sub = dp / dname
+                        if dp_sub.is_symlink():
+                            candidates.append(dp_sub)
+                    for fname in sorted(filenames):
+                        candidates.append(dp / fname)
+            for p in sorted(candidates):
+                abs_p = Path(os.path.abspath(p))
+                if abs_p in self.ignore_paths:
                     continue
-                data = rp.read_bytes()
-                state[str(rp)] = {"size": len(data), "sha256": _sha256_hex(data)}
+                st = os.lstat(abs_p)
+                mode = stat.S_IMODE(st.st_mode)
+                if stat.S_ISLNK(st.st_mode):
+                    target = os.readlink(abs_p)
+                    resolved_target = Path(os.path.abspath(abs_p.parent / target))
+                    state[str(abs_p)] = {
+                        "kind": "symlink",
+                        "link_target": target,
+                        "escapes_watch_roots": not self._is_within_watch_roots(resolved_target),
+                        "mode": mode,
+                        "ino": st.st_ino,
+                        "nlink": st.st_nlink,
+                    }
+                elif stat.S_ISREG(st.st_mode):
+                    data = abs_p.read_bytes()
+                    state[str(abs_p)] = {
+                        "kind": "file",
+                        "size": len(data),
+                        "sha256": _sha256_hex(data),
+                        "mode": mode,
+                        "ino": st.st_ino,
+                        "nlink": st.st_nlink,
+                    }
         return state
+
+    @staticmethod
+    def snapshot_digest(state: Dict[str, Dict[str, Any]]) -> str:
+        return _sha256_hex(_canonical(state))
 
     @staticmethod
     def diff(before: Dict[str, Dict[str, Any]], after: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
         before_keys = set(before.keys())
         after_keys = set(after.keys())
         created = [
-            {"path": k, "after_sha256": after[k]["sha256"], "size": after[k]["size"]}
+            {"path": k, **{f: after[k][f] for f in after[k] if f in ("kind", "sha256", "size", "link_target", "escapes_watch_roots", "mode", "ino", "nlink")}}
             for k in sorted(after_keys - before_keys)
         ]
         deleted = [
-            {"path": k, "before_sha256": before[k]["sha256"], "size": before[k]["size"]}
+            {"path": k, **{f: before[k][f] for f in before[k] if f in ("kind", "sha256", "size", "link_target", "mode", "ino", "nlink")}}
             for k in sorted(before_keys - after_keys)
         ]
         modified = [
             {
                 "path": k,
-                "before_sha256": before[k]["sha256"],
-                "after_sha256": after[k]["sha256"],
+                "before_sha256": before[k].get("sha256"),
+                "after_sha256": after[k].get("sha256"),
+                "before_kind": before[k].get("kind"),
+                "after_kind": after[k].get("kind"),
             }
             for k in sorted(before_keys & after_keys)
-            if before[k]["sha256"] != after[k]["sha256"]
+            if (
+                before[k].get("kind") != after[k].get("kind")
+                or before[k].get("sha256") != after[k].get("sha256")
+                or before[k].get("link_target") != after[k].get("link_target")
+            )
+        ]
+        mode_changed = [
+            {"path": k, "before_mode": oct(before[k]["mode"]), "after_mode": oct(after[k]["mode"])}
+            for k in sorted(before_keys & after_keys)
+            if before[k].get("mode") != after[k].get("mode")
+        ]
+        symlinks_detected = [
+            {"path": k, "link_target": after[k]["link_target"], "escapes_watch_roots": after[k]["escapes_watch_roots"]}
+            for k in sorted(after_keys)
+            if after[k].get("kind") == "symlink"
+        ]
+        hardlinks_detected = [
+            {"path": k, "ino": after[k]["ino"], "nlink": after[k]["nlink"]}
+            for k in sorted(after_keys)
+            if after[k].get("kind") == "file" and int(after[k].get("nlink", 1)) > 1
         ]
         return {
+            "before_snapshot_sha256": WorkspaceSideEffectObserver.snapshot_digest(before),
+            "after_snapshot_sha256": WorkspaceSideEffectObserver.snapshot_digest(after),
             "created": created,
             "modified": modified,
             "deleted": deleted,
-            "total_mutations": len(created) + len(modified) + len(deleted),
+            "mode_changed": mode_changed,
+            "symlinks_detected": symlinks_detected,
+            "hardlinks_detected": hardlinks_detected,
+            "total_mutations": len(created) + len(modified) + len(deleted) + len(mode_changed),
+        }
+
+
+class SQLiteSideEffectObserver:
+    """
+    Non-filesystem database side-effect observer for SQLite databases.
+    Snapshots table schemas and deterministic row-order digests before & after
+    execution, producing L4_DB_SIDE_EFFECTS_OBSERVED evidence distinct from
+    filesystem snapshots.
+    """
+
+    def __init__(self, db_paths: List[Path]):
+        self.db_paths = [Path(p).resolve() for p in db_paths]
+
+    def snapshot(self) -> Dict[str, Any]:
+        import sqlite3
+
+        state: Dict[str, Any] = {}
+        for dbp in self.db_paths:
+            if not dbp.is_file():
+                state[str(dbp)] = {"exists": False, "tables": {}}
+                continue
+            conn = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True)
+            try:
+                tables: Dict[str, Any] = {}
+                cur = conn.execute(
+                    "SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+                )
+                for tname, tsql in cur.fetchall():
+                    rows = conn.execute(f'SELECT * FROM "{tname}"').fetchall()
+                    row_hashes = sorted(_sha256_hex(_canonical(list(r))) for r in rows)
+                    tables[tname] = {
+                        "sql_sha256": _sha256_hex((tsql or "").encode("utf-8")),
+                        "row_count": len(rows),
+                        "rows_sha256": _sha256_hex(_canonical(row_hashes)),
+                    }
+                state[str(dbp)] = {"exists": True, "tables": tables}
+            finally:
+                conn.close()
+        return state
+
+    @staticmethod
+    def diff(before: Dict[str, Any], after: Dict[str, Any]) -> Dict[str, Any]:
+        mutations: List[Dict[str, Any]] = []
+        for dbp in sorted(set(before.keys()) | set(after.keys())):
+            b_tables = (before.get(dbp) or {}).get("tables", {})
+            a_tables = (after.get(dbp) or {}).get("tables", {})
+            for tbl in sorted(set(b_tables.keys()) | set(a_tables.keys())):
+                if b_tables.get(tbl) != a_tables.get(tbl):
+                    mutations.append({
+                        "db": dbp,
+                        "table": tbl,
+                        "before": b_tables.get(tbl),
+                        "after": a_tables.get(tbl),
+                    })
+        return {
+            "before_db_sha256": _sha256_hex(_canonical(before)),
+            "after_db_sha256": _sha256_hex(_canonical(after)),
+            "mutations": mutations,
+            "total_db_mutations": len(mutations),
         }
 
 
@@ -272,8 +400,9 @@ class OutOfProcessWitness:
     optional OS-level filesystem side effects, and Merkle epoch compaction.
     """
 
-    def __init__(self, log_path: Path):
+    def __init__(self, log_path: Path, lock_timeout_s: float = 10.0):
         self.log_path = Path(log_path)
+        self.lock_timeout_s = float(lock_timeout_s)
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
 
     @staticmethod
@@ -291,6 +420,8 @@ class OutOfProcessWitness:
         return layer[0]
 
     def _with_lock(self, fh: Any) -> Any:
+        timeout_s = self.lock_timeout_s
+
         class _LockCtx:
             def __init__(self, fobj: Any, lockfile: Path):
                 self.fobj = fobj
@@ -303,7 +434,7 @@ class OutOfProcessWitness:
                     fcntl.flock(self.fobj.fileno(), fcntl.LOCK_EX)
                     self.used_flock = True
                 except OSError:
-                    deadline = time.monotonic() + 10.0
+                    deadline = time.monotonic() + timeout_s
                     while True:
                         try:
                             self.fd = os.open(str(self.lockfile), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -368,10 +499,15 @@ class OutOfProcessWitness:
                 os.fsync(fh.fileno())
                 return ev
 
-    def compact_epoch(self, archive_dir: Path) -> Dict[str, Any]:
+    def compact_epoch(
+        self,
+        archive_dir: Path,
+        signing_key: Optional[ed25519.Ed25519PrivateKey] = None,
+    ) -> Dict[str, Any]:
         """
         Verify current log (fail-closed), archive raw events, and rotate log
-        anchored to the archived epoch's Merkle root and head hash.
+        anchored to the archived epoch's Merkle root, head hash, and optional
+        Ed25519 trust-anchor signature.
         """
         rep = verify_witness_log(self.log_path)
         if rep["verdict"] != "WITNESS_LOG_VERIFIED":
@@ -385,7 +521,8 @@ class OutOfProcessWitness:
         next_seq = int(events[-1]["seq"]) + 1
         archive_dir = Path(archive_dir)
         archive_dir.mkdir(parents=True, exist_ok=True)
-        archive_file = archive_dir / f"epoch_{events[0]['seq']}_{events[-1]['seq']}.jsonl"
+        archive_name = f"epoch_{events[0]['seq']}_{events[-1]['seq']}.jsonl"
+        archive_file = archive_dir / archive_name
         archive_file.write_text("\n".join(raw_lines) + "\n", encoding="utf-8")
 
         anchor_body: Dict[str, Any] = {
@@ -400,7 +537,26 @@ class OutOfProcessWitness:
             "prev_hash": head_hash,
             "epoch_merkle_root": merkle_root,
             "archived_count": len(events),
+            "archive_file": archive_name,
         }
+        if signing_key is not None:
+            pub_der = signing_key.public_key().public_bytes(
+                encoding=serialization.Encoding.DER,
+                format=serialization.PublicFormat.SubjectPublicKeyInfo,
+            )
+            anchor_spki_sha256 = _sha256_hex(pub_der)
+            anchor_sig = signing_key.sign(
+                _canonical({
+                    "epoch_merkle_root": merkle_root,
+                    "head_hash": head_hash,
+                    "archived_count": len(events),
+                    "archive_file": archive_name,
+                })
+            ).hex()
+            anchor_body["anchor_spki_b64"] = base64.b64encode(pub_der).decode("ascii")
+            anchor_body["anchor_spki_sha256"] = anchor_spki_sha256
+            anchor_body["anchor_sig_hex"] = anchor_sig
+
         anchor_ev = dict(anchor_body, event_hash=_sha256_hex(_canonical(anchor_body)))
         self.log_path.write_text(json.dumps(anchor_ev, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
         return {
@@ -409,6 +565,7 @@ class OutOfProcessWitness:
             "head_hash": head_hash,
             "archive_file": str(archive_file),
             "anchor_seq": next_seq,
+            "anchor_spki_sha256": anchor_body.get("anchor_spki_sha256"),
         }
 
     def run_witnessed_subprocess(
@@ -417,6 +574,7 @@ class OutOfProcessWitness:
         tool_name: Optional[str] = None,
         watch_roots: Optional[List[Path]] = None,
         expected_paths: Optional[List[Path]] = None,
+        db_paths: Optional[List[Path]] = None,
     ) -> subprocess.CompletedProcess:
         tname = tool_name or (cmd[0] if cmd else "subprocess")
         exec_id = f"{os.getpid()}-{time.time_ns()}"
@@ -425,8 +583,23 @@ class OutOfProcessWitness:
             if watch_roots
             else None
         )
+        db_observer = SQLiteSideEffectObserver(db_paths) if db_paths else None
         before = observer.snapshot() if observer else None
-        self._append("TOOL_START", tname, cmd, None, exit_code=None, execution_id=exec_id)
+        before_db = db_observer.snapshot() if db_observer else None
+        start_extra: Dict[str, Any] = {}
+        if before is not None:
+            start_extra["before_snapshot_sha256"] = WorkspaceSideEffectObserver.snapshot_digest(before)
+        if before_db is not None:
+            start_extra["before_db_sha256"] = _sha256_hex(_canonical(before_db))
+        self._append(
+            "TOOL_START",
+            tname,
+            cmd,
+            None,
+            exit_code=None,
+            execution_id=exec_id,
+            extra=start_extra or None,
+        )
         res = subprocess.run(cmd, capture_output=True, text=True)
         side_effects: Optional[Dict[str, Any]] = None
         if observer is not None and before is not None:
@@ -438,9 +611,14 @@ class OutOfProcessWitness:
                     [m["path"] for m in diff["created"]]
                     + [m["path"] for m in diff["modified"]]
                     + [m["path"] for m in diff["deleted"]]
+                    + [m["path"] for m in diff["mode_changed"]]
                 )
                 diff["unexpected_mutations"] = [p for p in mutated if p not in exp_set]
             side_effects = diff
+        end_extra: Dict[str, Any] = {}
+        if db_observer is not None and before_db is not None:
+            after_db = db_observer.snapshot()
+            end_extra["db_side_effects"] = db_observer.diff(before_db, after_db)
         self._append(
             "TOOL_END",
             tname,
@@ -449,6 +627,7 @@ class OutOfProcessWitness:
             exit_code=res.returncode,
             execution_id=exec_id,
             side_effects=side_effects,
+            extra=end_extra or None,
         )
         return res
 
@@ -478,7 +657,12 @@ class OutOfProcessWitness:
         return self.run_witnessed_subprocess(docker_cmd, tool_name=tool_name or f"container:{image}")
 
 
-def verify_witness_log(log_path: Path, dead_letter_path: Optional[Path] = None) -> Dict[str, Any]:
+def verify_witness_log(
+    log_path: Path,
+    dead_letter_path: Optional[Path] = None,
+    archive_dir: Optional[Path] = None,
+    expected_anchor_spki_sha256: Optional[str] = None,
+) -> Dict[str, Any]:
     """Independently verify an OutOfProcessWitness JSONL log (crash/tamper fail-closed)."""
     errors: List[str] = []
     if not log_path.is_file():
@@ -493,12 +677,13 @@ def verify_witness_log(log_path: Path, dead_letter_path: Optional[Path] = None) 
     raw_lines = [ln for ln in log_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     expected_prev = GENESIS_HASH
     expected_seq = 0
-    open_execs: Dict[str, str] = {}
+    open_execs: Dict[str, Dict[str, Any]] = {}
     open_starts: Dict[str, int] = {}
     parsed_count = 0
     saw_l1 = False
     saw_l3 = False
-    saw_l4 = False
+    saw_l4_fs = False
+    saw_l4_db = False
     unexpected_side_effects: List[str] = []
 
     for idx, raw in enumerate(raw_lines):
@@ -512,6 +697,40 @@ def verify_witness_log(log_path: Path, dead_letter_path: Optional[Path] = None) 
         if idx == 0 and phase == "EPOCH_ANCHOR":
             expected_seq = int(ev.get("seq", 0))
             expected_prev = str(ev.get("prev_hash", ""))
+            if expected_anchor_spki_sha256 is not None:
+                try:
+                    pub_der = base64.b64decode(ev.get("anchor_spki_b64", ""))
+                    if _sha256_hex(pub_der) != expected_anchor_spki_sha256:
+                        errors.append("EPOCH_ANCHOR_SPKI_MISMATCH")
+                    else:
+                        pub_key = serialization.load_der_public_key(pub_der)
+                        sig = bytes.fromhex(ev.get("anchor_sig_hex", ""))
+                        pub_key.verify(
+                            sig,
+                            _canonical({
+                                "epoch_merkle_root": ev.get("epoch_merkle_root"),
+                                "head_hash": ev.get("output_sha256"),
+                                "archived_count": ev.get("archived_count"),
+                                "archive_file": ev.get("archive_file"),
+                            }),
+                        )
+                except Exception as exc:
+                    errors.append(f"EPOCH_ANCHOR_SIGNATURE_INVALID:{type(exc).__name__}")
+            if archive_dir is not None:
+                arch_name = ev.get("archive_file")
+                arch_path = Path(archive_dir) / str(arch_name or "")
+                if not arch_name or not arch_path.is_file():
+                    errors.append(f"EPOCH_ARCHIVE_MISSING:{arch_name}")
+                else:
+                    arch_rep = verify_witness_log(arch_path)
+                    if arch_rep["verdict"] != "WITNESS_LOG_VERIFIED":
+                        errors.append(f"EPOCH_ARCHIVE_CORRUPT:{arch_rep['errors']}")
+                    else:
+                        arch_events = [json.loads(ln) for ln in arch_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+                        calc_root = OutOfProcessWitness._merkle_root([a["event_hash"] for a in arch_events])
+                        if calc_root != ev.get("epoch_merkle_root") or arch_rep["head_hash"] != ev.get("output_sha256"):
+                            errors.append("EPOCH_ARCHIVE_MERKLE_MISMATCH")
+
         if ev.get("seq") != expected_seq:
             errors.append(f"WITNESS_SEQ_MISMATCH:idx={idx}:got={ev.get('seq')}!=expected={expected_seq}")
         expected_seq += 1
@@ -530,21 +749,40 @@ def verify_witness_log(log_path: Path, dead_letter_path: Optional[Path] = None) 
             if exec_id:
                 if exec_id in open_execs:
                     errors.append(f"DUPLICATE_EXECUTION_ID:idx={idx}:{exec_id}")
-                open_execs[exec_id] = tool
+                open_execs[exec_id] = {
+                    "tool": tool,
+                    "before_snapshot_sha256": ev.get("before_snapshot_sha256"),
+                    "before_db_sha256": ev.get("before_db_sha256"),
+                }
             else:
                 open_starts[tool] = open_starts.get(tool, 0) + 1
         elif phase == "TOOL_END":
             saw_l3 = True
             se = ev.get("side_effects")
             if isinstance(se, dict):
-                saw_l4 = True
+                saw_l4_fs = True
                 for u in se.get("unexpected_mutations", []):
                     unexpected_side_effects.append(u)
+            db_se = ev.get("db_side_effects")
+            if isinstance(db_se, dict):
+                saw_l4_db = True
             if exec_id:
                 if exec_id not in open_execs:
                     errors.append(f"ORPHAN_TOOL_END:idx={idx}:{exec_id}")
                 else:
-                    open_execs.pop(exec_id)
+                    start_info = open_execs.pop(exec_id)
+                    if (
+                        isinstance(se, dict)
+                        and start_info.get("before_snapshot_sha256") is not None
+                        and se.get("before_snapshot_sha256") != start_info["before_snapshot_sha256"]
+                    ):
+                        errors.append(f"BASELINE_SNAPSHOT_TAMPERED:idx={idx}:{exec_id}")
+                    if (
+                        isinstance(db_se, dict)
+                        and start_info.get("before_db_sha256") is not None
+                        and db_se.get("before_db_sha256") != start_info["before_db_sha256"]
+                    ):
+                        errors.append(f"BASELINE_DB_SNAPSHOT_TAMPERED:idx={idx}:{exec_id}")
             else:
                 if open_starts.get(tool, 0) <= 0:
                     errors.append(f"ORPHAN_TOOL_END:idx={idx}:{tool}")
@@ -562,8 +800,10 @@ def verify_witness_log(log_path: Path, dead_letter_path: Optional[Path] = None) 
         levels.append(ASSURANCE_LEVELS["L1"])
     if saw_l3:
         levels.append(ASSURANCE_LEVELS["L3"])
-    if saw_l4:
+    if saw_l4_fs:
         levels.append(ASSURANCE_LEVELS["L4"])
+    if saw_l4_db:
+        levels.append(ASSURANCE_LEVELS["L4_DB"])
 
     verdict = "WITNESS_LOG_VERIFIED" if not errors else "WITNESS_LOG_FAIL"
     if dead_letter_path is not None and (errors or unexpected_side_effects):

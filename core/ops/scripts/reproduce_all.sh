@@ -27,6 +27,7 @@ python3 -m pytest -q \
   tests/test_agent_notary_adapter.py \
   tests/test_adversarial_witness.py \
   tests/test_witness_gauntlet.py \
+  tests/test_observer_boundaries.py \
   tests/test_doc_truth_audit.py
 
 echo "REPRODUCE_ALL_PASS: Reality Gate (9/9), Blackboard+MCP head-to-head, independent bundle verifier, and all targeted suites verified."
