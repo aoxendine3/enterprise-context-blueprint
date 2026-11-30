@@ -1,6 +1,6 @@
 # XORAS ACTIVE STATE & ENTERPRISE INVENTORY LEDGER
 ### Canonical File: `memory/CURRENT_SYSTEM_STATE.md`
-**Status:** ACTIVE SSOT HYDRATION ANCHOR | **Updated:** 2026-10-29T09:17:00Z  
+**Status:** ACTIVE SSOT HYDRATION ANCHOR | **Updated:** 2026-11-30T16:11:00Z  
 **Governing Rule:** EVERY agent invocation MUST ingest this file FIRST to prevent historical amnesia.
 
 ---
@@ -33,6 +33,21 @@
    - Embedded columnar vector storage for cold-data LRU spillover from TonyDB.
 6. **SQLite WAL & Neon Postgres (`core/ops/cloud/neon_postgres_client.py`):**
    - SQLite for single-writer local blackboards; Neon Postgres for durable cloud accounts.
+
+### 2.1 Authoritative Substrate Classification (Live / Stubbed / Legacy / Experimental)
+
+| Component | Classification | Actual Execution Path / Ground Truth |
+|---|---|---|
+| **Legacy `hippocampus`** | **Legacy / Retired** | Historical registry artifacts only (`core/memory/tri_brain/merkle_registry/legacy_hippocampus_*.json`). Not the active coordinator. |
+| **Neon PostgreSQL (`core/ops/cloud/neon_postgres_client.py`)** | **Stubbed** | `SovereignNeonPostgresClient.execute_sql()` returns a hardcoded `{"status": "success", ...}` response without executing SQL against a Postgres database. |
+| **SQLite (`memory/tri_brain/world_file.db`)** | **Live (Beta CAS Ledger)** | Active single-writer, append-only, CAS-versioned (`step` monotonic), hash-chained checkpoint ledger in `core/ops/scripts/retain_recall.py`. Retained deliberately as the local transactional Beta ledger, not the whole memory fabric. |
+| **Gamma Journal (`memory/agent_logs/knowledge_objects.jsonl`)** | **Live** | Append-only SHA-256 hash-chained Knowledge Object journal (`retain_recall.py distill / verify / recall / retract`). |
+| **LanceDB (`data_center/research/lancedb_vault/`)** | **Live (Populated Local Vault)** | Populated locally (`sovereign_swarm_autoresearch_corpus.lance`), exercised by `core/ops/scripts/lancedb_demo_create.py`, `multitask_orchestrator.py`, `generate_embeddings.py`, and `live_quad_research_engine.py`. Not yet the unified recall path inside `retain_recall.py`. |
+| **Poincaré Gate (`poincare_semantic_gate.py`)** | **Live (Deterministic)** | Enforced in the governed `REASONS -> MTPO -> MARS` path and `blackboard_mcp_head_to_head.py`. Uses deterministic scalar/lexical hashing (non-neural). |
+| **Native RAM / SIMD (`core/ops/native/`, `workspaces/tonydb/`)** | **Live / Implemented** | Zig/C/ARM64 NEON components (`tonydb_core.zig`, `axis_live_saturation_engine.py`, `shm_ring_buffer.c`). Exercised in dedicated native benchmarks and saturation harnesses; not automatically invoked by every Python orchestration script. |
+| **GraphRAG / RagLite** | **Experimental / Docs-Only** | Referenced in research docs (`docs/research/XORAS_016_STORAGE_MEANS_AND_TRANSACTIONAL_SAFETY_RESEARCH.md`) and gauntlet telemetry; not wired as a unified runtime replacement for `retain_recall.py`. |
+| **Local Transformers & Inference Servers** | **Live (Hybrid Plane 1 & Plane 2)** | Local Ollama models (`xoras-golden:latest` on Mac M4; `192.168.1.211:11434` on Windows Plane 2 via `windows_sovereign_client.py` with `num_ctx=4096`). |
+| **Upstream Grounding & Identity Gates** | **Live** | `identity_scope_guard.py` (`0444 + uchg`), `SovereignMCPDispatcher._vance_pre_sanitize`, `upstream_claim_gate.py`, and `reality_gate.sh` (`9/9`). |
 
 ---
 
