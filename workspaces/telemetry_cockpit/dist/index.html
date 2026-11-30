@@ -4,15 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>XORAS // TELEMETRY VALIDATION COCKPIT</title>
+  <title>Agent Notary by XORAS // Cryptographic Evidence &amp; Telemetry Cockpit</title>
   <link rel="stylesheet" href="./cockpit.css">
   <script src="./cockpit.js" defer></script>
 </head>
 <body>
   <div class="app">
     <div class="titlebar">
-      <h1>XORAS <span>//</span> TELEMETRY VALIDATION COCKPIT</h1>
-      <div class="subtitle">single evidence path · fail-closed · no fabrication</div>
+      <div>
+        <h1>AGENT NOTARY BY XORAS <span>//</span> CRYPTOGRAPHIC EVIDENCE COCKPIT</h1>
+        <div class="subtitle">5.0.0-rc.1 · REASONS → MTPO → MARS · DART Lattice · Ed25519 + WebCrypto SHA-256 Recomputation · Fail-Closed</div>
+      </div>
     </div>
 
     <div class="controls">
@@ -23,6 +25,12 @@
     </div>
 
     <div id="mode-banner" class="banner banner-sim"></div>
+
+    <div id="summary-strip" class="panel">
+      <div class="section-label">BUNDLE INTEGRITY &amp; ATTESTATION SUMMARY</div>
+      <div id="summary-grid" class="summary-grid"></div>
+    </div>
+
     <div id="verification-panel" class="panel"></div>
 
     <div class="panel">
@@ -37,10 +45,23 @@
 
     <div class="panel">
       <div class="section-label">EVIDENCE RECORDS — <span id="record-count">0</span></div>
+      <div class="filter-bar">
+        <input id="record-search" type="search" placeholder="Filter by subject, locator, or SHA-256...">
+        <select id="kind-filter" aria-label="Filter by record kind">
+          <option value="">ALL KINDS</option>
+        </select>
+        <select id="verdict-filter" aria-label="Filter by verdict">
+          <option value="">ALL VERDICTS</option>
+          <option value="PASS">PASS</option>
+          <option value="FAIL">FAIL</option>
+          <option value="UNKNOWN">UNKNOWN</option>
+          <option value="UNRECOGNIZED">UNRECOGNIZED</option>
+        </select>
+      </div>
       <div id="records-list"></div>
     </div>
 
-    <div class="footer">NO NETWORK · NO FABRICATED HASHES · ABSENCE OF EVIDENCE = UNVERIFIED</div>
+    <div class="footer">NO EXTERNAL NETWORK · IN-BROWSER WEBCRYPTO SHA-256 + ED25519 VERIFICATION · ABSENCE OF EVIDENCE = UNVERIFIED</div>
   </div>
 </body>
 </html>
