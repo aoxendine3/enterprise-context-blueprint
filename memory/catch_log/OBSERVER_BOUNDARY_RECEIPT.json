@@ -1,0 +1,30 @@
+{
+  "schema": "xoras.observer_boundary_receipt.v1",
+  "container_image": "python:3.11-slim@sha256:e88e9763f943ec1834f992a4b51e0f24500486803e8bc534e5767af9ea65f6ce",
+  "container_flags": [
+    "--network=none",
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges",
+    ":ro"
+  ],
+  "hostile_probes": {
+    "outbound_network": {
+      "blocked": true,
+      "exit_code": 1
+    },
+    "host_ssh_access": {
+      "blocked": true,
+      "exit_code": 1
+    },
+    "ro_mount_write": {
+      "blocked": true,
+      "exit_code": 1
+    },
+    "raw_socket_cap": {
+      "blocked": true,
+      "exit_code": 1
+    }
+  },
+  "witness_verdict": "WITNESS_LOG_VERIFIED",
+  "witness_events": 8
+}
