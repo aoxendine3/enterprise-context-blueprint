@@ -1,5 +1,5 @@
 {
-  "schema": "xoras.dart_notary_contract_receipt.v1",
+  "schema": "xoras.dart_notary_contract_receipt.v2",
   "field_ownership": {
     "transition_id": "DART",
     "checkpoint_id": "DART",
@@ -11,51 +11,156 @@
     "recorded_status": "DART",
     "recovery_scope": "DART",
     "restoration_outcome": "DART",
+    "restored_resources": "DART",
     "witness_log_sha256": "AGENT_NOTARY",
     "witness_verdict": "AGENT_NOTARY",
     "bundle_id": "AGENT_NOTARY",
     "bundle_sha256": "AGENT_NOTARY",
+    "bundle_transition_id": "AGENT_NOTARY",
     "signature_spki_sha256": "AGENT_NOTARY",
     "notary_verdict": "AGENT_NOTARY",
-    "observed_assurance_levels": "AGENT_NOTARY"
+    "observed_assurance_levels": "AGENT_NOTARY",
+    "attestation_spki_sha256": "AGENT_NOTARY",
+    "attestation_sig_hex": "AGENT_NOTARY"
   },
-  "level_1_only": {
-    "schema": "xoras.dart_notary_handoff_verdict.v1",
-    "verdict": "HANDOFF_VALID",
-    "achieved_levels": [
-      "L1_RECORDED_HISTORICAL_STATE"
-    ],
-    "recorded_status": "RECORDED",
-    "notary_verdict": "UNKNOWN",
-    "restoration_outcome": "NOT_ATTEMPTED",
-    "recovery_scope": "dart_db_durable_files_only",
-    "errors": []
-  },
-  "level_2_only": {
-    "schema": "xoras.dart_notary_handoff_verdict.v1",
-    "verdict": "HANDOFF_VALID",
-    "achieved_levels": [
-      "L1_RECORDED_HISTORICAL_STATE",
-      "L2_VERIFIED_HISTORICAL_STATE"
-    ],
-    "recorded_status": "RECORDED",
-    "notary_verdict": "VERIFIED",
-    "restoration_outcome": "NOT_ATTEMPTED",
-    "recovery_scope": "dart_db_durable_files_only",
-    "errors": []
-  },
-  "level_3_bounded_restore": {
-    "schema": "xoras.dart_notary_handoff_verdict.v1",
-    "verdict": "HANDOFF_VALID",
-    "achieved_levels": [
-      "L1_RECORDED_HISTORICAL_STATE",
-      "L2_VERIFIED_HISTORICAL_STATE",
-      "L3_SUCCESSFULLY_RESTORED_STATE"
-    ],
-    "recorded_status": "RECORDED",
-    "notary_verdict": "VERIFIED",
-    "restoration_outcome": "RESTORED_IN_SCOPE",
-    "recovery_scope": "dart_db_durable_files_only",
-    "errors": []
+  "scenarios": {
+    "1_valid_dart_no_notary": {
+      "schema": "xoras.dart_notary_handoff_verdict.v2",
+      "verdict": "HANDOFF_VALID",
+      "achieved_levels": [
+        "L1_RECORDED_HISTORICAL_STATE"
+      ],
+      "derived_notary_levels": [],
+      "binding_digest": "c0de02401fddaf94c72e4bd7e035cd33b954ca1c335e585b3e7e6483554b11bc",
+      "recorded_status": "RECORDED",
+      "notary_verdict": "UNKNOWN",
+      "restoration_outcome": "NOT_ATTEMPTED",
+      "errors": []
+    },
+    "2_valid_bundle_wrong_transition_id": {
+      "schema": "xoras.dart_notary_handoff_verdict.v2",
+      "verdict": "HANDOFF_REJECTED",
+      "achieved_levels": [
+        "L1_RECORDED_HISTORICAL_STATE"
+      ],
+      "derived_notary_levels": [
+        "L1_PROCESS_EXECUTION_WITNESSED",
+        "L3_TOOL_INVOCATIONS_WITNESSED"
+      ],
+      "binding_digest": "f7d886d578c727a1e06b0031c0805e0f097eedccf7eef4f9b3940adcae9c7398",
+      "recorded_status": "RECORDED",
+      "notary_verdict": "VERIFIED",
+      "restoration_outcome": "NOT_ATTEMPTED",
+      "errors": [
+        "ARTIFACT_BINDING_MISMATCH:bundle_tx=tx-001!=claim_tx=tx-DIFFERENT"
+      ]
+    },
+    "3_correct_hashes_wrong_sequence": {
+      "schema": "xoras.dart_notary_handoff_verdict.v2",
+      "verdict": "HANDOFF_REJECTED",
+      "achieved_levels": [],
+      "derived_notary_levels": [
+        "L1_PROCESS_EXECUTION_WITNESSED",
+        "L3_TOOL_INVOCATIONS_WITNESSED"
+      ],
+      "binding_digest": "f500e08484c7611f6c9be03c4f8d5118bcf488866dc7f884dd48a27fafd05a9c",
+      "recorded_status": "RECORDED",
+      "notary_verdict": "VERIFIED",
+      "restoration_outcome": "NOT_ATTEMPTED",
+      "errors": [
+        "DART_SEQUENCE_CHECKPOINT_MISMATCH:claim=0!=cp=1"
+      ]
+    },
+    "4_replay_older_valid_checkpoint": {
+      "schema": "xoras.dart_notary_handoff_verdict.v2",
+      "verdict": "HANDOFF_REJECTED",
+      "achieved_levels": [],
+      "derived_notary_levels": [
+        "L1_PROCESS_EXECUTION_WITNESSED",
+        "L3_TOOL_INVOCATIONS_WITNESSED"
+      ],
+      "binding_digest": "fd060c9aff55388acf16f75a5a4ca56de82b37ad224e9cf59fb46da408144e36",
+      "recorded_status": "RECORDED",
+      "notary_verdict": "VERIFIED",
+      "restoration_outcome": "NOT_ATTEMPTED",
+      "errors": [
+        "HANDOFF_REPLAY_DETECTED:2c3114678c124370a8a4f2056dce097c",
+        "HANDOFF_SEQUENCE_ROLLBACK:got=1<min=2"
+      ]
+    },
+    "5_restore_outside_defined_scope": {
+      "schema": "xoras.dart_notary_handoff_verdict.v2",
+      "verdict": "HANDOFF_REJECTED",
+      "achieved_levels": [
+        "L1_RECORDED_HISTORICAL_STATE",
+        "L2_VERIFIED_HISTORICAL_STATE"
+      ],
+      "derived_notary_levels": [
+        "L1_PROCESS_EXECUTION_WITNESSED",
+        "L3_TOOL_INVOCATIONS_WITNESSED"
+      ],
+      "binding_digest": "fd060c9aff55388acf16f75a5a4ca56de82b37ad224e9cf59fb46da408144e36",
+      "recorded_status": "RECORDED",
+      "notary_verdict": "VERIFIED",
+      "restoration_outcome": "RESTORED_IN_SCOPE",
+      "errors": [
+        "RESTORE_OUTSIDE_DEFINED_SCOPE:external_fs"
+      ]
+    },
+    "6_restore_reports_success_state_differs": {
+      "schema": "xoras.dart_notary_handoff_verdict.v2",
+      "verdict": "HANDOFF_REJECTED",
+      "achieved_levels": [
+        "L1_RECORDED_HISTORICAL_STATE",
+        "L2_VERIFIED_HISTORICAL_STATE"
+      ],
+      "derived_notary_levels": [
+        "L1_PROCESS_EXECUTION_WITNESSED",
+        "L3_TOOL_INVOCATIONS_WITNESSED"
+      ],
+      "binding_digest": "fd060c9aff55388acf16f75a5a4ca56de82b37ad224e9cf59fb46da408144e36",
+      "recorded_status": "RECORDED",
+      "notary_verdict": "VERIFIED",
+      "restoration_outcome": "RESTORED_IN_SCOPE",
+      "errors": [
+        "RESTORATION_STATE_DIVERGENCE:wal.jsonl"
+      ]
+    },
+    "7_valid_restoration_and_matching_evidence": {
+      "schema": "xoras.dart_notary_handoff_verdict.v2",
+      "verdict": "HANDOFF_VALID",
+      "achieved_levels": [
+        "L1_RECORDED_HISTORICAL_STATE",
+        "L2_VERIFIED_HISTORICAL_STATE",
+        "L3_SUCCESSFULLY_RESTORED_STATE"
+      ],
+      "derived_notary_levels": [
+        "L1_PROCESS_EXECUTION_WITNESSED",
+        "L3_TOOL_INVOCATIONS_WITNESSED"
+      ],
+      "binding_digest": "fd060c9aff55388acf16f75a5a4ca56de82b37ad224e9cf59fb46da408144e36",
+      "recorded_status": "RECORDED",
+      "notary_verdict": "VERIFIED",
+      "restoration_outcome": "RESTORED_IN_SCOPE",
+      "errors": []
+    },
+    "8_self_certify_or_rogue_provenance": {
+      "schema": "xoras.dart_notary_handoff_verdict.v2",
+      "verdict": "HANDOFF_REJECTED",
+      "achieved_levels": [
+        "L1_RECORDED_HISTORICAL_STATE"
+      ],
+      "derived_notary_levels": [
+        "L1_PROCESS_EXECUTION_WITNESSED",
+        "L3_TOOL_INVOCATIONS_WITNESSED"
+      ],
+      "binding_digest": "fd060c9aff55388acf16f75a5a4ca56de82b37ad224e9cf59fb46da408144e36",
+      "recorded_status": "RECORDED",
+      "notary_verdict": "VERIFIED",
+      "restoration_outcome": "NOT_ATTEMPTED",
+      "errors": [
+        "NOTARY_ATTESTATION_PROVENANCE_INVALID:spki_mismatch"
+      ]
+    }
   }
 }
