@@ -1,0 +1,11 @@
+{
+  "schema": "xoras.external_reviewer_tamper_experiment.v1",
+  "compromised_repo_internal_audit_verdict": "AUDIT_PASS",
+  "external_reviewer_verdict": "EXTERNAL_REVIEWER_REJECTED",
+  "detected_tamper_vectors": [
+    "OUT_OF_BAND_COMMIT_MISMATCH:actual=deadbeefdeadbeefdeadbeefdeadbeefdeadbeef!=expected=3c66e12ded03bed0dc885036da523ed8ab7792a6",
+    "OUT_OF_BAND_ARTIFACT_DIGEST_MISMATCH:core/ops/scripts/collect_pr30_package.py",
+    "OUT_OF_BAND_ARTIFACT_DIGEST_MISMATCH:core/ops/scripts/independent_reviewer_audit.py",
+    "OUT_OF_BAND_SPKI_FINGERPRINT_MISMATCH:actual=33d8268a7575f8c035e47c3061c3f1fab503a62da5efe511848d5b6f0803728e!=expected=e641085ab46eec1b16e73f8ac10a96b17ba59e4c31d3a169c2a84624cd459311"
+  ]
+}
