@@ -1,9 +1,11 @@
 # Whitepaper: The Sovereign Triad (MTPO, MARS & REASONS)
-**Subtitle:** Eliminating Concurrency Deadlocks, Hallucinations, and Epistemic Drift in Multi-Agent Autonomous Swarms  
-**Version:** 4.2.0-SOVEREIGN-ENTERPRISE  
-**Lead Architecture:** The Sovereign Lead 9 Council (DAXX, XORAS, VANCE, CLARA, JOHN, MAXX)  
-**System Target:** Bare-Metal Unix / Apple Silicon M4 / Universal Polyglot Runtime (Rust, Zig, C, Python, TypeScript)  
-**Single Source of Truth:** `Desktop/SSOT_Agentic_Brain`  
+**Subtitle:** Reducing Concurrency Deadlocks, Hallucinations, and Epistemic Drift in Multi-Agent Autonomous Swarms  
+**Version:** 5.0.0-rc.1 (Historical Design Overview — see `README.md` and `USENIX_SAIS_2027_SOVEREIGN_TRIAD_FULL_PAPER.md` for current `HOLD — not GA` status and DART + Agent Notary `L1 → L2 → L3` verification)  
+**Lead Architecture:** XORAS Systems Engineering Collective  
+**System Target:** Unix / Apple Silicon M4 / Polyglot Runtime (Rust, Zig, C, Python, TypeScript)  
+**Single Source of Truth:** `Desktop/SSOT_Agentic_Brain`
+
+> **Attribution & Geometry Note:** The MTPO concurrency model (`σ`, `ν`, order-filtered reads, and saga inverses) builds on **CoAgent** (H. Lyu et al., SJTU, [arXiv:2606.15376](https://arxiv.org/abs/2606.15376), June 2026), and the **REASONS Canvas** builds on **Structured Prompt-Driven Development (SPDD)** (W. Zhang & J. J. Xia, Thoughtworks, April 28, 2026). Note also that `sovra_core/hexcell_memory.py` uses a `3,200`-byte `HexCell` struct (`512-D` vector + `800 B` payload), whereas DART's hot ring in `core/memory/dart_ring_buffer.py` uses `512`-byte `HexCell` records.  
 
 ---
 
@@ -27,7 +29,7 @@ The **Sovereign Triad** re-architects autonomy from the bare metal up:
 Let a swarm $\mathcal{S}$ consist of $N$ concurrent agents $\{A_1, A_2, \dots, A_N\}$. Each agent $A_i$ is assigned a static or dynamically computed monotonic serialization rank $\sigma(A_i) \in \mathbb{N}$:
 $$\sigma(A_i) < \sigma(A_j) \implies \text{Priority}(A_i) < \text{Priority}(A_j)$$
 
-When concurrent agents generate conflicting state mutations over the shared state space $\Omega$, MTPO guarantees **zero transaction aborts** through monotonic serialization ordering:
+When concurrent agents generate conflicting state mutations over the shared state space $\Omega$, MTPO targets **non-aborting conflict resolution** for compensable trajectories through monotonic serialization ordering:
 1. All read/write trajectories form a Directed Acyclic Graph (DAG) ordered by $\sigma$.
 2. Write operations are committed into lock-free atomic double-buffered slots without mutex contention.
 
@@ -42,7 +44,7 @@ Instead of blocking or aborting upon speculative collision, the engine executes 
 3. **Reverse Phase ($\mathcal{R}$):**
    If an out-of-order dependency collision occurs with a higher-rank agent $A_j$ ($\sigma(A_j) > \sigma(A_i)$), $A_i$ does **not** fail. Instead, the engine applies the deterministic inverse function:
    $$\Omega_{t+1} = \Omega_t \oplus \Delta_i^{-1}$$
-   This rolls back only the conflicting slice, preserves 0.00% state pollution, and delivers an advisory token allowing $A_i$ to re-synthesize its plan in-situ.
+   This rolls back only the conflicting slice, avoids in-place state overwrite on compensated operations, and delivers an advisory token allowing $A_i$ to re-synthesize its plan in-situ.
 
 ```rust
 // Verified Invariant: 3,200-Byte Cache-Aligned Memory Geometry
@@ -206,6 +208,8 @@ As of the current operational cycle on `Desktop/SSOT_Agentic_Brain`:
 7. **National Aeronautics and Space Administration (NASA).** *NASA-STD-8739.8B: Software Assurance and Software Safety Standard.* (2021).  
    *(Invariants, fail-closed mechanical gates, and out-of-band verification requirements).*
 8. **Laurie, B., Langley, A., & Kasper, E. (2013).** *Certificate Transparency.* RFC 6962, Internet Engineering Task Force (IETF). https://doi.org/10.17487/RFC6962
+9. **Lyu, H., Zhang, D., Wu, M., Wei, X., & Chen, H. (SJTU, 2026).** *CoAgent: Concurrency Control for Multi-Agent Systems.* arXiv:2606.15376. *(Upstream basis for MTPO serialization ranks $\sigma$, order-filtered reads, advisory signals $\nu$, and saga-style inverse rollback).*
+10. **Zhang, W., & Xia, J. J. (Thoughtworks, April 28, 2026).** *Structured Prompt-Driven Development (SPDD).* martinfowler.com. *(Upstream basis for the REASONS Canvas).*
 
 ---
 
