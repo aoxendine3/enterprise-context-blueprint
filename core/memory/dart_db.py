@@ -17,6 +17,8 @@ Contract (unchanged from DART):
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import hashlib
 import json
 import shutil
@@ -25,7 +27,7 @@ import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from core.memory.dart_ring_buffer import DART_CAPACITY, LATTICE_LEVEL, DartMemoryManager
 
@@ -84,7 +86,8 @@ class DartDb:
         self.capacity = capacity
         self.epoch_size = epoch_size
         self.auto_safe_point_every = max(0, auto_safe_point_every)
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
+        self._fence_depth = 0
         self._hot = DartMemoryManager(capacity=capacity)
         self._merkle_root = "0" * 64
         self._epoch_leaves: List[str] = []
@@ -98,9 +101,29 @@ class DartDb:
         self.merkle_path = self.root / "merkle_epochs.jsonl"
         self.cold_path = self.root / "cold.sqlite"
         self.checkpoint_index = self.root / "checkpoint_index.jsonl"
+        self.state_lock_path = self.root / ".dart_state.lock"
 
         self._init_cold()
         self._recover()
+
+    @contextlib.contextmanager
+    def state_fence(self) -> Iterator[None]:
+        """Re-entrant thread + cross-process flock fence serializing state writes and L3 verification."""
+        with self._lock:
+            lock_fh = None
+            if self._fence_depth == 0:
+                lock_fh = open(self.state_lock_path, "a+", encoding="utf-8")
+                fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)
+            self._fence_depth += 1
+            try:
+                yield
+            finally:
+                self._fence_depth -= 1
+                if lock_fh is not None:
+                    try:
+                        fcntl.flock(lock_fh.fileno(), fcntl.LOCK_UN)
+                    finally:
+                        lock_fh.close()
 
     # ------------------------------------------------------------------ open /
     def _init_cold(self) -> None:
@@ -205,7 +228,7 @@ class DartDb:
     ) -> int:
         if lattice not in LATTICE_LEVEL:
             raise ValueError(f"unknown lattice {lattice!r} — expected one of {sorted(LATTICE_LEVEL)}")
-        with self._lock:
+        with self.state_fence():
             payload = payload_data[:488] if len(payload_data) > 488 else payload_data
 
             # Spill cell about to be overwritten (when wrapping)
@@ -269,7 +292,7 @@ class DartDb:
             return entry.sequence
 
     def recall_backlog(self, limit: int = 50, clearance: str = "INTERNAL") -> List[Dict[str, Any]]:
-        with self._lock:
+        with self.state_fence():
             return self._hot.recall_backlog(limit=limit, clearance=clearance)
 
     def recall_sequence_range(self, start: int, end: int, clearance: str = "INTERNAL") -> List[Dict[str, Any]]:
@@ -277,7 +300,7 @@ class DartDb:
         if clearance not in LATTICE_LEVEL:
             raise ValueError(f"unknown clearance {clearance!r}")
         ceiling = LATTICE_LEVEL[clearance]
-        with self._lock:
+        with self.state_fence():
             conn = sqlite3.connect(self.cold_path)
             try:
                 cur = conn.execute(
@@ -338,7 +361,7 @@ class DartDb:
 
     def flush_epoch(self) -> Optional[str]:
         """Force-seal a partial epoch; returns new merkle root or None if empty."""
-        with self._lock:
+        with self.state_fence():
             if not self._epoch_leaves:
                 return None
             self._seal_epoch()
@@ -408,7 +431,7 @@ class DartDb:
         register a sovereign rollback snapshot + safe-point promotion so the
         global rollback registry stays up to date.
         """
-        with self._lock:
+        with self.state_fence():
             # Seal any open epoch so checkpoint Merkle is current
             if self._epoch_leaves:
                 self._seal_epoch()
@@ -525,7 +548,7 @@ class DartDb:
 
     def rollback_to(self, checkpoint_id: str) -> None:
         """Restore durable files from a local Dart checkpoint and rehydrate hot ring."""
-        with self._lock:
+        with self.state_fence():
             src = self.root / "checkpoints" / checkpoint_id
             if not src.exists():
                 raise FileNotFoundError(f"Unknown Dart checkpoint: {checkpoint_id}")
@@ -560,7 +583,7 @@ class DartDb:
         return out
 
     def status(self) -> Dict[str, Any]:
-        with self._lock:
+        with self.state_fence():
             return {
                 "root": str(self.root),
                 "write_ptr": self._hot.total_writes,

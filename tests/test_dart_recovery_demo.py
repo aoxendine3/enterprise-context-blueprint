@@ -18,6 +18,7 @@ import signal
 import sqlite3
 import sys
 import tempfile
+import threading
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -352,6 +353,86 @@ class DartRecoveryDemoTests(unittest.TestCase):
             self.assertNotIn("L3_SUCCESSFULLY_RESTORED_STATE", verdict["achieved_levels"])
             self.assertTrue(any("RESTORATION_TOCTOU_RACE_DETECTED:state.json" in e for e in verdict["errors"]))
             self.assertEqual(ledger.state()["consumed_count"], 0)
+
+    def test_cooperative_flock_fencing_blocks_concurrent_dartdb_writes(self) -> None:
+        """
+        Verifies that DartDb.state_fence() (POSIX flock LOCK_EX + RLock) blocks
+        concurrent DartDb.record() mutations across the entire verification-to-L3
+        authorization window, and binds verified_live_digests to the L3 verdict.
+        """
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            db_root = tmp / "db"
+            db = DartDb(root=db_root)
+            db.record(agent_id=1, action_hash=0x10, state_flags=0, payload_data=b"seed-0", lattice="PUBLIC")
+            cp = db.checkpoint("cp-fence", promote_sovereign=False)
+            db.record(agent_id=1, action_hash=0x99, state_flags=0, payload_data=b"div", lattice="PUBLIC")
+            db.rollback_to(cp.checkpoint_id)
+
+            scope = dnc.RecoveryScope(scope_id="s", included_resources=["state.json", "wal.jsonl", "cold.sqlite"])
+            w_log = tmp / "w.jsonl"
+            ana.OutOfProcessWitness(w_log).run_witnessed_subprocess([sys.executable, "-c", "print(1)"], tool_name="t")
+            notary_key = ed25519.Ed25519PrivateKey.generate()
+            notary_spki = hashlib.sha256(
+                notary_key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+            ).hexdigest()
+            reg = dnc.KeyTrustRegistry()
+            reg.activate(notary_spki)
+            ledger = dnc.HandoffLedger(tmp / "ledger.sqlite")
+
+            claim = dnc.DartRecordClaim.from_dart_db(
+                db,
+                transition_id="tx-fence",
+                checkpoint_meta=cp,
+                recovery_scope=scope,
+                restoration_outcome="RESTORED_IN_SCOPE",
+                restored_resources=["state.json", "wal.jsonl", "cold.sqlite"],
+            )
+            att = dnc.NotaryVerificationAttestation.verify_and_attest(
+                dart_claim=claim, witness_log_path=w_log, attestation_key=notary_key
+            )
+            env = dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v3", claim, att)
+
+            timeline: list[str] = []
+            writer_started = threading.Event()
+            orig_snapshot = ana.SQLiteSideEffectObserver.snapshot
+            triggered = {"done": False}
+
+            def concurrent_writer() -> None:
+                writer_started.set()
+                db.record(agent_id=2, action_hash=0x77, state_flags=0, payload_data=b"concurrent-write", lattice="PUBLIC")
+                timeline.append("writer_completed")
+
+            writer_thread = threading.Thread(target=concurrent_writer, daemon=True)
+
+            def hooked_snapshot(self_obs):
+                res = orig_snapshot(self_obs)
+                if not triggered["done"] and any(str(p).endswith("db/cold.sqlite") for p in self_obs.db_paths):
+                    triggered["done"] = True
+                    writer_thread.start()
+                    writer_started.wait(timeout=2)
+                return res
+
+            ana.SQLiteSideEffectObserver.snapshot = hooked_snapshot
+            try:
+                verdict = dnc.evaluate_handoff(
+                    env,
+                    dart_db=db,
+                    witness_log_path=w_log,
+                    expected_notary_spki_sha256=notary_spki,
+                    key_registry=reg,
+                    ledger=ledger,
+                )
+                timeline.append("verifier_completed")
+            finally:
+                ana.SQLiteSideEffectObserver.snapshot = orig_snapshot
+
+            writer_thread.join(timeout=2)
+            self.assertEqual(verdict["verdict"], "HANDOFF_VALID")
+            self.assertEqual(verdict["fencing_mode"], "flock_exclusive_fenced")
+            self.assertIn("L3_SUCCESSFULLY_RESTORED_STATE", verdict["achieved_levels"])
+            self.assertTrue(verdict["verified_live_digests"].get("state.json"))
+            self.assertEqual(timeline, ["verifier_completed", "writer_completed"])
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ Hardened guarantees:
 from __future__ import annotations
 
 import base64
+import contextlib
 import hashlib
 import json
 import os
@@ -681,69 +682,76 @@ def evaluate_handoff(
     elif att.notary_verdict == "FAILED":
         errors.append("NOTARY_ATTESTATION_FAILED")
 
-    # 3. Compute L1 / L2 / L3 with real post-restore state, SQLite/WAL & RecoveryScope enforcement
-    if envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE":
-        scope = envelope.dart_claim.recovery_scope
-        if scope is not None:
-            excluded = set(scope.excluded_resources)
-            included = set(scope.included_resources)
-            for r in envelope.dart_claim.restored_resources:
-                if r in excluded or (included and r not in included):
-                    errors.append(f"RESTORE_OUTSIDE_DEFINED_SCOPE:{r}")
+    # 3-5. Cooperative exclusive fencing across live-state verification, ledger commit, and L3 grant
+    has_fence = dart_db is not None and hasattr(dart_db, "state_fence")
+    fencing_mode = "flock_exclusive_fenced" if has_fence else "unfenced"
+    fence_ctx = dart_db.state_fence() if has_fence else contextlib.nullcontext()
+    verified_live_digests: Dict[str, Optional[str]] = {}
 
-        if dart_db is not None and envelope.dart_claim.checkpoint_id:
-            root = Path(dart_db.status()["root"])
-            if scope is not None:
-                errors.extend(scope.validate_paths_under(root, list(scope.included_resources) + list(envelope.dart_claim.restored_resources)))
-            cp_dir = root / "checkpoints" / envelope.dart_claim.checkpoint_id
-            if not cp_dir.is_dir():
-                errors.append(f"RESTORATION_CHECKPOINT_DIR_MISSING:{envelope.dart_claim.checkpoint_id}")
-            else:
-                check_files = scope.included_resources if (scope and scope.included_resources) else ["state.json", "wal.jsonl"]
-                errs1, d1, t1, w1 = _verify_restored_state_once(root, cp_dir, check_files)
-                errors.extend(errs1)
-                # Double-read TOCTOU barrier before ledger consumption
-                errs2, d2, t2, w2 = _verify_restored_state_once(root, cp_dir, check_files)
-                errors.extend(errs2)
-                errors.extend(_detect_toctou_drift(check_files, d1, t1, w1, d2, t2, w2))
-
-    # 4. Atomic durable nonce consumption & high-water mark advance (only if valid so far!)
-    if ledger is not None and not errors:
-        ledger_errs = ledger.consume_and_advance(
-            nonce=envelope.dart_claim.handoff_nonce,
-            transition_id=envelope.dart_claim.transition_id,
-            sequence_number=envelope.dart_claim.sequence_number,
-            epoch_index=envelope.dart_claim.epoch_index,
-        )
-        errors.extend(ledger_errs)
-
-    # 5. Post-ledger TOCTOU barrier immediately before L3 grant
-    if (
-        envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE"
-        and dart_db is not None
-        and envelope.dart_claim.checkpoint_id
-    ):
-        root = Path(dart_db.status()["root"])
-        cp_dir = root / "checkpoints" / envelope.dart_claim.checkpoint_id
-        if cp_dir.is_dir():
+    with fence_ctx:
+        if envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE":
             scope = envelope.dart_claim.recovery_scope
-            check_files = scope.included_resources if (scope and scope.included_resources) else ["state.json", "wal.jsonl"]
-            errs3, d3, t3, w3 = _verify_restored_state_once(root, cp_dir, check_files)
-            errors.extend(errs3)
-            if "d1" in locals():
-                errors.extend(_detect_toctou_drift(check_files, d1, t1, w1, d3, t3, w3))
+            if scope is not None:
+                excluded = set(scope.excluded_resources)
+                included = set(scope.included_resources)
+                for r in envelope.dart_claim.restored_resources:
+                    if r in excluded or (included and r not in included):
+                        errors.append(f"RESTORE_OUTSIDE_DEFINED_SCOPE:{r}")
 
-    achieved_levels: List[str] = []
-    if dart_verified and not any(e.startswith(("DART_", "HANDOFF_")) for e in errors):
-        achieved_levels.append(STATE_ASSURANCE_LEVELS["L1"])
-    if STATE_ASSURANCE_LEVELS["L1"] in achieved_levels and notary_verified and not errors:
-        achieved_levels.append(STATE_ASSURANCE_LEVELS["L2"])
-    if (
-        STATE_ASSURANCE_LEVELS["L2"] in achieved_levels
-        and envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE"
-        and not any(e.startswith(("RESTORE_", "RESTORATION_", "DART_", "PATH_", "SYMLINK_", "MISSING_RECOVERY_")) for e in errors)
-    ):
-        achieved_levels.append(STATE_ASSURANCE_LEVELS["L3"])
+            if dart_db is not None and envelope.dart_claim.checkpoint_id:
+                root = Path(dart_db.status()["root"])
+                if scope is not None:
+                    errors.extend(scope.validate_paths_under(root, list(scope.included_resources) + list(envelope.dart_claim.restored_resources)))
+                cp_dir = root / "checkpoints" / envelope.dart_claim.checkpoint_id
+                if not cp_dir.is_dir():
+                    errors.append(f"RESTORATION_CHECKPOINT_DIR_MISSING:{envelope.dart_claim.checkpoint_id}")
+                else:
+                    check_files = scope.included_resources if (scope and scope.included_resources) else ["state.json", "wal.jsonl"]
+                    errs1, d1, t1, w1 = _verify_restored_state_once(root, cp_dir, check_files)
+                    errors.extend(errs1)
+                    # Double-read TOCTOU barrier before ledger consumption
+                    errs2, d2, t2, w2 = _verify_restored_state_once(root, cp_dir, check_files)
+                    errors.extend(errs2)
+                    errors.extend(_detect_toctou_drift(check_files, d1, t1, w1, d2, t2, w2))
+
+        # 4. Atomic durable nonce consumption & high-water mark advance (only if valid so far!)
+        if ledger is not None and not errors:
+            ledger_errs = ledger.consume_and_advance(
+                nonce=envelope.dart_claim.handoff_nonce,
+                transition_id=envelope.dart_claim.transition_id,
+                sequence_number=envelope.dart_claim.sequence_number,
+                epoch_index=envelope.dart_claim.epoch_index,
+            )
+            errors.extend(ledger_errs)
+
+        # 5. Post-ledger TOCTOU barrier immediately before L3 grant
+        if (
+            envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE"
+            and dart_db is not None
+            and envelope.dart_claim.checkpoint_id
+        ):
+            root = Path(dart_db.status()["root"])
+            cp_dir = root / "checkpoints" / envelope.dart_claim.checkpoint_id
+            if cp_dir.is_dir():
+                scope = envelope.dart_claim.recovery_scope
+                check_files = scope.included_resources if (scope and scope.included_resources) else ["state.json", "wal.jsonl"]
+                errs3, d3, t3, w3 = _verify_restored_state_once(root, cp_dir, check_files)
+                errors.extend(errs3)
+                verified_live_digests = d3
+                if "d1" in locals():
+                    errors.extend(_detect_toctou_drift(check_files, d1, t1, w1, d3, t3, w3))
+
+        achieved_levels: List[str] = []
+        if dart_verified and not any(e.startswith(("DART_", "HANDOFF_")) for e in errors):
+            achieved_levels.append(STATE_ASSURANCE_LEVELS["L1"])
+        if STATE_ASSURANCE_LEVELS["L1"] in achieved_levels and notary_verified and not errors:
+            achieved_levels.append(STATE_ASSURANCE_LEVELS["L2"])
+        if (
+            STATE_ASSURANCE_LEVELS["L2"] in achieved_levels
+            and envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE"
+            and not any(e.startswith(("RESTORE_", "RESTORATION_", "DART_", "PATH_", "SYMLINK_", "MISSING_RECOVERY_")) for e in errors)
+        ):
+            achieved_levels.append(STATE_ASSURANCE_LEVELS["L3"])
 
     return {
         "schema": "xoras.dart_notary_handoff_verdict.v3",
@@ -751,6 +759,8 @@ def evaluate_handoff(
         "achieved_levels": achieved_levels,
         "derived_notary_levels": derived_levels,
         "binding_digest": envelope.binding_digest(),
+        "fencing_mode": fencing_mode,
+        "verified_live_digests": verified_live_digests,
         "recorded_status": envelope.dart_claim.recorded_status,
         "notary_verdict": att.notary_verdict,
         "restoration_outcome": envelope.dart_claim.restoration_outcome,
