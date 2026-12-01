@@ -2,7 +2,7 @@
 
 **Cryptographic proof of what autonomous agents actually did.**
 
-Agent Notary is a sovereign, dual-implementation verifier for autonomous multi-agent systems, built on the **Enterprise Context Blueprint / UPGP v5.0 Ultra** substrate. Every claim an agent makes is independently recomputed before it is accepted; no artifact advances without an attributable, receipt-backed result. Receipts live in `memory/catch_log/`, Merkle lineage in `memory/tri_brain/world_file.db`, and the validator surfaces in `workspaces/telemetry_cockpit/`. This document describes engineering evidence and a release candidate — not a generally available, customer-operated service.
+Agent Notary is a sovereign, dual-implementation verifier for autonomous multi-agent systems, built on the **Enterprise Context Blueprint / UPGP v5.0 Ultra** substrate. Claims on receipt-gated verification paths are independently recomputed before acceptance; gated artifacts advance only with an attributable, receipt-backed result. Receipts live in `memory/catch_log/`, Merkle lineage in `memory/tri_brain/world_file.db`, and the validator surfaces in `workspaces/telemetry_cockpit/`. This document describes engineering evidence and a release candidate — not a generally available, customer-operated service.
 
 ---
 
@@ -121,11 +121,11 @@ The following are the established substrates and terminology of the Enterprise C
 
 ### Monotonic Trajectory Pre-Order (MTPO)
 
-MTPO is the concurrency model for long-horizon autonomous workloads. Rather than locking records across multi-second inference (2PL) or aborting whole transactions at commit time (OCC), it assigns each agent a fixed monotonic serialization rank (σ). Reads are order-filtered snapshots containing only writes from ranks ≤ σ, so speculative higher-rank writes cannot contaminate a reader. The model is formalized in the Lean/Z3 artifacts in `dist/sovereign_falsification_suite/`.
+MTPO is the concurrency model for long-horizon autonomous workloads, building on CoAgent (Lyu et al., arXiv:2606.15376, 2026). Rather than locking records across multi-second inference (2PL) or aborting whole transactions at commit time (OCC), it assigns each agent a fixed monotonic serialization rank (σ) with order-filtered snapshot reads. The abstract append-only integer log invariant (`Int -> Int`) and keyed inverse-recovery model are formalized in `dist/sovereign_falsification_suite/` and `core/ops/security/state_inverse_recovery.smt2` (the abstract log proofs do not model concurrent ranks `σ`, crashes, or overflow).
 
 ### MARS Framework and the REASONS Canvas
 
-The **REASONS Canvas** compiles intent into a version-controlled engineering spec (Requirements, Entities, Approach, Structure, Operations, Norms, Safeguards) that the Conductor turns into a DAG intent graph; cyclic or ambiguous plans halt before execution. The **MARS Framework** decouples execution from validation through an independent Observer-Critic and a four-layer mechanical gate: AST/lint verification; agentic SAST and Ed25519 envelope checks; ASAN/TSAN sandbox compilation; and functional correctness with an 80% test-coverage floor. These are the discipline behind the production gates, not a separate marketing claim.
+The **REASONS Canvas** (from Structured Prompt-Driven Development, Zhang & Xia, Thoughtworks, April 2026) compiles intent into a version-controlled engineering spec (Requirements, Entities, Approach, Structure, Operations, Norms, Safeguards) that the Conductor turns into a DAG intent graph; cyclic or ambiguous plans halt before execution. The **MARS Framework** decouples execution from validation through an independent Observer-Critic and a four-layer mechanical gate: AST/lint verification; agentic SAST and Ed25519 envelope checks; ASAN/TSAN sandbox compilation; and functional correctness with an 80% test-coverage floor. These are the discipline behind the production gates, not a separate marketing claim.
 
 ### DART (Data Accounts Reverse/Recall Tracking) & Capability Lattice
 
@@ -135,7 +135,7 @@ The DART durable substrate carries a capability lattice `PUBLIC < INTERNAL < RES
 
 ### MTPO saga (three-phase inverse)
 
-Every write registers a deterministic three-phase undo — **Prepare → Execute → Reverse**. When an out-of-order lower-rank write invalidates a premise, the runtime executes `Reverse` on the diff, applies the lower-rank write, and re-applies the sequence. Non-blocking advisory signals (ν) notify higher-rank readers, which repair their plans in situ rather than restarting and discarding compute.
+For saga-enabled writes, CoAgent-style three-phase compensation (**Prepare → Execute → Reverse**) and non-blocking advisory signals (ν) support bounded plan repair (`core/ops/security/mtpo_state_monitor.py` provides application-level admission checks on proposed contractions, rather than universal runtime enforcement across all write paths).
 
 ### DAXX
 
@@ -276,16 +276,18 @@ The root `version.json` is the machine-readable version SSOT. `data/version.json
 XORAS builds transparently on established formal methods, cryptography, and storage standards while contributing an integrated fail-closed agent-assurance architecture.
 
 ### Original Sources & Upstream Foundations Cited
-- **SMT & Formal Verification:** Z3 Theorem Prover — L. de Moura & N. Bjørner, *"Z3: An Efficient SMT Solver,"* TACAS 2008 (used in `core/ops/security/cage_containment.smt2` and `dist/sovereign_falsification_suite/agm_mtpo_monotonicity.smt2`).
+- **Multi-Agent Concurrency & MTPO:** H. Lyu, D. Zhang, M. Wu, X. Wei, & H. Chen (SJTU), *"CoAgent: Concurrency Control for Multi-Agent Systems,"* arXiv:2606.15376, June 2026 (upstream basis for Monotonic Trajectory Pre-Order, serialization ranks `σ`, order-filtered reads, advisory signals `ν`, and saga inverses).
+- **Structured Prompt-Driven Development (SPDD / REASONS Canvas):** W. Zhang & J. J. Xia (Thoughtworks), *"Structured Prompt-Driven Development (SPDD),"* martinfowler.com, April 28, 2026.
+- **SMT & Formal Verification:** Z3 Theorem Prover — L. de Moura & N. Bjørner, *"Z3: An Efficient SMT Solver,"* TACAS 2008 (used in `core/ops/security/cage_containment.smt2`, `core/ops/security/state_inverse_recovery.smt2`, and `dist/sovereign_falsification_suite/agm_mtpo_monotonicity.smt2`).
 - **Interactive Theorem Proving:** Lean 4 — L. de Moura & S. Ullrich, *"The Lean 4 Theorem Prover and Programming Language,"* CADE-28, 2021 (used in `dist/sovereign_falsification_suite/lean/MtpoMonotonicity/Basic.lean`).
 - **Cryptographic Signatures & Digests:** Ed25519 — D. J. Bernstein et al. (IETF RFC 8032, 2017) for detached bundle/lineage signatures; SHA-256 — NIST FIPS 180-4 for append-only hash chains and asset locks.
-- **Compensating Transactions (Sagas):** H. Garcia-Molina & K. Salem, *"Sagas,"* ACM SIGMOD 1987 (basis for MTPO's deterministic three-phase `Prepare -> Execute -> Reverse` undo model).
+- **Compensating Transactions (Sagas):** H. Garcia-Molina & K. Salem, *"Sagas,"* ACM SIGMOD 1987 (basis for deterministic `Prepare -> Execute -> Reverse` undo models).
 - **Hyperbolic Geometry:** M. Nickel & D. Kiela, *"Poincaré Embeddings for Learning Hierarchical Representations,"* NeurIPS 2017 (mathematical basis; note that `poincare_semantic_gate.py` implements a deterministic non-neural scalar/lexical projection).
 - **Storage & Vector Substrates:** SQLite Consortium (WAL mode + single-writer transactional ledger in `memory/tri_brain/world_file.db`), LanceDB / Apache Arrow (local columnar vector vault in `data_center/research/lancedb_vault/`), and ARM64 NEON SIMD intrinsics.
 
 ### Original XORAS Contributions (What Makes the Difference)
 - **Agent Notary & Independent Claim Verification (`upstream_claim_gate.py`, `reality_gate.sh`):** Fail-closed admission control that recomputes evidence, enforces retrieval-span/schema grounding before emission, and aggregates 9 independent gates without stopping at the first failure.
-- **REASONS → MTPO → MARS Execution Stack:** Separation of structured intent DAG compilation (`REASONS`), monotonic trajectory pre-order rank serialization (`MTPO`, with lock-free C/POSIX SHM advisory signals in `labs/workspaces/sovra_lang/mtpo_dispatcher_engine.c`), and independent adversarial 4-layer validation (`MARS`).
+- **REASONS → MTPO → MARS Integration & Formal Log/Recovery Verification:** Integration of SPDD intent DAG compilation (`REASONS`), CoAgent-inspired trajectory admission monitoring (`core/ops/security/mtpo_state_monitor.py`, `labs/workspaces/sovra_lang/mtpo_dispatcher_engine.c`), Z3/Lean abstract log and inverse-recovery models (`agm_mtpo_monotonicity.smt2`, `state_inverse_recovery.smt2`, `Basic.lean`), and independent 4-layer validation (`MARS`).
 - **DART Capability Lattice (`core/memory/dart_db.py`, `cage_containment.smt2`):** Hardware-agnostic `PUBLIC < INTERNAL < RESTRICTED < SEALED` taint lattice with Z3-proven (`unsat`) non-egress containment and reverse-order LIFO recall.
 - **Lossless Alpha → Beta → Gamma Spine (`core/ops/scripts/retain_recall.py`):** Hash-chained Knowledge Object journal (`knowledge_objects.jsonl`), CAS-versioned monotonic SQLite checkpoints (`world_file.db`), `ROOT`/tempdir symlink-confined artifact hashing, and read-only LanceDB vault bridging (`recall_with_vault()`).
 - **Cross-Substrate Runtime Enforcement (`SovereignMCPDispatcher`, `identity_scope_guard.py`, `maximum_verification_gauntlet.py`):** Pre-sanitized MCP dispatch, OS-enforced `0444 + uchg` constitution/card seals, and identical-workload adversarial benchmarking (`5/5` blocked vs. `0/5` baseline).
