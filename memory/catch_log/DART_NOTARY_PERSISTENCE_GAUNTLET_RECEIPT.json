@@ -1,0 +1,41 @@
+{
+  "schema": "xoras.dart_notary_persistence_gauntlet_receipt.v1",
+  "experiment_1_concurrent_8_process_race": {
+    "processes": 8,
+    "winners": 1,
+    "losers": 7,
+    "ledger_state_after_race": {
+      "min_sequence_number": 1,
+      "min_epoch_index": 0,
+      "consumed_count": 1
+    },
+    "restart_replay_verdict": "HANDOFF_REJECTED",
+    "restart_replay_errors": [
+      "HANDOFF_REPLAY_DETECTED:shared-race-nonce-001"
+    ]
+  },
+  "experiment_2_crash_recovery_matrix": {
+    "before_crash_wal_sha256": "921cb2ee30da310ba926dcb1d9b643b2b615535d622ce568b8bece96a21ffd35",
+    "after_restore_wal_sha256": "e7d85bd118a58a54836d9fa0f34d2f3d4088af6d56e85ebe8cdd0c79c8af8dee",
+    "expected_cp2_wal_sha256": "e7d85bd118a58a54836d9fa0f34d2f3d4088af6d56e85ebe8cdd0c79c8af8dee",
+    "stage_a_pre_rollback_verdict": "HANDOFF_REJECTED",
+    "stage_b_mid_rollback_crash_verdict": "HANDOFF_REJECTED",
+    "stage_c_restart_verified_verdict": "HANDOFF_VALID",
+    "stage_c_achieved_levels": [
+      "L1_RECORDED_HISTORICAL_STATE",
+      "L2_VERIFIED_HISTORICAL_STATE",
+      "L3_SUCCESSFULLY_RESTORED_STATE"
+    ]
+  },
+  "experiment_3_sqlite_wal_and_sidecar_restore": {
+    "before_tables_sha256": "f862cdf7b9a3a6f7f0abf7d76bb642fd38d647591cc79bef5d9ca967ff05a98c",
+    "after_tables_sha256": "f862cdf7b9a3a6f7f0abf7d76bb642fd38d647591cc79bef5d9ca967ff05a98c",
+    "stale_wal_sidecar_purged": true,
+    "handoff_verdict": "HANDOFF_VALID",
+    "achieved_levels": [
+      "L1_RECORDED_HISTORICAL_STATE",
+      "L2_VERIFIED_HISTORICAL_STATE",
+      "L3_SUCCESSFULLY_RESTORED_STATE"
+    ]
+  }
+}

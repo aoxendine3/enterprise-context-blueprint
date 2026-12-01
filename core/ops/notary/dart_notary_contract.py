@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
 """
-Typed DART <-> Agent Notary Handoff Contract (xoras.dart_notary_handoff.v2).
+Typed DART <-> Agent Notary Handoff Contract (xoras.dart_notary_handoff.v3).
 
 Hardened guarantees:
-  1. Unified Artifact Binding: WAL, Merkle root, state digest, witness log,
-     and Notary bundle are bound to the same transition_id and checkpoint_id.
-  2. Sequence & Epoch Anti-Replay / Freshness: monotonic min_sequence_number,
-     min_epoch_index, and seen_handoff_nonces reject replayed older checkpoints.
-  3. Real Restoration Verification: L3 independently recomputes post-restore
-     DB/filesystem digests against the intended checkpoint (never trusts a
-     bare "restore returned ok" claim).
-  4. Machine-Readable RecoveryScope: enforces included_resources,
-     excluded_resources, and dependencies.
-  5. Attestation Provenance & Derived Assurance Levels: Ed25519-signed Notary
-     attestation verified against pinned SPKI; observed_assurance_levels are
-     derived from verified evidence, never trusted as input claims.
+  1. Unified Artifact Binding + Strict Canonical Parsing: rejects duplicate JSON
+     keys, NaN/Infinity, bool-as-int type confusion, and null required fields.
+  2. Atomic Anti-Replay & Persistent High-Water Marks (HandoffLedger): SQLite
+     WAL + BEGIN IMMEDIATE serializable cross-process transactions ensure
+     concurrent handoffs racing on the same nonce/seq allow at most ONE winner.
+  3. Real Post-Restore Verification: L3 independently verifies DartDb durable
+     files, SQLite table/schema/WAL sidecar equivalence, and filesystem scope.
+  4. Hardened RecoveryScope: path normalization, '..' traversal rejection,
+     symlink rejection, and dependency validation.
+  5. KeyTrustRegistry: supports key rotation and immediate revocation of
+     compromised Ed25519 signing keys.
 """
 
 from __future__ import annotations
@@ -22,11 +21,14 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
+import sqlite3
 import sys
+import time
 import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519
@@ -56,7 +58,6 @@ VALID_WITNESS_VERDICTS = {"WITNESS_LOG_VERIFIED", "WITNESS_LOG_FAIL", "UNKNOWN"}
 VALID_NOTARY_VERDICTS = {"VERIFIED", "FAILED", "UNKNOWN"}
 
 FIELD_OWNERSHIP: Dict[str, str] = {
-    # DART-owned fields
     "transition_id": "DART",
     "checkpoint_id": "DART",
     "sequence_number": "DART",
@@ -68,7 +69,6 @@ FIELD_OWNERSHIP: Dict[str, str] = {
     "recovery_scope": "DART",
     "restoration_outcome": "DART",
     "restored_resources": "DART",
-    # Agent Notary-owned fields
     "witness_log_sha256": "AGENT_NOTARY",
     "witness_verdict": "AGENT_NOTARY",
     "bundle_id": "AGENT_NOTARY",
@@ -81,13 +81,175 @@ FIELD_OWNERSHIP: Dict[str, str] = {
     "attestation_sig_hex": "AGENT_NOTARY",
 }
 
+SCOPE_DEPENDENCY_MAP: Dict[str, List[str]] = {
+    "cold.sqlite": ["state.json"],
+    "state.json": ["wal.jsonl"],
+}
+
 
 def _sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _canonical_json(obj: Any) -> bytes:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False).encode("utf-8")
+
+
+def parse_handoff_json_strict(raw_json: str) -> Dict[str, Any]:
+    """
+    Parse a handoff JSON string fail-closed:
+      - Rejects duplicate keys
+      - Rejects NaN / Infinity
+      - Rejects bool-as-int type confusion on integer fields
+      - Rejects null on required DART fields
+    """
+    def _no_dup_pairs(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
+        out: Dict[str, Any] = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError(f"DUPLICATE_JSON_KEY:{k}")
+            out[k] = v
+        return out
+
+    def _no_nan(val: str) -> Any:
+        raise ValueError(f"INVALID_JSON_CONSTANT:{val}")
+
+    obj = json.loads(raw_json, object_pairs_hook=_no_dup_pairs, parse_constant=_no_nan)
+    if not isinstance(obj, dict):
+        raise ValueError("HANDOFF_ROOT_MUST_BE_OBJECT")
+    dc = obj.get("dart_claim")
+    if not isinstance(dc, dict):
+        raise ValueError("MISSING_OR_INVALID_DART_CLAIM")
+    for req in ("transition_id", "sequence_number", "epoch_index", "dart_merkle_root", "wal_sha256", "state_sha256"):
+        if dc.get(req) is None:
+            raise ValueError(f"NULL_REQUIRED_FIELD:{req}")
+    for int_field in ("sequence_number", "epoch_index"):
+        if type(dc.get(int_field)) is not int:
+            raise ValueError(f"TYPE_CONFUSION_EXPECTED_INT:{int_field}:{type(dc.get(int_field)).__name__}")
+    return obj
+
+
+class HandoffLedger:
+    """
+    Durable, cross-process atomic anti-replay & high-water-mark ledger
+    backed by SQLite WAL + BEGIN IMMEDIATE exclusive write transactions.
+    """
+
+    def __init__(self, db_path: Path):
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        conn = self._connect()
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA synchronous=FULL")
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS consumed_nonces (
+                    nonce TEXT PRIMARY KEY,
+                    transition_id TEXT NOT NULL,
+                    sequence_number INTEGER NOT NULL,
+                    epoch_index INTEGER NOT NULL,
+                    consumed_utc TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS high_water (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    min_sequence_number INTEGER NOT NULL,
+                    min_epoch_index INTEGER NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                "INSERT OR IGNORE INTO high_water (id, min_sequence_number, min_epoch_index) VALUES (1, 0, 0)"
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+    def _connect(self) -> sqlite3.Connection:
+        return sqlite3.connect(str(self.db_path), timeout=30.0, isolation_level=None)
+
+    def state(self) -> Dict[str, int]:
+        conn = self._connect()
+        try:
+            row = conn.execute("SELECT min_sequence_number, min_epoch_index FROM high_water WHERE id = 1").fetchone()
+            cnt = conn.execute("SELECT COUNT(*) FROM consumed_nonces").fetchone()[0]
+            return {
+                "min_sequence_number": int(row[0]),
+                "min_epoch_index": int(row[1]),
+                "consumed_count": int(cnt),
+            }
+        finally:
+            conn.close()
+
+    def consume_and_advance(
+        self,
+        nonce: str,
+        transition_id: str,
+        sequence_number: int,
+        epoch_index: int,
+    ) -> List[str]:
+        """Atomically check freshness/non-replay and consume nonce in one BEGIN IMMEDIATE txn."""
+        conn = self._connect()
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+            hw = conn.execute("SELECT min_sequence_number, min_epoch_index FROM high_water WHERE id = 1").fetchone()
+            hw_seq, hw_ep = int(hw[0]), int(hw[1])
+            existing = conn.execute("SELECT 1 FROM consumed_nonces WHERE nonce = ?", (nonce,)).fetchone()
+            errs: List[str] = []
+            if existing is not None:
+                errs.append(f"HANDOFF_REPLAY_DETECTED:{nonce}")
+            if sequence_number < hw_seq:
+                errs.append(f"HANDOFF_SEQUENCE_ROLLBACK:got={sequence_number}<min={hw_seq}")
+            if epoch_index < hw_ep:
+                errs.append(f"HANDOFF_EPOCH_ROLLBACK:got={epoch_index}<min={hw_ep}")
+            if errs:
+                conn.execute("ROLLBACK")
+                return errs
+            conn.execute(
+                "INSERT INTO consumed_nonces (nonce, transition_id, sequence_number, epoch_index, consumed_utc) VALUES (?, ?, ?, ?, ?)",
+                (nonce, transition_id, sequence_number, epoch_index, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
+            )
+            conn.execute(
+                "UPDATE high_water SET min_sequence_number = ?, min_epoch_index = ? WHERE id = 1",
+                (max(hw_seq, sequence_number), max(hw_ep, epoch_index)),
+            )
+            conn.execute("COMMIT")
+            return []
+        except Exception:
+            try:
+                conn.execute("ROLLBACK")
+            except Exception:
+                pass
+            raise
+        finally:
+            conn.close()
+
+
+@dataclass
+class KeyTrustRegistry:
+    """Tracks active vs rotated/revoked Ed25519 attestation signing keys."""
+
+    active_spki_sha256s: Set[str] = field(default_factory=set)
+    revoked_spki_sha256s: Set[str] = field(default_factory=set)
+
+    def activate(self, spki_sha256: str) -> None:
+        if spki_sha256 in self.revoked_spki_sha256s:
+            raise ValueError(f"CANNOT_ACTIVATE_REVOKED_KEY:{spki_sha256}")
+        self.active_spki_sha256s.add(spki_sha256)
+
+    def rotate(self, old_spki_sha256: str, new_spki_sha256: str, revoke_old: bool = False) -> None:
+        self.active_spki_sha256s.discard(old_spki_sha256)
+        if revoke_old:
+            self.revoked_spki_sha256s.add(old_spki_sha256)
+        self.activate(new_spki_sha256)
+
+    def revoke(self, spki_sha256: str) -> None:
+        self.active_spki_sha256s.discard(spki_sha256)
+        self.revoked_spki_sha256s.add(spki_sha256)
 
 
 @dataclass(frozen=True)
@@ -105,9 +267,39 @@ class RecoveryScope:
             errs.append("DART_RESTORE_WITHOUT_DEFINED_SCOPE")
         if not self.included_resources:
             errs.append("DART_RECOVERY_SCOPE_EMPTY_INCLUDED")
+        for r in list(self.included_resources) + list(self.excluded_resources) + list(self.dependencies):
+            p = Path(r)
+            if p.is_absolute() or ".." in p.parts:
+                errs.append(f"PATH_TRAVERSAL_REJECTED:{r}")
         overlap = set(self.included_resources) & set(self.excluded_resources)
         if overlap:
             errs.append(f"DART_RECOVERY_SCOPE_CONFLICT:{sorted(overlap)}")
+        # Enforce transitive dependency inclusion
+        inc_set = set(self.included_resources)
+        for r in self.included_resources:
+            for dep in SCOPE_DEPENDENCY_MAP.get(r, []):
+                if dep not in inc_set:
+                    errs.append(f"MISSING_RECOVERY_DEPENDENCY:{r}->requires:{dep}")
+        return errs
+
+    def validate_paths_under(self, root: Path, resources: List[str]) -> List[str]:
+        errs: List[str] = []
+        root_resolved = root.resolve()
+        for r in resources:
+            p = Path(r)
+            if p.is_absolute() or ".." in p.parts:
+                errs.append(f"PATH_TRAVERSAL_REJECTED:{r}")
+                continue
+            cand = root / p
+            if cand.is_symlink():
+                errs.append(f"SYMLINK_IN_RECOVERY_SCOPE_REJECTED:{r}")
+                continue
+            try:
+                cand_resolved = cand.resolve()
+                if root_resolved not in cand_resolved.parents and cand_resolved != root_resolved:
+                    errs.append(f"PATH_ESCAPE_REJECTED:{r}")
+            except OSError:
+                errs.append(f"PATH_RESOLUTION_ERROR:{r}")
         return errs
 
 
@@ -132,10 +324,10 @@ class DartRecordClaim:
         errs: List[str] = []
         if not self.transition_id:
             errs.append("DART_MISSING_TRANSITION_ID")
-        if self.sequence_number < 0:
-            errs.append("DART_NEGATIVE_SEQUENCE_NUMBER")
-        if self.epoch_index < 0:
-            errs.append("DART_NEGATIVE_EPOCH_INDEX")
+        if type(self.sequence_number) is not int or self.sequence_number < 0:
+            errs.append("DART_INVALID_SEQUENCE_NUMBER")
+        if type(self.epoch_index) is not int or self.epoch_index < 0:
+            errs.append("DART_INVALID_EPOCH_INDEX")
         if self.recorded_status not in VALID_RECORDED_STATUS:
             errs.append(f"DART_INVALID_RECORDED_STATUS:{self.recorded_status}")
         if self.restoration_outcome not in VALID_RESTORATION_OUTCOMES:
@@ -341,24 +533,23 @@ def evaluate_handoff(
     pub_pem_path: Optional[Path] = None,
     expected_spki_sha256: Optional[str] = None,
     expected_notary_spki_sha256: Optional[str] = None,
+    key_registry: Optional[KeyTrustRegistry] = None,
     min_sequence_number: Optional[int] = None,
     min_epoch_index: Optional[int] = None,
     seen_handoff_nonces: Optional[Set[str]] = None,
+    ledger: Optional[HandoffLedger] = None,
 ) -> Dict[str, Any]:
     """
     Independently evaluate a DART <-> Agent Notary handoff envelope.
-    Enforces unified artifact binding, anti-replay freshness, real post-restore
-    verification, RecoveryScope boundaries, attestation provenance, and derived
-    assurance levels.
     """
     errors: List[str] = []
-    if envelope.schema not in ("xoras.dart_notary_handoff.v1", "xoras.dart_notary_handoff.v2"):
+    if envelope.schema not in ("xoras.dart_notary_handoff.v1", "xoras.dart_notary_handoff.v2", "xoras.dart_notary_handoff.v3"):
         errors.append(f"INVALID_SCHEMA:{envelope.schema}")
 
     errors.extend(envelope.dart_claim.validate_schema())
     errors.extend(envelope.notary_attestation.validate_schema())
 
-    # 0. Anti-replay & monotonic freshness checks
+    # 0. In-memory anti-replay & monotonic freshness checks
     if seen_handoff_nonces is not None and envelope.dart_claim.handoff_nonce in seen_handoff_nonces:
         errors.append(f"HANDOFF_REPLAY_DETECTED:{envelope.dart_claim.handoff_nonce}")
     if min_sequence_number is not None and envelope.dart_claim.sequence_number < min_sequence_number:
@@ -385,17 +576,23 @@ def evaluate_handoff(
                 )
                 dart_verified = False
 
-    # 2. Independently verify Notary-owned fields, provenance & unified artifact binding
+    # 2. Independently verify Notary-owned fields, provenance, key trust & binding
     notary_verified = False
     derived_levels: List[str] = []
     att = envelope.notary_attestation
 
-    if expected_notary_spki_sha256 is not None:
+    if expected_notary_spki_sha256 is not None or key_registry is not None:
         try:
             pub_der = base64.b64decode(att.attestation_spki_b64 or "")
-            if hashlib.sha256(pub_der).hexdigest() != expected_notary_spki_sha256:
+            spki_sha = hashlib.sha256(pub_der).hexdigest()
+            if key_registry is not None:
+                if spki_sha in key_registry.revoked_spki_sha256s:
+                    errors.append(f"NOTARY_KEY_REVOKED_OR_COMPROMISED:{spki_sha}")
+                elif spki_sha not in key_registry.active_spki_sha256s:
+                    errors.append(f"NOTARY_KEY_NOT_ACTIVE:{spki_sha}")
+            if expected_notary_spki_sha256 is not None and spki_sha != expected_notary_spki_sha256:
                 errors.append("NOTARY_ATTESTATION_PROVENANCE_INVALID:spki_mismatch")
-            else:
+            if not any(e.startswith("NOTARY_KEY_") or e.startswith("NOTARY_ATTESTATION_PROVENANCE_INVALID") for e in errors):
                 pub_key = serialization.load_der_public_key(pub_der)
                 pub_key.verify(bytes.fromhex(att.attestation_sig_hex or ""), _canonical_json(att.signing_payload()))
         except Exception as exc:
@@ -426,18 +623,12 @@ def evaluate_handoff(
                 errors.append(f"ARTIFACT_BINDING_MISMATCH:bundle_tx={re_attested.bundle_transition_id}!=claim_tx={envelope.dart_claim.transition_id}")
             elif att.observed_assurance_levels and set(att.observed_assurance_levels) != set(derived_levels):
                 errors.append("NOTARY_ASSURANCE_LEVEL_MISMATCH:claimed_levels_differ_from_derived")
-            elif not any(e.startswith("NOTARY_ATTESTATION_PROVENANCE_INVALID") for e in errors):
+            elif not any(e.startswith(("NOTARY_ATTESTATION_PROVENANCE_INVALID", "NOTARY_KEY_")) for e in errors):
                 notary_verified = True
     elif att.notary_verdict == "FAILED":
         errors.append("NOTARY_ATTESTATION_FAILED")
 
-    # 3. Compute L1 / L2 / L3 with real post-restore state & RecoveryScope enforcement
-    achieved_levels: List[str] = []
-    if dart_verified and not any(e.startswith(("DART_", "HANDOFF_")) for e in errors):
-        achieved_levels.append(STATE_ASSURANCE_LEVELS["L1"])
-    if STATE_ASSURANCE_LEVELS["L1"] in achieved_levels and notary_verified:
-        achieved_levels.append(STATE_ASSURANCE_LEVELS["L2"])
-
+    # 3. Compute L1 / L2 / L3 with real post-restore state, SQLite/WAL & RecoveryScope enforcement
     if envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE":
         scope = envelope.dart_claim.recovery_scope
         if scope is not None:
@@ -447,9 +638,10 @@ def evaluate_handoff(
                 if r in excluded or (included and r not in included):
                     errors.append(f"RESTORE_OUTSIDE_DEFINED_SCOPE:{r}")
 
-        # Real post-restore state check against intended checkpoint
         if dart_db is not None and envelope.dart_claim.checkpoint_id:
             root = Path(dart_db.status()["root"])
+            if scope is not None:
+                errors.extend(scope.validate_paths_under(root, list(scope.included_resources) + list(envelope.dart_claim.restored_resources)))
             cp_dir = root / "checkpoints" / envelope.dart_claim.checkpoint_id
             if not cp_dir.is_dir():
                 errors.append(f"RESTORATION_CHECKPOINT_DIR_MISSING:{envelope.dart_claim.checkpoint_id}")
@@ -460,15 +652,43 @@ def evaluate_handoff(
                     cp_f = cp_dir / fname
                     if cp_f.is_file() and (not live_f.is_file() or _sha256_file(live_f) != _sha256_file(cp_f)):
                         errors.append(f"RESTORATION_STATE_DIVERGENCE:{fname}")
+                    if fname.endswith((".sqlite", ".db")):
+                        # Verify SQLite table/schema/WAL equivalence + no stale orphan -wal sidecar
+                        db_obs_live = ana.SQLiteSideEffectObserver([live_f]).snapshot()
+                        db_obs_cp = ana.SQLiteSideEffectObserver([cp_f]).snapshot()
+                        live_tbls = (db_obs_live.get(str(live_f.resolve())) or {}).get("tables")
+                        cp_tbls = (db_obs_cp.get(str(cp_f.resolve())) or {}).get("tables")
+                        if live_tbls != cp_tbls:
+                            errors.append(f"RESTORATION_SQLITE_TABLE_DIVERGENCE:{fname}")
+                        live_wal_sc = Path(str(live_f) + "-wal")
+                        cp_wal_sc = Path(str(cp_f) + "-wal")
+                        if live_wal_sc.is_file() and not cp_wal_sc.is_file() and live_wal_sc.stat().st_size > 0:
+                            errors.append(f"RESTORATION_STALE_WAL_SIDECAR:{fname}-wal")
 
-        if (
-            STATE_ASSURANCE_LEVELS["L2"] in achieved_levels
-            and not any(e.startswith(("RESTORE_", "RESTORATION_", "DART_")) for e in errors)
-        ):
-            achieved_levels.append(STATE_ASSURANCE_LEVELS["L3"])
+    # 4. Atomic durable nonce consumption & high-water mark advance (only if valid so far!)
+    if ledger is not None and not errors:
+        ledger_errs = ledger.consume_and_advance(
+            nonce=envelope.dart_claim.handoff_nonce,
+            transition_id=envelope.dart_claim.transition_id,
+            sequence_number=envelope.dart_claim.sequence_number,
+            epoch_index=envelope.dart_claim.epoch_index,
+        )
+        errors.extend(ledger_errs)
+
+    achieved_levels: List[str] = []
+    if dart_verified and not any(e.startswith(("DART_", "HANDOFF_")) for e in errors):
+        achieved_levels.append(STATE_ASSURANCE_LEVELS["L1"])
+    if STATE_ASSURANCE_LEVELS["L1"] in achieved_levels and notary_verified and not errors:
+        achieved_levels.append(STATE_ASSURANCE_LEVELS["L2"])
+    if (
+        STATE_ASSURANCE_LEVELS["L2"] in achieved_levels
+        and envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE"
+        and not any(e.startswith(("RESTORE_", "RESTORATION_", "DART_", "PATH_", "SYMLINK_", "MISSING_RECOVERY_")) for e in errors)
+    ):
+        achieved_levels.append(STATE_ASSURANCE_LEVELS["L3"])
 
     return {
-        "schema": "xoras.dart_notary_handoff_verdict.v2",
+        "schema": "xoras.dart_notary_handoff_verdict.v3",
         "verdict": "HANDOFF_VALID" if not errors else "HANDOFF_REJECTED",
         "achieved_levels": achieved_levels,
         "derived_notary_levels": derived_levels,
