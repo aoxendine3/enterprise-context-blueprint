@@ -1,7 +1,9 @@
 {
-  "schema": "xoras.dart_recovery_demo_receipt.v1",
+  "schema": "xoras.dart_recovery_demo_receipt.v2",
   "baseline_tag": "baseline-pr35-016aabc41",
-  "stage_1_checkpoint_id": "20261201T091822_cp-safe-1",
+  "baseline_commit": "016aabc414447956f71fee3ae361909aad775d2a",
+  "baseline_artifacts_verified": "15/15",
+  "stage_1_checkpoint_id": "20261201T093016_cp-safe-1",
   "stage_1_recorded_seq": 0,
   "stage_2_recorded_seqs": [
     0,
@@ -13,6 +15,7 @@
     1,
     0
   ],
+  "stage_3_sigkill_returncode": -9,
   "stage_3_wal_sidecar_present_before_rollback": true,
   "stage_3_pre_restore_handoff_verdict": "HANDOFF_REJECTED",
   "stage_3_pre_restore_errors": [
@@ -23,7 +26,12 @@
     "RESTORATION_STATE_DIVERGENCE:wal.jsonl"
   ],
   "stage_4_wal_sidecar_present_after_rollback": false,
-  "stage_4_sqlite_tables_restored_exact": true,
+  "stage_4_sqlite_table_schema_row_equivalence": true,
+  "stage_4_equivalence_scope_note": "Compares SQLite table definitions, row counts, and row-content digests (does not cover indexes, triggers, views, or all PRAGMA settings).",
+  "stage_4_post_restore_state_sha256": "7791f30d29a7c7f43d47fe70e7b4fb6960fd849bff60f8ddbe6170d314c514e0",
+  "stage_4_post_restore_wal_sha256": "c87c4c3a8b5d739fa888579039309620983470a06e445c4773cf371d62f64c26",
+  "stage_5_post_restore_attestation_signed_after_rollback": true,
+  "stage_5_post_restore_attestation_sig_sha256": "e31a9f687412cd35290e9699a3176a03876d54901acd47964e75bfaa11127d2e",
   "stage_5_post_restore_handoff_verdict": "HANDOFF_VALID",
   "stage_5_achieved_levels": [
     "L1_RECORDED_HISTORICAL_STATE",
@@ -35,5 +43,5 @@
     "min_epoch_index": 1,
     "consumed_count": 1
   },
-  "stage_5_standalone_spki_verdict": "STANDALONE_VERIFIED"
+  "stage_5_standalone_verifier_verdict": "STANDALONE_VERIFIED"
 }

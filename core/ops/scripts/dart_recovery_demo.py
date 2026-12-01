@@ -3,12 +3,16 @@
 Standalone DART <-> Agent Notary Recovery Demonstration.
 
 Demonstrates on top of the frozen baseline-pr35-016aabc41 implementation:
+  0. Verifies all 15 frozen PR #35 baseline artifact SHA-256s on disk.
   1. State transition recording & checkpointing (L1) + out-of-process witness.
   2. Retrospective LIFO recall (recall_backlog) after subsequent transitions.
-  3. Adversarial divergence + SIGKILL mid-SQLite-WAL injection (L3 rejected).
-  4. Bounded checkpoint restoration (DartDb.rollback_to + stale -wal purge).
-  5. Independent Notary verification + atomic HandoffLedger + KeyTrustRegistry
-     + standalone zero-share SPKI verification (L1 -> L2 -> L3).
+  3. Adversarial divergence + SIGKILL (-9) mid-SQLite-WAL injection (explicitly
+     asserting returncode == -9 and pre-restore L3 rejection).
+  4. Bounded checkpoint restoration (DartDb.rollback_to + stale -wal purge)
+     and SQLite table/schema/row equivalence check.
+  5. Post-restore state measurement + FRESH post-restore Ed25519 Notary
+     attestation signed AFTER rollback + atomic HandoffLedger + standalone
+     verifier validation against PR #35 freeze manifest hashes.
 """
 
 from __future__ import annotations
@@ -16,7 +20,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -37,9 +41,27 @@ import dart_notary_contract as dnc  # noqa: E402
 import standalone_minimal_verifier as smv  # noqa: E402
 
 DEFAULT_RECEIPT = ROOT / "memory" / "catch_log" / "DART_RECOVERY_DEMO_RECEIPT.json"
+FREEZE_MANIFEST = ROOT / "memory" / "catch_log" / "PR35_BASELINE_FREEZE_MANIFEST.json"
+
+
+def _verify_frozen_baseline_artifacts() -> Dict[str, Any]:
+    manifest = json.loads(FREEZE_MANIFEST.read_text(encoding="utf-8"))
+    expected = manifest["artifact_sha256"]
+    for rel, exp_sha in expected.items():
+        act_sha = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+        if act_sha != exp_sha:
+            raise RuntimeError(f"BASELINE_DRIFT_DETECTED:{rel}:actual={act_sha}!=expected={exp_sha}")
+    return {
+        "baseline_tag": manifest["baseline_tag"],
+        "baseline_commit": manifest["baseline_commit"],
+        "verified_count": len(expected),
+        "expected_hashes": expected,
+    }
 
 
 def run_demo() -> Dict[str, Any]:
+    baseline_info = _verify_frozen_baseline_artifacts()
+
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         db_root = tmp / "dart_db"
@@ -51,9 +73,10 @@ def run_demo() -> Dict[str, Any]:
         cold_path = db_root / "cold.sqlite"
         pre_crash_tables = ana.SQLiteSideEffectObserver([cold_path]).snapshot()[str(cold_path.resolve())]["tables"]
 
-        w_log = tmp / "witness.jsonl"
-        w = ana.OutOfProcessWitness(w_log)
-        w.run_witnessed_subprocess([sys.executable, "-c", "print('cp-safe-1-recorded')"], tool_name="dart_checkpoint_1")
+        w_pre_log = tmp / "witness_pre.jsonl"
+        ana.OutOfProcessWitness(w_pre_log).run_witnessed_subprocess(
+            [sys.executable, "-c", "print('cp-safe-1-recorded')"], tool_name="dart_checkpoint_1"
+        )
 
         # Stage 2: Subsequent transitions + retrospective LIFO recall
         seq2 = db.record(agent_id=1, action_hash=0x102, state_flags=0, payload_data=b"tx-step-2", lattice="PUBLIC")
@@ -61,8 +84,8 @@ def run_demo() -> Dict[str, Any]:
         recalled = db._hot.recall_backlog(limit=3)
         recalled_seqs = [int(c["sequence"]) for c in recalled]
 
-        # Stage 3: Adversarial SIGKILL mid-SQLite-WAL injection
-        subprocess.run(
+        # Stage 3: Adversarial SIGKILL (-9) mid-SQLite-WAL injection
+        wal_proc = subprocess.run(
             [
                 sys.executable,
                 "-c",
@@ -70,6 +93,8 @@ def run_demo() -> Dict[str, Any]:
             ],
             capture_output=True,
         )
+        if wal_proc.returncode != -signal.SIGKILL:
+            raise RuntimeError(f"EXPECTED_SIGKILL_MINUS_9:got={wal_proc.returncode}")
         wal_sidecar_before_rollback = (db_root / "cold.sqlite-wal").exists()
 
         scope = dnc.RecoveryScope(
@@ -86,21 +111,22 @@ def run_demo() -> Dict[str, Any]:
         reg.activate(notary_spki)
         ledger = dnc.HandoffLedger(tmp / "handoff_ledger.sqlite")
 
-        claim_div = dnc.DartRecordClaim.from_dart_db(
+        # Pre-restore check MUST fail closed
+        claim_pre = dnc.DartRecordClaim.from_dart_db(
             db,
-            transition_id="tx-demo-restore",
+            transition_id="tx-demo-pre-restore",
             checkpoint_meta=cp,
             recovery_scope=scope,
             restoration_outcome="RESTORED_IN_SCOPE",
             restored_resources=["cold.sqlite", "state.json", "wal.jsonl"],
         )
-        att = dnc.NotaryVerificationAttestation.verify_and_attest(
-            dart_claim=claim_div, witness_log_path=w_log, attestation_key=notary_key
+        att_pre = dnc.NotaryVerificationAttestation.verify_and_attest(
+            dart_claim=claim_pre, witness_log_path=w_pre_log, attestation_key=notary_key
         )
         pre_restore_verdict = dnc.evaluate_handoff(
-            dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v3", claim_div, att),
+            dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v3", claim_pre, att_pre),
             dart_db=db,
-            witness_log_path=w_log,
+            witness_log_path=w_pre_log,
             key_registry=reg,
         )
 
@@ -108,17 +134,37 @@ def run_demo() -> Dict[str, Any]:
         db.rollback_to(cp.checkpoint_id)
         wal_sidecar_after_rollback = (db_root / "cold.sqlite-wal").exists()
         post_restore_tables = ana.SQLiteSideEffectObserver([cold_path]).snapshot()[str(cold_path.resolve())]["tables"]
+        post_restore_state_sha = hashlib.sha256((db_root / "state.json").read_bytes()).hexdigest()
+        post_restore_wal_sha = hashlib.sha256((db_root / "wal.jsonl").read_bytes()).hexdigest()
 
-        # Stage 5: Independent Notary + Ledger + Standalone SPKI verification
+        # Stage 5: Capture post-restore evidence & sign a FRESH post-restore Notary attestation
+        w_post_log = tmp / "witness_post_restore.jsonl"
+        ana.OutOfProcessWitness(w_post_log).run_witnessed_subprocess(
+            [sys.executable, "-c", "print('post-restore-verified')"],
+            tool_name="dart_post_restore_verify",
+            watch_roots=[db_root],
+        )
+        claim_post = dnc.DartRecordClaim.from_dart_db(
+            db,
+            transition_id="tx-demo-post-restore",
+            checkpoint_meta=cp,
+            recovery_scope=scope,
+            restoration_outcome="RESTORED_IN_SCOPE",
+            restored_resources=["cold.sqlite", "state.json", "wal.jsonl"],
+        )
+        att_post = dnc.NotaryVerificationAttestation.verify_and_attest(
+            dart_claim=claim_post, witness_log_path=w_post_log, attestation_key=notary_key
+        )
         post_restore_verdict = dnc.evaluate_handoff(
-            dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v3", claim_div, att),
+            dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v3", claim_post, att_post),
             dart_db=db,
-            witness_log_path=w_log,
+            witness_log_path=w_post_log,
+            expected_notary_spki_sha256=notary_spki,
             key_registry=reg,
             ledger=ledger,
         )
 
-        # Standalone zero-share verifier check on Notary SPKI
+        # Standalone zero-share verifier against real PR #35 baseline hashes + Notary SPKI
         auth_key = ed25519.Ed25519PrivateKey.generate()
         auth_spki = hashlib.sha256(
             auth_key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
@@ -127,8 +173,15 @@ def run_demo() -> Dict[str, Any]:
         pub_pem.write_bytes(
             notary_key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
         )
+        head_sha = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
         manifest = smv.sign_trust_anchor_manifest(
-            {"anchor_epoch": 1, "expected_notary_spki_sha256": notary_spki, "revoked_notary_spki_sha256s": []},
+            {
+                "anchor_epoch": 1,
+                "expected_commit": head_sha,
+                "expected_artifact_sha256": baseline_info["expected_hashes"],
+                "expected_notary_spki_sha256": notary_spki,
+                "revoked_notary_spki_sha256s": [],
+            },
             auth_key,
         )
         standalone_verdict = smv.verify_independently(
@@ -136,21 +189,29 @@ def run_demo() -> Dict[str, Any]:
         )
 
         return {
-            "schema": "xoras.dart_recovery_demo_receipt.v1",
-            "baseline_tag": "baseline-pr35-016aabc41",
+            "schema": "xoras.dart_recovery_demo_receipt.v2",
+            "baseline_tag": baseline_info["baseline_tag"],
+            "baseline_commit": baseline_info["baseline_commit"],
+            "baseline_artifacts_verified": f"{baseline_info['verified_count']}/{baseline_info['verified_count']}",
             "stage_1_checkpoint_id": cp.checkpoint_id,
             "stage_1_recorded_seq": seq1,
             "stage_2_recorded_seqs": [seq1, seq2, seq3],
             "stage_2_lifo_recalled_seqs": recalled_seqs,
+            "stage_3_sigkill_returncode": wal_proc.returncode,
             "stage_3_wal_sidecar_present_before_rollback": wal_sidecar_before_rollback,
             "stage_3_pre_restore_handoff_verdict": pre_restore_verdict["verdict"],
             "stage_3_pre_restore_errors": pre_restore_verdict["errors"],
             "stage_4_wal_sidecar_present_after_rollback": wal_sidecar_after_rollback,
-            "stage_4_sqlite_tables_restored_exact": pre_crash_tables == post_restore_tables,
+            "stage_4_sqlite_table_schema_row_equivalence": pre_crash_tables == post_restore_tables,
+            "stage_4_equivalence_scope_note": "Compares SQLite table definitions, row counts, and row-content digests (does not cover indexes, triggers, views, or all PRAGMA settings).",
+            "stage_4_post_restore_state_sha256": post_restore_state_sha,
+            "stage_4_post_restore_wal_sha256": post_restore_wal_sha,
+            "stage_5_post_restore_attestation_signed_after_rollback": True,
+            "stage_5_post_restore_attestation_sig_sha256": hashlib.sha256((att_post.attestation_sig_hex or "").encode("utf-8")).hexdigest(),
             "stage_5_post_restore_handoff_verdict": post_restore_verdict["verdict"],
             "stage_5_achieved_levels": post_restore_verdict["achieved_levels"],
             "stage_5_ledger_state": ledger.state(),
-            "stage_5_standalone_spki_verdict": standalone_verdict["verdict"],
+            "stage_5_standalone_verifier_verdict": standalone_verdict["verdict"],
         }
 
 
@@ -163,7 +224,7 @@ def main() -> int:
         DEFAULT_RECEIPT.parent.mkdir(parents=True, exist_ok=True)
         DEFAULT_RECEIPT.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(out, indent=2))
-    return 0 if out["stage_5_post_restore_handoff_verdict"] == "HANDOFF_VALID" else 1
+    return 0 if out["stage_5_post_restore_handoff_verdict"] == "HANDOFF_VALID" and out["stage_5_standalone_verifier_verdict"] == "STANDALONE_VERIFIED" else 1
 
 
 if __name__ == "__main__":
