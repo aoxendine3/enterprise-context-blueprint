@@ -1,0 +1,53 @@
+{
+  "schema": "xoras.trust_anchor_provenance_receipt.v1",
+  "results": {
+    "1_clean_verified": {
+      "schema": "xoras.standalone_minimal_verifier.v1",
+      "verdict": "STANDALONE_VERIFIED",
+      "errors": []
+    },
+    "2_anchor_substitution": {
+      "schema": "xoras.standalone_minimal_verifier.v1",
+      "verdict": "STANDALONE_REJECTED",
+      "errors": [
+        "ANCHOR_AUTHORITY_SPKI_MISMATCH:actual=dc4a57f5ed401e515f9950a9a36cc03f83601c2337ca0a3dfc7ee64f3862a977!=pinned=efe827533521d8ca962636de4bc4555e2ece47bc5d71409ff6d11f623d8fa417"
+      ]
+    },
+    "3_key_lifecycle_and_expiry": {
+      "revoked_authority": [
+        "ANCHOR_AUTHORITY_REVOKED:efe827533521d8ca962636de4bc4555e2ece47bc5d71409ff6d11f623d8fa417"
+      ],
+      "expired_anchor": [
+        "ANCHOR_EXPIRED:expires=2020-01-01T00:00:00Z<now=2026-12-01T00:00:00Z"
+      ],
+      "superseded_epoch": [
+        "ANCHOR_SUPERSEDED_OR_ROLLBACK:epoch=1<min=2"
+      ],
+      "revoked_notary": [
+        "NOTARY_KEY_REVOKED:a478160eb885a1177ccfdca94e5e69ec1c0841229de271aee32cf997768d8945"
+      ]
+    },
+    "4_incomplete_evidence_and_ledger_truncation": {
+      "schema": "xoras.standalone_minimal_verifier.v1",
+      "verdict": "STANDALONE_REJECTED",
+      "errors": [
+        "INCOMPLETE_EVIDENCE_MISSING_EXPERIMENT:experiment_2_crash_recovery_matrix",
+        "INCOMPLETE_EVIDENCE_MISSING_EXPERIMENT:experiment_3_sqlite_wal_and_sidecar_restore",
+        "INCOMPLETE_EVIDENCE_MISSING_SECTION:key_rotation_across_restart",
+        "LEDGER_TRUNCATION_OR_INCOMPLETE:consumed_count<1"
+      ]
+    },
+    "5_history_rewriting": {
+      "replaced_tag": [
+        "GIT_TAG_COMMIT_MISMATCH:v5.0.0-rc1=c078a6016766c3ec30087b6ce3a749773cfbaa3f!=expected=498713c5bd0d669a02e4a9d2c3a10043a4929176"
+      ],
+      "shallow_clone": [
+        "GIT_SHALLOW_CLONE_HISTORY_TRUNCATED",
+        "GIT_VERIFICATION_ERROR:CalledProcessError"
+      ],
+      "rewritten_commit": [
+        "GIT_COMMIT_MISMATCH:actual=c98887795704dc2f0c2229c5fb3ca45911a606fb!=expected=498713c5bd0d669a02e4a9d2c3a10043a4929176"
+      ]
+    }
+  }
+}
