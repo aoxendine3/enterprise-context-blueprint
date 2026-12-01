@@ -344,6 +344,30 @@ class SQLiteSideEffectObserver:
     def __init__(self, db_paths: List[Path]):
         self.db_paths = [Path(p).resolve() for p in db_paths]
 
+    @staticmethod
+    def _encode_sqlite_value(val: Any) -> Any:
+        """Deterministically tag SQLite cell values (including bytes/bytearray/NULL/floats) for canonical JSON."""
+        if val is None:
+            return {"t": "null"}
+        if isinstance(val, bool):
+            return {"t": "bool", "v": val}
+        if isinstance(val, int):
+            return {"t": "int", "v": val}
+        if isinstance(val, float):
+            return {"t": "float", "v": repr(val)}
+        if isinstance(val, str):
+            return {"t": "str", "v": val}
+        if isinstance(val, (bytes, bytearray, memoryview)):
+            return {"t": "bytes", "hex": bytes(val).hex()}
+        if isinstance(val, (list, tuple)):
+            return {"t": "seq", "v": [SQLiteSideEffectObserver._encode_sqlite_value(x) for x in val]}
+        if isinstance(val, dict):
+            return {
+                "t": "map",
+                "v": [[str(k), SQLiteSideEffectObserver._encode_sqlite_value(v)] for k, v in sorted(val.items(), key=lambda kv: str(kv[0]))],
+            }
+        return {"t": "repr", "type": type(val).__name__, "v": repr(val)}
+
     def snapshot(self) -> Dict[str, Any]:
         import sqlite3
 
@@ -352,42 +376,51 @@ class SQLiteSideEffectObserver:
             if not dbp.is_file():
                 state[str(dbp)] = {"exists": False, "tables": {}}
                 continue
-            st = os.lstat(dbp)
-            wal_path = Path(str(dbp) + "-wal")
-            wal_info: Dict[str, Any] = {"exists": wal_path.is_file()}
-            if wal_path.is_file():
-                wbytes = wal_path.read_bytes()
-                wal_info["size"] = len(wbytes)
-                wal_info["sha256"] = _sha256_hex(wbytes)
-            conn = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True)
             try:
-                schema_ver = conn.execute("PRAGMA schema_version").fetchone()[0]
-                user_ver = conn.execute("PRAGMA user_version").fetchone()[0]
-                journal_mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
-                tables: Dict[str, Any] = {}
-                cur = conn.execute(
-                    "SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
-                )
-                for tname, tsql in cur.fetchall():
-                    rows = conn.execute(f'SELECT * FROM "{tname}"').fetchall()
-                    row_hashes = sorted(_sha256_hex(_canonical(list(r))) for r in rows)
-                    tables[tname] = {
-                        "sql_sha256": _sha256_hex((tsql or "").encode("utf-8")),
-                        "row_count": len(rows),
-                        "rows_sha256": _sha256_hex(_canonical(row_hashes)),
+                st = os.lstat(dbp)
+                wal_path = Path(str(dbp) + "-wal")
+                wal_info: Dict[str, Any] = {"exists": wal_path.is_file()}
+                if wal_path.is_file():
+                    wbytes = wal_path.read_bytes()
+                    wal_info["size"] = len(wbytes)
+                    wal_info["sha256"] = _sha256_hex(wbytes)
+                conn = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True)
+                try:
+                    schema_ver = conn.execute("PRAGMA schema_version").fetchone()[0]
+                    user_ver = conn.execute("PRAGMA user_version").fetchone()[0]
+                    journal_mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
+                    tables: Dict[str, Any] = {}
+                    cur = conn.execute(
+                        "SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+                    )
+                    for tname, tsql in cur.fetchall():
+                        rows = conn.execute(f'SELECT * FROM "{tname}"').fetchall()
+                        row_hashes = sorted(
+                            _sha256_hex(_canonical([self._encode_sqlite_value(col) for col in r])) for r in rows
+                        )
+                        tables[tname] = {
+                            "sql_sha256": _sha256_hex((tsql or "").encode("utf-8")),
+                            "row_count": len(rows),
+                            "rows_sha256": _sha256_hex(_canonical(row_hashes)),
+                        }
+                    state[str(dbp)] = {
+                        "exists": True,
+                        "db_ino": st.st_ino,
+                        "db_file_sha256": _sha256_hex(dbp.read_bytes()),
+                        "schema_version": schema_ver,
+                        "user_version": user_ver,
+                        "journal_mode": journal_mode,
+                        "wal": wal_info,
+                        "tables": tables,
                     }
+                finally:
+                    conn.close()
+            except Exception as exc:
                 state[str(dbp)] = {
                     "exists": True,
-                    "db_ino": st.st_ino,
-                    "db_file_sha256": _sha256_hex(dbp.read_bytes()),
-                    "schema_version": schema_ver,
-                    "user_version": user_ver,
-                    "journal_mode": journal_mode,
-                    "wal": wal_info,
-                    "tables": tables,
+                    "error": f"SQLITE_SNAPSHOT_ERROR:{type(exc).__name__}:{exc}",
+                    "tables": None,
                 }
-            finally:
-                conn.close()
         return state
 
     @staticmethod

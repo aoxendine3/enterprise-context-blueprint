@@ -525,6 +525,59 @@ class DartNotaryHandoffEnvelope:
         ).hexdigest()
 
 
+def _verify_restored_state_once(
+    root: Path, cp_dir: Path, check_files: List[str]
+) -> Tuple[List[str], Dict[str, Optional[str]], Dict[str, Any], Dict[str, int]]:
+    """Single-pass check of restored live files, SQLite tables, and stale -wal sidecars."""
+    errs: List[str] = []
+    digests: Dict[str, Optional[str]] = {}
+    sqlite_tbls: Dict[str, Any] = {}
+    wal_sizes: Dict[str, int] = {}
+
+    for fname in check_files:
+        live_f = root / fname
+        cp_f = cp_dir / fname
+        live_digest = _sha256_file(live_f) if live_f.is_file() else None
+        digests[fname] = live_digest
+        if cp_f.is_file() and (live_digest is None or live_digest != _sha256_file(cp_f)):
+            errs.append(f"RESTORATION_STATE_DIVERGENCE:{fname}")
+        if fname.endswith((".sqlite", ".db")):
+            db_obs_live = ana.SQLiteSideEffectObserver([live_f]).snapshot()
+            db_obs_cp = ana.SQLiteSideEffectObserver([cp_f]).snapshot()
+            live_entry = db_obs_live.get(str(live_f.resolve())) or {}
+            cp_entry = db_obs_cp.get(str(cp_f.resolve())) or {}
+            if live_entry.get("error") or cp_entry.get("error"):
+                errs.append(f"RESTORATION_SQLITE_SNAPSHOT_ERROR:{fname}")
+            live_tbls = live_entry.get("tables")
+            cp_tbls = cp_entry.get("tables")
+            sqlite_tbls[fname] = live_tbls
+            if live_tbls != cp_tbls:
+                errs.append(f"RESTORATION_SQLITE_TABLE_DIVERGENCE:{fname}")
+            live_wal_sc = Path(str(live_f) + "-wal")
+            cp_wal_sc = Path(str(cp_f) + "-wal")
+            wal_sz = live_wal_sc.stat().st_size if live_wal_sc.is_file() else 0
+            wal_sizes[fname] = wal_sz
+            if live_wal_sc.is_file() and not cp_wal_sc.is_file() and wal_sz > 0:
+                errs.append(f"RESTORATION_STALE_WAL_SIDECAR:{fname}-wal")
+    return errs, digests, sqlite_tbls, wal_sizes
+
+
+def _detect_toctou_drift(
+    check_files: List[str],
+    d1: Dict[str, Optional[str]],
+    t1: Dict[str, Any],
+    w1: Dict[str, int],
+    d2: Dict[str, Optional[str]],
+    t2: Dict[str, Any],
+    w2: Dict[str, int],
+) -> List[str]:
+    drift: List[str] = []
+    for fname in check_files:
+        if d1.get(fname) != d2.get(fname) or t1.get(fname) != t2.get(fname) or w1.get(fname) != w2.get(fname):
+            drift.append(f"RESTORATION_TOCTOU_RACE_DETECTED:{fname}")
+    return drift
+
+
 def evaluate_handoff(
     envelope: DartNotaryHandoffEnvelope,
     dart_db: Optional[Any] = None,
@@ -647,23 +700,12 @@ def evaluate_handoff(
                 errors.append(f"RESTORATION_CHECKPOINT_DIR_MISSING:{envelope.dart_claim.checkpoint_id}")
             else:
                 check_files = scope.included_resources if (scope and scope.included_resources) else ["state.json", "wal.jsonl"]
-                for fname in check_files:
-                    live_f = root / fname
-                    cp_f = cp_dir / fname
-                    if cp_f.is_file() and (not live_f.is_file() or _sha256_file(live_f) != _sha256_file(cp_f)):
-                        errors.append(f"RESTORATION_STATE_DIVERGENCE:{fname}")
-                    if fname.endswith((".sqlite", ".db")):
-                        # Verify SQLite table/schema/WAL equivalence + no stale orphan -wal sidecar
-                        db_obs_live = ana.SQLiteSideEffectObserver([live_f]).snapshot()
-                        db_obs_cp = ana.SQLiteSideEffectObserver([cp_f]).snapshot()
-                        live_tbls = (db_obs_live.get(str(live_f.resolve())) or {}).get("tables")
-                        cp_tbls = (db_obs_cp.get(str(cp_f.resolve())) or {}).get("tables")
-                        if live_tbls != cp_tbls:
-                            errors.append(f"RESTORATION_SQLITE_TABLE_DIVERGENCE:{fname}")
-                        live_wal_sc = Path(str(live_f) + "-wal")
-                        cp_wal_sc = Path(str(cp_f) + "-wal")
-                        if live_wal_sc.is_file() and not cp_wal_sc.is_file() and live_wal_sc.stat().st_size > 0:
-                            errors.append(f"RESTORATION_STALE_WAL_SIDECAR:{fname}-wal")
+                errs1, d1, t1, w1 = _verify_restored_state_once(root, cp_dir, check_files)
+                errors.extend(errs1)
+                # Double-read TOCTOU barrier before ledger consumption
+                errs2, d2, t2, w2 = _verify_restored_state_once(root, cp_dir, check_files)
+                errors.extend(errs2)
+                errors.extend(_detect_toctou_drift(check_files, d1, t1, w1, d2, t2, w2))
 
     # 4. Atomic durable nonce consumption & high-water mark advance (only if valid so far!)
     if ledger is not None and not errors:
@@ -674,6 +716,22 @@ def evaluate_handoff(
             epoch_index=envelope.dart_claim.epoch_index,
         )
         errors.extend(ledger_errs)
+
+    # 5. Post-ledger TOCTOU barrier immediately before L3 grant
+    if (
+        envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE"
+        and dart_db is not None
+        and envelope.dart_claim.checkpoint_id
+    ):
+        root = Path(dart_db.status()["root"])
+        cp_dir = root / "checkpoints" / envelope.dart_claim.checkpoint_id
+        if cp_dir.is_dir():
+            scope = envelope.dart_claim.recovery_scope
+            check_files = scope.included_resources if (scope and scope.included_resources) else ["state.json", "wal.jsonl"]
+            errs3, d3, t3, w3 = _verify_restored_state_once(root, cp_dir, check_files)
+            errors.extend(errs3)
+            if "d1" in locals():
+                errors.extend(_detect_toctou_drift(check_files, d1, t1, w1, d3, t3, w3))
 
     achieved_levels: List[str] = []
     if dart_verified and not any(e.startswith(("DART_", "HANDOFF_")) for e in errors):

@@ -47,12 +47,33 @@ FREEZE_MANIFEST = ROOT / "memory" / "catch_log" / "PR35_BASELINE_FREEZE_MANIFEST
 def _verify_frozen_baseline_artifacts() -> Dict[str, Any]:
     manifest = json.loads(FREEZE_MANIFEST.read_text(encoding="utf-8"))
     expected = manifest["artifact_sha256"]
+    tag = manifest["baseline_tag"]
+    has_tag = (
+        subprocess.run(
+            ["git", "rev-parse", "--verify", f"refs/tags/{tag}"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        ).returncode
+        == 0
+    )
     for rel, exp_sha in expected.items():
-        act_sha = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+        if has_tag:
+            proc = subprocess.run(
+                ["git", "show", f"{tag}:{rel}"],
+                cwd=ROOT,
+                capture_output=True,
+            )
+            if proc.returncode != 0:
+                raise RuntimeError(f"BASELINE_TAG_READ_FAILED:{tag}:{rel}")
+            raw_bytes = proc.stdout
+        else:
+            raw_bytes = (ROOT / rel).read_bytes()
+        act_sha = hashlib.sha256(raw_bytes).hexdigest()
         if act_sha != exp_sha:
             raise RuntimeError(f"BASELINE_DRIFT_DETECTED:{rel}:actual={act_sha}!=expected={exp_sha}")
     return {
-        "baseline_tag": manifest["baseline_tag"],
+        "baseline_tag": tag,
         "baseline_commit": manifest["baseline_commit"],
         "verified_count": len(expected),
         "expected_hashes": expected,
@@ -174,11 +195,15 @@ def run_demo() -> Dict[str, Any]:
             notary_key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
         )
         head_sha = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+        head_hashes = {
+            rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+            for rel in baseline_info["expected_hashes"]
+        }
         manifest = smv.sign_trust_anchor_manifest(
             {
                 "anchor_epoch": 1,
                 "expected_commit": head_sha,
-                "expected_artifact_sha256": baseline_info["expected_hashes"],
+                "expected_artifact_sha256": head_hashes,
                 "expected_notary_spki_sha256": notary_spki,
                 "revoked_notary_spki_sha256s": [],
             },

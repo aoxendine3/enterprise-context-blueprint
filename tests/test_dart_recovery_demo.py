@@ -270,6 +270,89 @@ class DartRecoveryDemoTests(unittest.TestCase):
             self.assertTrue(any("RESTORATION_STALE_WAL_SIDECAR:cold.sqlite-wal" in e for e in res_d["errors"]))
             (db_root / "cold.sqlite-wal").unlink()
 
+    def test_sqlite_observer_bytes_null_and_toctou_barrier(self) -> None:
+        """
+        Post-baseline remediation tests:
+        1. SQLiteSideEffectObserver handles BLOB (bytes), NULL, float, and disambiguates b'abc' vs 'abc'.
+        2. Mid-verification TOCTOU mutation is rejected with RESTORATION_TOCTOU_RACE_DETECTED and L3 withheld.
+        """
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            # 1. SQLite BLOB / NULL / float / str-vs-bytes disambiguation
+            db_a = tmp / "a.sqlite"
+            db_b = tmp / "b.sqlite"
+            for p, val in ((db_a, b"abc"), (db_b, "abc")):
+                c = sqlite3.connect(str(p))
+                c.execute("CREATE TABLE items (id INTEGER PRIMARY KEY, val BLOB, opt TEXT, num REAL)")
+                c.execute("INSERT INTO items (id, val, opt, num) VALUES (1, ?, NULL, 1.5)", (val,))
+                c.commit()
+                c.close()
+            snap_a = ana.SQLiteSideEffectObserver([db_a]).snapshot()[str(db_a.resolve())]
+            snap_b = ana.SQLiteSideEffectObserver([db_b]).snapshot()[str(db_b.resolve())]
+            self.assertNotIn("error", snap_a)
+            self.assertNotIn("error", snap_b)
+            self.assertNotEqual(snap_a["tables"]["items"]["rows_sha256"], snap_b["tables"]["items"]["rows_sha256"])
+
+            # 2. Mid-verification TOCTOU barrier
+            db_root = tmp / "db"
+            db = DartDb(root=db_root)
+            db.record(agent_id=1, action_hash=0x10, state_flags=0, payload_data=b"seed-0", lattice="PUBLIC")
+            cp = db.checkpoint("cp-toctou-unit", promote_sovereign=False)
+            db.record(agent_id=1, action_hash=0x99, state_flags=0, payload_data=b"div", lattice="PUBLIC")
+            db.rollback_to(cp.checkpoint_id)
+
+            scope = dnc.RecoveryScope(scope_id="s", included_resources=["state.json", "wal.jsonl", "cold.sqlite"])
+            w_log = tmp / "w.jsonl"
+            ana.OutOfProcessWitness(w_log).run_witnessed_subprocess([sys.executable, "-c", "print(1)"], tool_name="t")
+            notary_key = ed25519.Ed25519PrivateKey.generate()
+            notary_spki = hashlib.sha256(
+                notary_key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+            ).hexdigest()
+            reg = dnc.KeyTrustRegistry()
+            reg.activate(notary_spki)
+            ledger = dnc.HandoffLedger(tmp / "ledger.sqlite")
+
+            claim = dnc.DartRecordClaim.from_dart_db(
+                db,
+                transition_id="tx-toctou-unit",
+                checkpoint_meta=cp,
+                recovery_scope=scope,
+                restoration_outcome="RESTORED_IN_SCOPE",
+                restored_resources=["state.json", "wal.jsonl", "cold.sqlite"],
+            )
+            att = dnc.NotaryVerificationAttestation.verify_and_attest(
+                dart_claim=claim, witness_log_path=w_log, attestation_key=notary_key
+            )
+            env = dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v3", claim, att)
+
+            orig_snapshot = ana.SQLiteSideEffectObserver.snapshot
+            injected = {"done": False}
+
+            def hooked_snapshot(self_obs):
+                res = orig_snapshot(self_obs)
+                if not injected["done"] and any(str(p).endswith("db/cold.sqlite") for p in self_obs.db_paths):
+                    injected["done"] = True
+                    (db_root / "state.json").write_bytes((db_root / "state.json").read_bytes() + b" ")
+                return res
+
+            ana.SQLiteSideEffectObserver.snapshot = hooked_snapshot
+            try:
+                verdict = dnc.evaluate_handoff(
+                    env,
+                    dart_db=db,
+                    witness_log_path=w_log,
+                    expected_notary_spki_sha256=notary_spki,
+                    key_registry=reg,
+                    ledger=ledger,
+                )
+            finally:
+                ana.SQLiteSideEffectObserver.snapshot = orig_snapshot
+
+            self.assertEqual(verdict["verdict"], "HANDOFF_REJECTED")
+            self.assertNotIn("L3_SUCCESSFULLY_RESTORED_STATE", verdict["achieved_levels"])
+            self.assertTrue(any("RESTORATION_TOCTOU_RACE_DETECTED:state.json" in e for e in verdict["errors"]))
+            self.assertEqual(ledger.state()["consumed_count"], 0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
