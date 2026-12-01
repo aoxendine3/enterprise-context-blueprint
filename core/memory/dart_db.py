@@ -149,7 +149,9 @@ class DartDb:
             "epoch_size": self.epoch_size,
             "updated_utc": _utcstamp(),
         }
-        tmp = self.state_path.with_suffix(".tmp")
+        import os
+
+        tmp = self.state_path.with_name(f"state.{os.getpid()}.{threading.get_ident()}.tmp")
         tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         tmp.replace(self.state_path)
 
@@ -534,6 +536,15 @@ class DartDb:
                 elif (self.root / name).exists() and name == "wal.jsonl":
                     # Checkpoint without wal means empty — truncate
                     (self.root / name).write_text("", encoding="utf-8")
+            # Purge any stale SQLite WAL/SHM sidecars so future WAL frames
+            # cannot replay onto the restored cold.sqlite checkpoint.
+            for sidecar in ("cold.sqlite-wal", "cold.sqlite-shm"):
+                sc_live = self.root / sidecar
+                sc_cp = src / sidecar
+                if sc_cp.exists():
+                    shutil.copy2(sc_cp, sc_live)
+                elif sc_live.exists():
+                    sc_live.unlink()
             self._hot = DartMemoryManager(capacity=self.capacity)
             self._recover()
 
