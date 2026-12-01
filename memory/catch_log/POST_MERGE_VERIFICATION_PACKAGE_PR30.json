@@ -1,0 +1,142 @@
+{
+  "schema": "xoras.post_merge_verification_package.v1",
+  "pr": 30,
+  "pr30_merge_commit": "3c66e12ded03bed0dc885036da523ed8ab7792a6",
+  "observed_head_at_collection": "3c66e12ded03bed0dc885036da523ed8ab7792a6",
+  "pr30_artifact_sha256": {
+    "core/memory/dart_db.py": "2a0b6ba5b2cf1e8944339db072f63471fc9d6cbe49e585b5610aa30e964ffb97",
+    "core/ops/notary/dart_notary_contract.py": "b4027985680ce5d9a3d811e8fc65dd62ebdda407f16fd2cb784bbd9ef9b3a705",
+    "tests/test_dart_notary_persistence_gauntlet.py": "db070d175de54466b1413319fa90f6688063a4600fb732282141897b0a7ff85f",
+    "core/ops/scripts/reproduce_all.sh": "cb8a725a1239871670c868c16cf85fd00e02e3b10b6d2711f869522f8be694a5",
+    "memory/catch_log/DART_NOTARY_PERSISTENCE_GAUNTLET_RECEIPT.json": "b7daa05ae2c2eaaa552d7f5d6fa3ba63339643bf9d589215765aea90089f3c0a"
+  },
+  "gauntlet_receipt": {
+    "schema": "xoras.dart_notary_persistence_gauntlet_receipt.v1",
+    "experiment_1_concurrent_8_process_race": {
+      "processes": 8,
+      "winners": 1,
+      "losers": 7,
+      "ledger_state_after_race": {
+        "min_sequence_number": 1,
+        "min_epoch_index": 0,
+        "consumed_count": 1
+      },
+      "restart_replay_verdict": "HANDOFF_REJECTED",
+      "restart_replay_errors": [
+        "HANDOFF_REPLAY_DETECTED:shared-race-nonce-001"
+      ]
+    },
+    "experiment_2_crash_recovery_matrix": {
+      "before_crash_wal_sha256": "921cb2ee30da310ba926dcb1d9b643b2b615535d622ce568b8bece96a21ffd35",
+      "after_restore_wal_sha256": "e7d85bd118a58a54836d9fa0f34d2f3d4088af6d56e85ebe8cdd0c79c8af8dee",
+      "expected_cp2_wal_sha256": "e7d85bd118a58a54836d9fa0f34d2f3d4088af6d56e85ebe8cdd0c79c8af8dee",
+      "stage_a_pre_rollback_verdict": "HANDOFF_REJECTED",
+      "stage_b_mid_rollback_crash_verdict": "HANDOFF_REJECTED",
+      "stage_c_restart_verified_verdict": "HANDOFF_VALID",
+      "stage_c_achieved_levels": [
+        "L1_RECORDED_HISTORICAL_STATE",
+        "L2_VERIFIED_HISTORICAL_STATE",
+        "L3_SUCCESSFULLY_RESTORED_STATE"
+      ]
+    },
+    "experiment_3_sqlite_wal_and_sidecar_restore": {
+      "before_tables_sha256": "f862cdf7b9a3a6f7f0abf7d76bb642fd38d647591cc79bef5d9ca967ff05a98c",
+      "after_tables_sha256": "f862cdf7b9a3a6f7f0abf7d76bb642fd38d647591cc79bef5d9ca967ff05a98c",
+      "stale_wal_sidecar_purged": true,
+      "handoff_verdict": "HANDOFF_VALID",
+      "achieved_levels": [
+        "L1_RECORDED_HISTORICAL_STATE",
+        "L2_VERIFIED_HISTORICAL_STATE",
+        "L3_SUCCESSFULLY_RESTORED_STATE"
+      ]
+    }
+  },
+  "live_8_process_race": {
+    "ledger_before": {
+      "min_sequence_number": 0,
+      "min_epoch_index": 0,
+      "consumed_count": 0
+    },
+    "ledger_after": {
+      "min_sequence_number": 1,
+      "min_epoch_index": 0,
+      "consumed_count": 1
+    },
+    "process_outcomes": [
+      {
+        "pid": 84035,
+        "verdict": "HANDOFF_REJECTED",
+        "errors": [
+          "HANDOFF_REPLAY_DETECTED:pkg-nonce-1"
+        ]
+      },
+      {
+        "pid": 84036,
+        "verdict": "HANDOFF_REJECTED",
+        "errors": [
+          "HANDOFF_REPLAY_DETECTED:pkg-nonce-1"
+        ]
+      },
+      {
+        "pid": 84037,
+        "verdict": "HANDOFF_REJECTED",
+        "errors": [
+          "HANDOFF_REPLAY_DETECTED:pkg-nonce-1"
+        ]
+      },
+      {
+        "pid": 84038,
+        "verdict": "HANDOFF_REJECTED",
+        "errors": [
+          "HANDOFF_REPLAY_DETECTED:pkg-nonce-1"
+        ]
+      },
+      {
+        "pid": 84039,
+        "verdict": "HANDOFF_REJECTED",
+        "errors": [
+          "HANDOFF_REPLAY_DETECTED:pkg-nonce-1"
+        ]
+      },
+      {
+        "pid": 84040,
+        "verdict": "HANDOFF_VALID",
+        "errors": []
+      },
+      {
+        "pid": 84041,
+        "verdict": "HANDOFF_REJECTED",
+        "errors": [
+          "HANDOFF_REPLAY_DETECTED:pkg-nonce-1"
+        ]
+      },
+      {
+        "pid": 84042,
+        "verdict": "HANDOFF_REJECTED",
+        "errors": [
+          "HANDOFF_REPLAY_DETECTED:pkg-nonce-1"
+        ]
+      }
+    ],
+    "evidentiary_note": "OS PIDs are execution trace records; authoritative replay proof is the SQLite BEGIN IMMEDIATE HandoffLedger state (consumed_count=1, min_sequence_number=1)."
+  },
+  "key_rotation_across_restart": {
+    "revoked_k1_verdict": "HANDOFF_REJECTED",
+    "revoked_k1_errors": [
+      "NOTARY_KEY_REVOKED_OR_COMPROMISED:ca6c4cd3b29201342e0c5f6300b1042ad3e99c3fe4f951511967b967b7b387b4"
+    ],
+    "rotated_k2_verdict": "HANDOFF_VALID",
+    "rotated_k2_levels": [
+      "L1_RECORDED_HISTORICAL_STATE",
+      "L2_VERIFIED_HISTORICAL_STATE"
+    ]
+  },
+  "collection_incident_history": [
+    {
+      "attempt": 1,
+      "exit_code": 1,
+      "cause": "Inline python3 -c command failed with SyntaxError due to escaped quotes inside an f-string.",
+      "remediation": "Replaced inline python3 -c with canonical repo script core/ops/scripts/collect_pr30_package.py (exit 0)."
+    }
+  ]
+}
