@@ -43,8 +43,30 @@ def _sha256_file(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def _resolve_git_head(root: Path) -> str:
+    import shutil
+
+    if shutil.which("git"):
+        return subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+    head_file = root / ".git" / "HEAD"
+    if not head_file.is_file():
+        return "UNKNOWN_NO_GIT"
+    head_val = head_file.read_text(encoding="utf-8").strip()
+    if head_val.startswith("ref: "):
+        ref = head_val[5:].strip()
+        ref_file = root / ".git" / ref
+        if ref_file.is_file():
+            return ref_file.read_text(encoding="utf-8").strip()
+        packed = root / ".git" / "packed-refs"
+        if packed.is_file():
+            for ln in packed.read_text(encoding="utf-8").splitlines():
+                if ln.endswith(" " + ref):
+                    return ln.split()[0]
+    return head_val
+
+
 def main() -> int:
-    head_sha = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+    head_sha = _resolve_git_head(ROOT)
     artifact_hashes = {rel: _sha256_file(ROOT / rel) for rel in PR30_ARTIFACTS}
     gauntlet_receipt = json.loads(
         (ROOT / "memory" / "catch_log" / "DART_NOTARY_PERSISTENCE_GAUNTLET_RECEIPT.json").read_text(encoding="utf-8")
