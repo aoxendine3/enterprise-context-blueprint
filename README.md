@@ -121,7 +121,11 @@ The following are the established substrates and terminology of the Enterprise C
 
 ### Monotonic Trajectory Pre-Order (MTPO)
 
-MTPO is the concurrency model for long-horizon autonomous workloads, building on CoAgent (Lyu et al., arXiv:2606.15376, 2026). Rather than locking records across multi-second inference (2PL) or aborting whole transactions at commit time (OCC), it assigns each agent a fixed monotonic serialization rank (σ) with order-filtered snapshot reads. The abstract append-only integer log invariant (`Int -> Int`) and keyed inverse-recovery model are formalized in `dist/sovereign_falsification_suite/` and `core/ops/security/state_inverse_recovery.smt2` (the abstract log proofs do not model concurrent ranks `σ`, crashes, or overflow).
+MTPO is the concurrency model for long-horizon autonomous workloads, building on **CoAgent** (H. Lyu et al., SJTU, [arXiv:2606.15376](https://arxiv.org/abs/2606.15376), June 2026). Rather than locking records across multi-second inference (2PL) or aborting whole transactions at commit time (OCC), CoAgent assigns each agent a fixed monotonic serialization rank (`σ`) with order-filtered snapshot reads, advisory signals (`ν`), and saga-style inverse compensation (note: the original CoAgent authors' code is not public; third-party reproductions such as `github.com/gsoosk/CoAgent` reconstruct most workloads from the paper).
+
+**Similarities & Differentiation vs. CoAgent:**
+- *Shared foundations:* Adopts CoAgent's MTPO terminology, serialization-rank ordering (`σ`), advisory signaling (`ν`), and saga-style inverse compensation (`Prepare → Execute → Reverse`).
+- *What XORAS adds:* (1) **DART**'s 4-pillar durable recovery substrate and Z3-verified capability lattice (`cage_containment.smt2`); (2) **Agent Notary**'s `L1 → L2 → L3` bounded post-crash restoration contract with SQLite table/`-wal` sidecar equivalence, cooperative `flock` fencing + double-read TOCTOU barriers (`dart_db.py`, `dart_notary_contract.py`), and `HandoffLedger` anti-replay; (3) **zero-share offline verification** (`standalone_minimal_verifier.py` + `TrustAnchorManifest`); and (4) **formal Z3 `QF_ALIA` / Lean 4 models** of the abstract append-only `Int -> Int` log and keyed inverse recovery (`dist/sovereign_falsification_suite/`, `core/ops/security/state_inverse_recovery.smt2`).
 
 ### MARS Framework and the REASONS Canvas
 
