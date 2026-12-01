@@ -11,6 +11,7 @@ Layout:
 Total: exactly 3,200 bytes (50 contiguous 64-byte CPU cache lines)
 """
 
+import math
 import struct
 import time
 from typing import Optional, List
@@ -42,12 +43,32 @@ class HexCell:
         self.timestamp = timestamp if timestamp is not None else time.time()
         self.epoch = epoch
         self.flags = flags
-        self.poincare_coord = poincare_coord or [0.0] * 16
-        self.vector = vector or [0.0] * 512
-        self.signature = signature[:64].ljust(64, b"\x00")
-        self.digest = digest[:32].ljust(32, b"\x00")
-        self.bitmask = bitmask or [0] * 16
-        self.payload = payload[:800].ljust(800, b"\x00")
+
+        p_coord = list(poincare_coord) if poincare_coord is not None else [0.0] * 16
+        if len(p_coord) != 16 or not all(math.isfinite(float(x)) for x in p_coord):
+            raise ValueError("poincare_coord must contain exactly 16 finite floats")
+        self.poincare_coord = p_coord
+
+        vec = list(vector) if vector is not None else [0.0] * 512
+        if len(vec) != 512 or not all(math.isfinite(float(x)) for x in vec):
+            raise ValueError("vector must contain exactly 512 finite floats")
+        self.vector = vec
+
+        if len(signature) > 64:
+            raise ValueError(f"signature exceeds 64 bytes (got {len(signature)})")
+        if len(digest) > 32:
+            raise ValueError(f"digest exceeds 32 bytes (got {len(digest)})")
+        self.signature = signature.ljust(64, b"\x00")
+        self.digest = digest.ljust(32, b"\x00")
+
+        bmask = list(bitmask) if bitmask is not None else [0] * 16
+        if len(bmask) != 16:
+            raise ValueError(f"bitmask must contain exactly 16 uint64 ints (got {len(bmask)})")
+        self.bitmask = bmask
+
+        if len(payload) > 800:
+            raise ValueError(f"payload exceeds 800 bytes (got {len(payload)})")
+        self.payload = payload.ljust(800, b"\x00")
 
     def pack(self) -> bytes:
         """Packs cell into exactly 3,200 contiguous bytes."""

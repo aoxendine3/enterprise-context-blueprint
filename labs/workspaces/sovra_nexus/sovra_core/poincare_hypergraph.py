@@ -16,8 +16,15 @@ class PoincareManifold:
     def __init__(self, dim: int = 16):
         self.dim = dim
 
+    def _validate_vec(self, u: List[float]) -> None:
+        if len(u) != self.dim:
+            raise ValueError(f"Expected {self.dim}-D vector, got {len(u)}")
+        if not all(math.isfinite(float(x)) for x in u):
+            raise ValueError("Vector contains non-finite value (NaN/Inf)")
+
     def clip_point(self, u: List[float]) -> List[float]:
         """Clamps vector norm to 1 - EPSILON to prevent boundary divergence."""
+        self._validate_vec(u)
         sq_norm = sum(x * x for x in u)
         norm = math.sqrt(sq_norm)
         if norm >= 1.0 - EPSILON:

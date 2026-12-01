@@ -216,13 +216,15 @@ class TestMASTTaxonomy(unittest.TestCase):
         self.assertGreaterEqual(report["risk_score"], 0.92)
         self.assertTrue(report["healing_required"])
         healing = self.mast.trigger_healing_pulse(report)
-        self.assertEqual(healing["status"], "HEALED")
+        self.assertEqual(healing["status"], "ADVISORY_ONLY")
         self.assertIn("coordination_collapse", healing["action"])
+        healed = self.mast.trigger_healing_pulse(report, remediator=lambda _ev: True)
+        self.assertEqual(healed["status"], "REMEDIATED")
 
 
 class TestPyramidalDistillation(unittest.TestCase):
     def setUp(self):
-        self.engine = PyramidalDistillationEngine()
+        self.engine = PyramidalDistillationEngine(secret_seed=b"test_ephemeral_secret_seed")
         # Generate 24 structured mock raw inputs
         self.raw_24 = [
             {
@@ -259,6 +261,73 @@ class TestPyramidalDistillation(unittest.TestCase):
         self.assertTrue(len(mandate["signature"]) == 64)  # HMAC-SHA256 hex string
         self.assertGreater(mandate["confidence"], 0.0)
         self.assertGreater(mandate["mast_safety_score"], 0.0)
+        self.assertTrue(self.engine.verify_mandate(mandate))
+        tampered = dict(mandate)
+        tampered["confidence"] = 0.9999
+        self.assertFalse(self.engine.verify_mandate(tampered))
+
+    def test_security_and_edge_cases(self):
+        # 1. Missing secret fails closed
+        old_env = os.environ.pop("SOVRA_APEX_SECRET", None)
+        try:
+            with self.assertRaises(ValueError):
+                PyramidalDistillationEngine()
+        finally:
+            if old_env is not None:
+                os.environ["SOVRA_APEX_SECRET"] = old_env
+
+        # 2. High-risk telemetry causes Sentinel REJECT in L4
+        bad_res = self.engine.distill(self.raw_24, telemetry={"timeout_ratio": 0.95})
+        self.assertFalse(bad_res["l4_trinity_consensus"])
+        sentinel = [d for d in bad_res["l4_deliberation"] if d["seat"] == "Sentinel"][0]
+        self.assertEqual(sentinel["consensus_vote"], "REJECT")
+
+        # 3. HexCell & Poincare bounds enforcement
+        with self.assertRaises(ValueError):
+            HexCell(payload=b"x" * 801)
+        with self.assertRaises(ValueError):
+            PoincareManifold(dim=16).clip_point([float("nan")] * 16)
+        with self.assertRaises(ValueError):
+            PoincareManifold(dim=16).clip_point([0.1, 0.2])
+
+        # 4. SagaInverseEngine same-basename collision & duplicate tx rejection
+        with tempfile.TemporaryDirectory() as td:
+            wal_dir = Path(td) / "wal"
+            d1 = Path(td) / "dir_a"
+            d2 = Path(td) / "dir_b"
+            d1.mkdir()
+            d2.mkdir()
+            f1 = d1 / "config.json"
+            f2 = d2 / "config.json"
+            f1.write_text("A", encoding="utf-8")
+            f2.write_text("B", encoding="utf-8")
+
+            saga = SagaInverseEngine(str(wal_dir))
+            tx = saga.begin("tx_collision")
+            with self.assertRaises(ValueError):
+                saga.begin("tx_collision")
+            tx.prepare_file(f1)
+            tx.prepare_file(f2)
+            f1.write_text("CORRUPTED_A", encoding="utf-8")
+            f2.write_text("CORRUPTED_B", encoding="utf-8")
+            self.assertTrue(saga.abort("tx_collision"))
+            self.assertEqual(f1.read_text(encoding="utf-8"), "A")
+            self.assertEqual(f2.read_text(encoding="utf-8"), "B")
+
+        # 5. KernelDriftDetector prunes .git & preserves extensions filter
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / ".git").mkdir()
+            (root / ".git" / "HEAD").write_text("ref: main", encoding="utf-8")
+            (root / "keep.py").write_text("print(1)", encoding="utf-8")
+            (root / "ignore.log").write_text("log", encoding="utf-8")
+            det = KernelDriftDetector(str(root))
+            _, count = det.snapshot(extensions=[".py"])
+            self.assertEqual(count, 1)
+            drift = det.detect_drift()
+            self.assertEqual(drift["added"], [])
+            self.assertEqual(drift["modified"], [])
+            self.assertEqual(drift["deleted"], [])
 
 
 if __name__ == "__main__":
