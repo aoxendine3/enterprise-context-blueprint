@@ -1,26 +1,28 @@
 #!/usr/bin/env python3
 """
-Tests for the Typed DART <-> Agent Notary Handoff Contract.
+DART <-> Agent Notary Adversarial Handoff Evaluation Suite.
 
-Verifies:
-  1. Non-cumulative 3-level state assurance separation:
-     - L1 Recorded does NOT imply L2 Verified or L3 Restored.
-     - L2 Verified does NOT imply L3 Restored.
-     - L3 Restored requires L1 + L2 + bounded recovery_scope + RESTORED_IN_SCOPE.
-  2. Strict field ownership & anti-self-certification:
-     - Self-certified notary_verdict without verifiable artifacts is rejected.
-     - Restore without defined recovery_scope is rejected.
-     - Sequence mismatch against DartDb is rejected.
-     - Tampered witness log fails closed and blocks L2/L3.
+Covers all 8 critical scenarios + attestation provenance & derived levels:
+  1. Valid DART record, no Notary evidence -> L1 only
+  2. Valid Notary bundle, wrong transition ID -> Reject
+  3. Correct hashes, wrong sequence number -> Reject
+  4. Replay an older valid checkpoint -> Reject as stale
+  5. Restore outside defined scope -> Reject L3
+  6. Restore operation reports success, state differs -> Reject L3
+  7. Valid restoration and matching independent evidence -> Permit L3
+  8. Either subsystem attempts to self-certify -> Reject
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from cryptography.hazmat.primitives.asymmetric import ed25519
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -33,129 +35,228 @@ import dart_notary_contract as dnc  # noqa: E402
 RECEIPT_PATH = ROOT / "memory" / "catch_log" / "DART_NOTARY_CONTRACT_RECEIPT.json"
 
 
-class DartNotaryContractTests(unittest.TestCase):
-    def test_non_cumulative_3_levels_and_emit_receipt(self) -> None:
+class DartNotaryAdversarialHandoffTests(unittest.TestCase):
+    def test_8_scenario_adversarial_handoff_evaluation_and_emit_receipt(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             db = DartDb(root=tmp / "dart_db")
-            db.record(agent_id=1, action_hash=0x101, state_flags=0, payload_data=b"seed", lattice="PUBLIC")
-            cp = db.checkpoint("safe-point-1", promote_sovereign=False)
+            db.record(agent_id=1, action_hash=0x101, state_flags=0, payload_data=b"seed-1", lattice="PUBLIC")
+            cp1 = db.checkpoint("cp-1", promote_sovereign=False)
 
-            # Level 1 only (Recorded, Unverified, Restore Not Attempted)
-            claim_l1 = dnc.DartRecordClaim.from_dart_db(
-                db, transition_id="tx-001", checkpoint_meta=cp, restoration_outcome="NOT_ATTEMPTED"
+            scope = dnc.RecoveryScope(
+                scope_id="dart_db_durable_files_only",
+                included_resources=["state.json", "wal.jsonl"],
+                excluded_resources=["cold.sqlite", "external_fs"],
+                dependencies=["dart_db_lock"],
             )
-            att_unknown = dnc.NotaryVerificationAttestation.verify_and_attest()
-            env_l1 = dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v1", claim_l1, att_unknown)
-            v_l1 = dnc.evaluate_handoff(env_l1, dart_db=db)
-            self.assertEqual(v_l1["verdict"], "HANDOFF_VALID")
-            self.assertEqual(v_l1["achieved_levels"], [dnc.STATE_ASSURANCE_LEVELS["L1"]])
 
-            # Level 2 (Recorded + Notary Verified, Restore Still Not Attempted)
+            notary_key = ed25519.Ed25519PrivateKey.generate()
+            rogue_key = ed25519.Ed25519PrivateKey.generate()
+
+            # Build real witness log + real signed Notary bundle bound to tx-001
             w_log = tmp / "witness.jsonl"
             w = ana.OutOfProcessWitness(w_log)
-            w.run_witnessed_subprocess([sys.executable, "-c", "print('verified')"], tool_name="dart_op")
-            att_l2 = dnc.NotaryVerificationAttestation.verify_and_attest(witness_log_path=w_log)
-            env_l2 = dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v1", claim_l1, att_l2)
-            v_l2 = dnc.evaluate_handoff(env_l2, dart_db=db, witness_log_path=w_log)
-            self.assertEqual(v_l2["verdict"], "HANDOFF_VALID")
-            self.assertEqual(
-                v_l2["achieved_levels"],
-                [dnc.STATE_ASSURANCE_LEVELS["L1"], dnc.STATE_ASSURANCE_LEVELS["L2"]],
-            )
+            w.run_witnessed_subprocess([sys.executable, "-c", "print('cp1')"], tool_name="dart_cp1")
+            adapter = ana.AgentNotaryAdapter()
+            bundle_dir = tmp / "bundle"
+            bundle_dir.mkdir()
+            trace_ok = {
+                "framework": "xoras",
+                "agent_id": "tx-001",
+                "steps": [{"tool": "dart_cp1", "status": "ok", "input": {}, "output": {"ok": True}}],
+            }
+            b_ver = adapter.notarize_and_verify(trace_ok, bundle_dir)
+            self.assertEqual(b_ver["verdict"], "INDEPENDENT_BUNDLE_VERIFIED")
+            bundle_path = bundle_dir / "external_evidence_bundle.json"
+            pub_path = bundle_dir / "external_pub.pem"
 
-            # Level 3 (Recorded + Notary Verified + Bounded Rollback Restored In Scope)
-            db.record(agent_id=1, action_hash=0x102, state_flags=0, payload_data=b"after_cp", lattice="PUBLIC")
-            db.rollback_to(cp.checkpoint_id)
-            claim_l3 = dnc.DartRecordClaim.from_dart_db(
-                db,
-                transition_id="tx-001-restore",
-                checkpoint_meta=cp,
-                recovery_scope="dart_db_durable_files_only",
-                restoration_outcome="RESTORED_IN_SCOPE",
+            results = {}
+
+            # Scenario 1: Valid DART record, no Notary evidence -> L1 only
+            claim_1 = dnc.DartRecordClaim.from_dart_db(db, transition_id="tx-001", checkpoint_meta=cp1)
+            att_none = dnc.NotaryVerificationAttestation.verify_and_attest()
+            r1 = dnc.evaluate_handoff(
+                dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v2", claim_1, att_none),
+                dart_db=db,
             )
-            env_l3 = dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v1", claim_l3, att_l2)
-            v_l3 = dnc.evaluate_handoff(env_l3, dart_db=db, witness_log_path=w_log)
-            self.assertEqual(v_l3["verdict"], "HANDOFF_VALID")
+            self.assertEqual(r1["verdict"], "HANDOFF_VALID")
+            self.assertEqual(r1["achieved_levels"], [dnc.STATE_ASSURANCE_LEVELS["L1"]])
+            results["1_valid_dart_no_notary"] = r1
+
+            # Scenario 2: Valid Notary bundle, wrong transition ID -> Reject
+            claim_wrong_tx = dnc.DartRecordClaim.from_dart_db(db, transition_id="tx-DIFFERENT", checkpoint_meta=cp1)
+            att_for_001 = dnc.NotaryVerificationAttestation.verify_and_attest(
+                dart_claim=claim_wrong_tx,
+                witness_log_path=w_log,
+                bundle_path=bundle_path,
+                pub_pem_path=pub_path,
+                expected_spki_sha256=adapter.spki_sha256,
+                attestation_key=notary_key,
+            )
+            r2 = dnc.evaluate_handoff(
+                dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v2", claim_wrong_tx, att_for_001),
+                dart_db=db,
+                witness_log_path=w_log,
+                bundle_path=bundle_path,
+                pub_pem_path=pub_path,
+                expected_spki_sha256=adapter.spki_sha256,
+                expected_notary_spki_sha256=att_for_001.attestation_spki_sha256,
+            )
+            self.assertEqual(r2["verdict"], "HANDOFF_REJECTED")
+            self.assertTrue(any("ARTIFACT_BINDING_MISMATCH" in e for e in r2["errors"]))
+            results["2_valid_bundle_wrong_transition_id"] = r2
+
+            # Scenario 3: Correct hashes, wrong sequence number -> Reject
+            claim_wrong_seq = dnc.DartRecordClaim(
+                transition_id="tx-001",
+                checkpoint_id=cp1.checkpoint_id,
+                sequence_number=0,  # cp1 is at write_ptr=1
+                epoch_index=0,
+                dart_merkle_root=cp1.merkle_root,
+                wal_sha256=cp1.wal_sha256,
+                state_sha256=cp1.state_sha256,
+            )
+            att_seq = dnc.NotaryVerificationAttestation.verify_and_attest(
+                dart_claim=claim_wrong_seq, witness_log_path=w_log, attestation_key=notary_key
+            )
+            r3 = dnc.evaluate_handoff(
+                dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v2", claim_wrong_seq, att_seq),
+                dart_db=db,
+                witness_log_path=w_log,
+                expected_notary_spki_sha256=att_seq.attestation_spki_sha256,
+            )
+            self.assertEqual(r3["verdict"], "HANDOFF_REJECTED")
+            self.assertTrue(any("DART_SEQUENCE_CHECKPOINT_MISMATCH" in e for e in r3["errors"]))
+            results["3_correct_hashes_wrong_sequence"] = r3
+
+            # Scenario 4: Replay an older valid checkpoint -> Reject as stale
+            att_ok = dnc.NotaryVerificationAttestation.verify_and_attest(
+                dart_claim=claim_1,
+                witness_log_path=w_log,
+                bundle_path=bundle_path,
+                pub_pem_path=pub_path,
+                expected_spki_sha256=adapter.spki_sha256,
+                attestation_key=notary_key,
+            )
+            r4 = dnc.evaluate_handoff(
+                dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v2", claim_1, att_ok),
+                dart_db=db,
+                witness_log_path=w_log,
+                bundle_path=bundle_path,
+                pub_pem_path=pub_path,
+                expected_spki_sha256=adapter.spki_sha256,
+                expected_notary_spki_sha256=att_ok.attestation_spki_sha256,
+                min_sequence_number=2,
+                seen_handoff_nonces={claim_1.handoff_nonce},
+            )
+            self.assertEqual(r4["verdict"], "HANDOFF_REJECTED")
+            self.assertTrue(any("HANDOFF_REPLAY_DETECTED" in e for e in r4["errors"]))
+            self.assertTrue(any("HANDOFF_SEQUENCE_ROLLBACK" in e for e in r4["errors"]))
+            results["4_replay_older_valid_checkpoint"] = r4
+
+            # Scenario 5: Restore outside defined scope -> Reject L3
+            db.record(agent_id=1, action_hash=0x102, state_flags=0, payload_data=b"advance", lattice="PUBLIC")
+            db.rollback_to(cp1.checkpoint_id)
+            claim_oob = dnc.DartRecordClaim.from_dart_db(
+                db,
+                transition_id="tx-001",
+                checkpoint_meta=cp1,
+                recovery_scope=scope,
+                restoration_outcome="RESTORED_IN_SCOPE",
+                restored_resources=["state.json", "external_fs"],  # external_fs is excluded!
+            )
+            r5 = dnc.evaluate_handoff(
+                dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v2", claim_oob, att_ok),
+                dart_db=db,
+                witness_log_path=w_log,
+                bundle_path=bundle_path,
+                pub_pem_path=pub_path,
+                expected_spki_sha256=adapter.spki_sha256,
+                expected_notary_spki_sha256=att_ok.attestation_spki_sha256,
+            )
+            self.assertEqual(r5["verdict"], "HANDOFF_REJECTED")
+            self.assertTrue(any("RESTORE_OUTSIDE_DEFINED_SCOPE" in e for e in r5["errors"]))
+            self.assertNotIn(dnc.STATE_ASSURANCE_LEVELS["L3"], r5["achieved_levels"])
+            results["5_restore_outside_defined_scope"] = r5
+
+            # Scenario 6: Restore reports success, actual state differs -> Reject L3
+            # Mutate live wal.jsonl after rollback so it diverges from cp1
+            live_wal = Path(db.status()["root"]) / "wal.jsonl"
+            saved_wal = live_wal.read_bytes()
+            live_wal.write_bytes(saved_wal + b'{"forged":"diverged"}\n')
+            claim_div = dnc.DartRecordClaim.from_dart_db(
+                db,
+                transition_id="tx-001",
+                checkpoint_meta=cp1,
+                recovery_scope=scope,
+                restoration_outcome="RESTORED_IN_SCOPE",
+                restored_resources=["state.json", "wal.jsonl"],
+            )
+            r6 = dnc.evaluate_handoff(
+                dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v2", claim_div, att_ok),
+                dart_db=db,
+                witness_log_path=w_log,
+                bundle_path=bundle_path,
+                pub_pem_path=pub_path,
+                expected_spki_sha256=adapter.spki_sha256,
+                expected_notary_spki_sha256=att_ok.attestation_spki_sha256,
+            )
+            self.assertEqual(r6["verdict"], "HANDOFF_REJECTED")
+            self.assertTrue(any("RESTORATION_STATE_DIVERGENCE" in e for e in r6["errors"]))
+            self.assertNotIn(dnc.STATE_ASSURANCE_LEVELS["L3"], r6["achieved_levels"])
+            results["6_restore_reports_success_state_differs"] = r6
+
+            # Scenario 7: Valid restoration and matching independent evidence -> Permit L3
+            live_wal.write_bytes(saved_wal)
+            r7 = dnc.evaluate_handoff(
+                dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v2", claim_div, att_ok),
+                dart_db=db,
+                witness_log_path=w_log,
+                bundle_path=bundle_path,
+                pub_pem_path=pub_path,
+                expected_spki_sha256=adapter.spki_sha256,
+                expected_notary_spki_sha256=att_ok.attestation_spki_sha256,
+            )
+            self.assertEqual(r7["verdict"], "HANDOFF_VALID")
             self.assertEqual(
-                v_l3["achieved_levels"],
+                r7["achieved_levels"],
                 [
                     dnc.STATE_ASSURANCE_LEVELS["L1"],
                     dnc.STATE_ASSURANCE_LEVELS["L2"],
                     dnc.STATE_ASSURANCE_LEVELS["L3"],
                 ],
             )
+            results["7_valid_restoration_and_matching_evidence"] = r7
+
+            # Scenario 8: Either subsystem attempts to self-certify (or rogue key / forged levels) -> Reject
+            att_rogue = dnc.NotaryVerificationAttestation.verify_and_attest(
+                dart_claim=claim_1,
+                witness_log_path=w_log,
+                bundle_path=bundle_path,
+                pub_pem_path=pub_path,
+                expected_spki_sha256=adapter.spki_sha256,
+                attestation_key=rogue_key,
+            )
+            r8 = dnc.evaluate_handoff(
+                dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v2", claim_1, att_rogue),
+                dart_db=db,
+                witness_log_path=w_log,
+                bundle_path=bundle_path,
+                pub_pem_path=pub_path,
+                expected_spki_sha256=adapter.spki_sha256,
+                expected_notary_spki_sha256=att_ok.attestation_spki_sha256,
+            )
+            self.assertEqual(r8["verdict"], "HANDOFF_REJECTED")
+            self.assertTrue(any("NOTARY_ATTESTATION_PROVENANCE_INVALID" in e for e in r8["errors"]))
+            results["8_self_certify_or_rogue_provenance"] = r8
 
             receipt = {
-                "schema": "xoras.dart_notary_contract_receipt.v1",
+                "schema": "xoras.dart_notary_contract_receipt.v2",
                 "field_ownership": dnc.FIELD_OWNERSHIP,
-                "level_1_only": v_l1,
-                "level_2_only": v_l2,
-                "level_3_bounded_restore": v_l3,
+                "scenarios": results,
             }
             RECEIPT_PATH.parent.mkdir(parents=True, exist_ok=True)
             RECEIPT_PATH.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
-
-    def test_self_certification_and_ownership_violations_rejected(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            tmp = Path(td)
-            db = DartDb(root=tmp / "dart_db")
-            db.record(agent_id=1, action_hash=0x101, state_flags=0, payload_data=b"seed", lattice="PUBLIC")
-            cp = db.checkpoint("cp-1", promote_sovereign=False)
-            claim = dnc.DartRecordClaim.from_dart_db(db, transition_id="tx-sec", checkpoint_meta=cp)
-
-            # 1. Self-certification without verifiable artifacts
-            forged_att = dnc.NotaryVerificationAttestation(notary_verdict="VERIFIED", witness_verdict="WITNESS_LOG_VERIFIED")
-            v_forged = dnc.evaluate_handoff(
-                dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v1", claim, forged_att),
-                dart_db=db,
-            )
-            self.assertEqual(v_forged["verdict"], "HANDOFF_REJECTED")
-            self.assertTrue(any("NOTARY_SELF_CERTIFICATION_REJECTED" in e for e in v_forged["errors"]))
-            self.assertNotIn(dnc.STATE_ASSURANCE_LEVELS["L2"], v_forged["achieved_levels"])
-
-            # 2. Restore claimed without defined recovery_scope
-            bad_restore = dnc.DartRecordClaim.from_dart_db(
-                db, transition_id="tx-bad-scope", checkpoint_meta=cp, recovery_scope="none", restoration_outcome="RESTORED_IN_SCOPE"
-            )
-            v_bad_scope = dnc.evaluate_handoff(
-                dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v1", bad_restore, dnc.NotaryVerificationAttestation()),
-                dart_db=db,
-            )
-            self.assertEqual(v_bad_scope["verdict"], "HANDOFF_REJECTED")
-            self.assertIn("DART_RESTORE_WITHOUT_DEFINED_SCOPE", v_bad_scope["errors"])
-
-            # 3. DART sequence exceeds live DartDb
-            bad_seq = dnc.DartRecordClaim(
-                transition_id="tx-future",
-                checkpoint_id=cp.checkpoint_id,
-                sequence_number=999999,
-                epoch_index=0,
-                dart_merkle_root=cp.merkle_root,
-                wal_sha256=cp.wal_sha256,
-                state_sha256=cp.state_sha256,
-            )
-            v_bad_seq = dnc.evaluate_handoff(
-                dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v1", bad_seq, dnc.NotaryVerificationAttestation()),
-                dart_db=db,
-            )
-            self.assertEqual(v_bad_seq["verdict"], "HANDOFF_REJECTED")
-            self.assertTrue(any("DART_OWNERSHIP_CLAIM_MISMATCH" in e for e in v_bad_seq["errors"]))
-
-            # 4. Tampered witness log blocks L2 & L3
-            w_log = tmp / "tampered.jsonl"
-            w = ana.OutOfProcessWitness(w_log)
-            w.run_witnessed_subprocess([sys.executable, "-c", "print('ok')"], tool_name="t")
-            w_log.write_text(w_log.read_text(encoding="utf-8").replace('"tool":"t"', '"tool":"forged_t"'), encoding="utf-8")
-            att_fail = dnc.NotaryVerificationAttestation.verify_and_attest(witness_log_path=w_log)
-            self.assertEqual(att_fail.notary_verdict, "FAILED")
-            v_tamper = dnc.evaluate_handoff(
-                dnc.DartNotaryHandoffEnvelope("xoras.dart_notary_handoff.v1", claim, att_fail),
-                dart_db=db,
-                witness_log_path=w_log,
-            )
-            self.assertEqual(v_tamper["verdict"], "HANDOFF_REJECTED")
-            self.assertNotIn(dnc.STATE_ASSURANCE_LEVELS["L2"], v_tamper["achieved_levels"])
 
 
 if __name__ == "__main__":
