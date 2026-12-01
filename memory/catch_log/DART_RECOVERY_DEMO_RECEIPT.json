@@ -1,0 +1,39 @@
+{
+  "schema": "xoras.dart_recovery_demo_receipt.v1",
+  "baseline_tag": "baseline-pr35-016aabc41",
+  "stage_1_checkpoint_id": "20261201T091822_cp-safe-1",
+  "stage_1_recorded_seq": 0,
+  "stage_2_recorded_seqs": [
+    0,
+    1,
+    2
+  ],
+  "stage_2_lifo_recalled_seqs": [
+    2,
+    1,
+    0
+  ],
+  "stage_3_wal_sidecar_present_before_rollback": true,
+  "stage_3_pre_restore_handoff_verdict": "HANDOFF_REJECTED",
+  "stage_3_pre_restore_errors": [
+    "RESTORATION_STATE_DIVERGENCE:cold.sqlite",
+    "RESTORATION_SQLITE_TABLE_DIVERGENCE:cold.sqlite",
+    "RESTORATION_STALE_WAL_SIDECAR:cold.sqlite-wal",
+    "RESTORATION_STATE_DIVERGENCE:state.json",
+    "RESTORATION_STATE_DIVERGENCE:wal.jsonl"
+  ],
+  "stage_4_wal_sidecar_present_after_rollback": false,
+  "stage_4_sqlite_tables_restored_exact": true,
+  "stage_5_post_restore_handoff_verdict": "HANDOFF_VALID",
+  "stage_5_achieved_levels": [
+    "L1_RECORDED_HISTORICAL_STATE",
+    "L2_VERIFIED_HISTORICAL_STATE",
+    "L3_SUCCESSFULLY_RESTORED_STATE"
+  ],
+  "stage_5_ledger_state": {
+    "min_sequence_number": 1,
+    "min_epoch_index": 1,
+    "consumed_count": 1
+  },
+  "stage_5_standalone_spki_verdict": "STANDALONE_VERIFIED"
+}
