@@ -11,9 +11,9 @@
 
 Stateful AI agents increasingly mutate persistent files, SQLite databases, and structured memory across multi-step workflows. When a crash (`SIGKILL`), divergent write, or invalidation occurs, existing agent frameworks either delegate repair to probabilistic LLM retry loops or restore checkpoints without an independently verifiable contract proving that the restored disk state actually matches the attested historical state. Conversely, recent multi-agent concurrency and rollback systems—such as CoAgent, AC-Saga, and DeltaBox—focus on in-flight transaction scheduling or OS-level filesystem snapshots, rather than providing an external, zero-share cryptographic proof that a post-crash restoration satisfies its declared recovery scope.
 
-We present a four-pillar stateful recovery architecture (**DART**: *Data Accounts Reverse/Recall Tracking*) coupled with an external cryptographic attestation and verification layer (**Agent Notary**). DART separates **historical state recall** from **bounded system restoration** through a three-level assurance contract: **L1** (*Recorded Historical State*), **L2** (*Verified Historical State* via signed Agent Notary witness/attestation bundles), and **L3** (*Successfully Restored State*, granted only after post-restore artifact digests, SQLite table schema/row-content equivalence, stale `-wal` sidecar removal, and monotonic anti-replay ledger advancement are independently confirmed). Cross-process replay and rollback attacks are blocked by an atomic `HandoffLedger`, while a zero-share `standalone_minimal_verifier.py` and `TrustAnchorManifest` allow an offline auditor to verify the entire recovery chain without trusting the runtime's internal process state.
+We present a four-component stateful recovery architecture (**DART**: *Data Accounts Reverse/Recall Tracking*) coupled with an external cryptographic attestation and verification layer (**Agent Notary**). DART separates **historical state recall** from **bounded system restoration** through a three-level assurance contract: **L1** (*Recorded Historical State*), **L2** (*Verified Historical State* via signed Agent Notary witness/attestation bundles), and **L3** (*Successfully Restored State*, granted only after post-restore artifact digests, SQLite table schema/row-content equivalence, stale `-wal` sidecar removal, and monotonic anti-replay ledger advancement are independently confirmed). Cross-process replay and rollback attacks are blocked by an atomic `HandoffLedger`, while a zero-share `core/ops/scripts/standalone_minimal_verifier.py` and `TrustAnchorManifest` allow an offline auditor to verify the entire recovery chain without trusting the runtime's internal process state.
 
-We pair this architecture with a capability lattice (`PUBLIC < INTERNAL < RESTRICTED < SEALED`) verified in Z3 (`unsat` on unauthorized egress paths), formal `QF_ALIA` Z3 models for append-only log prefix preservation and keyed inverse recovery under compensability and non-interference preconditions (`unsat` on violation; `sat` counterexample for unlogged overwrites), and an application-level Python admission monitor (`mtpo_state_monitor.py`). Across reproducible local and pinned Linux container evaluations, the recovery pipeline detects injected divergence and stale `-wal` sidecars prior to rollback (`HANDOFF_REJECTED`), recovers deterministically after `SIGKILL` (`-9`), mints a fresh post-restore Ed25519 attestation (`HANDOFF_VALID`, `L1–L3`), and passes zero-share verification (`STANDALONE_VERIFIED`).
+We pair this architecture with a capability lattice (`PUBLIC < INTERNAL < RESTRICTED < SEALED`) verified in Z3 (`unsat` on unauthorized egress paths), formal `QF_ALIA` Z3 and Lean 4 models for append-only log prefix preservation and keyed inverse recovery under compensability and non-interference preconditions (`unsat` on violation; `sat` counterexample for unlogged overwrites), and an application-level Python admission monitor (`core/ops/security/mtpo_state_monitor.py`). Across reproducible local evaluations, the recovery pipeline detects injected divergence and stale `-wal` sidecars prior to rollback (`HANDOFF_REJECTED`), recovers deterministically after `SIGKILL` (`-9`), mints a fresh post-restore Ed25519 attestation (`HANDOFF_VALID`, `L1–L3`), and passes zero-share verification (`STANDALONE_VERIFIED`).
 
 ---
 
@@ -26,12 +26,12 @@ Autonomous agents operating on local or containerized workspaces no longer execu
 3. **Unbounded Side-Effect Claims & Replay:** Without an explicit recovery scope and an atomic anti-replay ledger, a buggy or compromised runtime can replay an older valid checkpoint (`sequence_number` rollback) or silently omit corrupted resources from verification.
 
 ### Contributions
-This paper makes four concrete, empirically receipted contributions:
+This paper makes four concrete, empirically evaluated contributions:
 
 1. **Three-Level Assurance & Bounded Recovery Contract (`L1 → L2 → L3`):** We formalize and implement a fail-closed handoff contract between a durable state substrate (DART) and a cryptographic witness/attestation layer (Agent Notary), with strict field ownership and explicit recovery scope enforcement (`DART_RECOVERY_OUTSIDE_SCOPE`, `RESTORATION_STATE_DIVERGENCE`, `RESTORATION_STALE_WAL_SIDECAR`).
-2. **Cross-Process Anti-Replay & Zero-Share Offline Verification:** We implement an atomic `HandoffLedger` enforcing monotonic `sequence_number` and `epoch_index` progression across concurrent processes, paired with a standalone zero-share verifier (`standalone_minimal_verifier.py`) and `TrustAnchorManifest` that validate Ed25519 signatures, SPKI key digests, and artifact hashes offline.
-3. **Capability Lattice & Formal Abstract Log / Inverse-Recovery Models:** We verify non-egress containment for a four-tier capability lattice (`cage_containment.smt2`, Z3 `unsat`) and provide `QF_ALIA` Z3 proofs for append-only log prefix preservation (`agm_mtpo_monotonicity.smt2`, `unsat` vs. destructive `sat`) and keyed state inverse recovery under explicit compensability and non-interference preconditions (`state_inverse_recovery.smt2`, `unsat` vs. non-compensable `sat`), alongside a Lean 4 formalization of abstract log monotonicity (`Basic.lean`).
-4. **Reproducible End-to-End Crash & Persistence Evaluation:** We evaluate the contract under an 8-process concurrency race (`1` winner, `7` rejected), mid-rollback crash matrices, SQLite `-wal` sidecar purge checks, `SIGKILL` (`-9`) crash recovery on macOS and pinned Linux containers, and SQLite WAL scaling (`wal_autocheckpoint=0`).
+2. **Cross-Process Anti-Replay & Zero-Share Offline Verification:** We implement an atomic `HandoffLedger` enforcing monotonic `sequence_number` and `epoch_index` progression across concurrent processes, paired with a standalone zero-share verifier (`core/ops/scripts/standalone_minimal_verifier.py`) and `TrustAnchorManifest` that validate Ed25519 signatures, SPKI key digests, and artifact hashes offline.
+3. **Capability Lattice & Formal Abstract Log / Inverse-Recovery Models:** We verify non-egress containment for a four-tier capability lattice (`core/ops/security/cage_containment.smt2`, Z3 `unsat`) and provide `QF_ALIA` Z3 and Lean 4 (`v4.35.0`) proofs for append-only log prefix preservation (`agm_mtpo_monotonicity.smt2`, `Basic.lean`) and keyed state inverse recovery under explicit compensability and non-interference preconditions (`state_inverse_recovery.smt2`, `InverseRecovery.lean`).
+4. **Reproducible End-to-End Crash & Persistence Evaluation:** We evaluate the contract under an 8-process concurrency race (`1` winner, `7` rejected), mid-rollback crash matrices, SQLite `-wal` sidecar purge checks, `SIGKILL` (`-9`) crash recovery, and SQLite WAL scaling (`wal_autocheckpoint=0`).
 
 ---
 
@@ -45,7 +45,7 @@ Several recent systems address deterministic concurrency control and rollback fo
   * *Differentiation:* Whereas CoAgent addresses **in-flight multi-agent concurrency scheduling**, our primary systems contribution addresses **post-crash independent verification (`L1 → L2 → L3`)**, **SQLite table/`-wal` sidecar restoration equivalence**, **cooperative `flock` + double-read TOCTOU fencing**, **cross-process `HandoffLedger` anti-replay**, and **zero-share offline attestation (`standalone_minimal_verifier.py`)**, alongside Z3 `QF_ALIA` proofs of abstract log prefix preservation and keyed inverse-recovery preconditions.
 * **AC-Saga (Jadhav & More, NeurIPS 2026 AgenticOS):** Proposes recoverability-conditioned concurrency control for LLM agents sharing PostgreSQL state, using a deterministic, log-based compensation engine rather than LLM retry loops. AC-Saga targets transactional database concurrency; our DART + Agent Notary layer complements such transactional engines by producing detached, zero-share cryptographic proof that a workspace restore (across JSON, WAL, and SQLite files) matches a specific attested checkpoint.
 * **DeltaBox (arXiv:2605.22781, 2026):** Provides millisecond-level OS/filesystem/process checkpoint and rollback (`DeltaFS` + `DeltaCR`/CRIU) for stateful agents. DeltaBox optimizes checkpoint/restore speed at the OS layer, whereas our system defines the cryptographic handoff contract, SQLite `-wal` sidecar hygiene, and offline `standalone_minimal_verifier.py` audit trail proving *what* was restored and *whether* it matches the attested state.
-* **RAC (WSO2 / University of Stuttgart, ACM CAIS 2026):** Investigates runtime compensation and recovery in multi-agent workflows, complementary to our zero-share post-restore verification contract.
+* **RAC (Perera et al., WSO2 / University of Stuttgart, ACM CAIS 2026):** Investigates log-based agent compensation (*Robust Agent Compensation*) in multi-step workflows, complementary to our zero-share post-restore verification contract.
 
 ### 2.2 Pre-Execution Verification, Trace Attestation, and Structured Workflows
 * **RefineAct (Batole, Khomh & Rajan, ASE 2026):** Synthesizes Prolog knowledge bases for **pre-execution runtime precondition verification** of single-LLM-agent tool calls, reducing failure incidence from $77\%$ to $39\%$ across $144$ ToolEmu tasks. RefineAct constrains *which* tool actions are permitted before execution; our contract verifies *state integrity and bounded restoration* after execution or crashes.
@@ -56,7 +56,7 @@ Several recent systems address deterministic concurrency control and rollback fo
 
 ## 3. Architecture: DART, Agent Notary, and the `L1 → L2 → L3` Contract
 
-### 3.1 DART Four-Pillar Substrate
+### 3.1 DART Four-Component Substrate
 DART (*Data Accounts Reverse/Recall Tracking*) organizes durable agent state into four distinct mechanisms:
 
 1. **State Provenance:** Monotonic sequence numbers and `512`-byte structured records (`core/memory/dart_ring_buffer.py`) tagged with a four-level capability lattice (`PUBLIC < INTERNAL < RESTRICTED < SEALED`), where legacy untagged rows fail closed to `RESTRICTED`.
@@ -65,11 +65,11 @@ DART (*Data Accounts Reverse/Recall Tracking*) organizes durable agent state int
 4. **Bounded Checkpoint Recovery:** Durable checkpoint snapshots paired with explicit `recovery_scope` declarations. Crucially, *recalling* a historical record (`L1`) does **not** constitute *restoring* the workspace (`L3`).
 
 ### 3.2 Three-Level Assurance Contract (`L1 → L2 → L3`)
-The handoff contract (`core/ops/notary/dart_notary_contract.py`) enforces strict field ownership between DART (state/recovery fields: `transition_id`, `checkpoint_id`, `sequence_number`, `epoch_index`, `dart_merkle_root`, `wal_sha256`, `state_sha256`, `recovery_scope`, `restoration_outcome`, `restored_resources`) and Agent Notary (witness/attestation fields: `witness_log_sha256`, `witness_verdict`, `bundle_id`, `bundle_sha256`, `signature_spki_sha256`, `notary_verdict`, `attestation_sig_hex`):
+The handoff contract (`core/ops/notary/dart_notary_contract.py`) enforces strict field ownership (`FIELD_OWNERSHIP`) between DART (state/recovery fields: `transition_id`, `checkpoint_id`, `sequence_number`, `epoch_index`, `dart_merkle_root`, `wal_sha256`, `state_sha256`, `recorded_status`, `recovery_scope`, `restoration_outcome`, `restored_resources`) and Agent Notary (witness/attestation fields: `witness_log_sha256`, `witness_verdict`, `bundle_id`, `bundle_transition_id`, `bundle_sha256`, `signature_spki_sha256`, `notary_verdict`, `observed_assurance_levels`, `attestation_sig_hex`, `attestation_spki_sha256`):
 
 * **L1 (`L1_RECORDED_HISTORICAL_STATE`):** Granted when DART records a valid checkpoint with consistent `sequence_number`, `epoch_index`, and Merkle/SHA-256 digests (`HANDOFF_VALID` even if Notary is absent).
 * **L2 (`L2_VERIFIED_HISTORICAL_STATE`):** Granted only when an Agent Notary witness log and Ed25519-signed bundle bind to the exact `transition_id` and artifact digests without mismatch (`ARTIFACT_BINDING_MISMATCH` fails closed).
-* **L3 (`L3_SUCCESSFULLY_RESTORED_STATE`):** Granted only when a fresh post-restore evaluation confirms:
+* **L3 (`L3_SUCCESSFULLY_RESTORED_STATE`):** Granted only when a fresh post-restore evaluation under `DartDb.state_fence()` (POSIX `flock` `LOCK_EX` + `RLock` fencing concurrent `DartDb.record()` mutations, paired with double-read SQLite TOCTOU observation) confirms:
   1. Every resource in `recovery_scope` is present and matches its checkpoint SHA-256 digest (`RESTORATION_STATE_DIVERGENCE` on mismatch; `DART_RECOVERY_OUTSIDE_SCOPE` if undeclared).
   2. SQLite cold storage satisfies table-schema and row-content equivalence (`RESTORATION_SQLITE_TABLE_DIVERGENCE` on mismatch; scope note: compares table definitions, row counts, and row-content digests, not indexes/triggers/views/all PRAGMAs).
   3. Any stale `cold.sqlite-wal` sidecar left by an unclean crash is purged (`RESTORATION_STALE_WAL_SIDECAR` if present).
@@ -79,6 +79,9 @@ The handoff contract (`core/ops/notary/dart_notary_contract.py`) enforces strict
 To filter speculative mutations before disk commit, `core/ops/security/mtpo_state_monitor.py` implements `MTPOStateMonitor`, an **application-level Python admission monitor** (not hardware memory protection or kernel syscall isolation). `inspect_and_filter()` checks: (i) a quarantine circuit breaker (`circuit_breaker_tripped`), (ii) monotonic sequence ordering (`seq > parent_seq`), (iii) non-destructive contraction metadata (`inverse_delta` dict with `target_entry` and finite non-zero `delta` when `agent_rank <= target_rank`), and (iv) Python syntax well-formedness via `ast.parse()`. Actions pass with software tag `"0xBEAF0000"` or fail closed with `"0xDEAD0000"`.
 
 Separately, DART's capability lattice is verified in Z3 (`core/ops/security/cage_containment.smt2`, `unsat`), establishing that no path in the modeled lattice delivers `SEALED` data to an egress-capable cell without a verified downgrade.
+
+### 3.4 Threat Model & Key-Custody Boundary
+We target crash-faults (`SIGKILL`), buggy or prompt-injected agent tool invocations, stale SQLite `-wal` sidecars, and cross-process checkpoint replay/rollback attempts (`sequence_number` regression or nonce reuse). We assume the underlying OS filesystem, SQLite `BEGIN IMMEDIATE` locking, and the Agent Notary Ed25519 signing key (`TrustAnchorManifest` / `KeyTrustRegistry`) are not compromised by a root-level host attacker. For offline auditors, `core/ops/scripts/standalone_minimal_verifier.py` verifies Ed25519 signatures, SPKI key digests, and restored artifact hashes using only the detached bundle and `TrustAnchorManifest`, without trusting the agent runtime's in-memory state.
 
 ---
 
@@ -102,8 +105,16 @@ In Z3 `QF_ALIA` (`dist/sovereign_falsification_suite/agm_mtpo_monotonicity.smt2`
 ```
 
 * **Z3 Result:** Returns `unsat` (from the array read-over-write axiom), whereas replacing append-only contraction with an in-place overwrite (`store H k 0`) returns `sat`.
-* **Lean 4 (`MtpoMonotonicity/Basic.lean`):** Formalizes `State := (Int -> Int) × Int`, `Step (.expand, .saga)`, `Monotone`, `step_monotone`, and inductive `reaches_monotone`, plus `destructive_not_monotone` and `mutant_not_monotone` (with `#print axioms` auditing foundational axioms only, and `check_lean.py` verifying non-vacuity via `sagaMutant`).
-* **Explicit Scope Limit:** Both `agm_mtpo_monotonicity.smt2` and `Basic.lean` model a **single-writer abstract integer log** (`Int -> Int`). They do **not** model multi-writer concurrency, serialization ranks $\sigma$, integer overflow, or OS crash semantics.
+* **Lean 4 (`MtpoMonotonicity/Basic.lean`):** Formalizes `(Int → Int) × Int`, `Step` (`Step.expand`, `Step.saga`), `Monotone`, `step_monotone`, and inductive `reaches_monotone`, plus `destructive_not_monotone` and `mutant_not_monotone` (with `#print axioms` auditing foundational axioms `['Quot.sound', 'propext']` only, and `check_lean.py` verifying non-vacuity via `sagaMutant`):
+
+```lean
+inductive Step : (Int → Int) × Int → (Int → Int) × Int → Prop
+  | expand (H : Int → Int) (n d : Int) : Step (H, n) (store H n d, n + 1)
+  | saga   (H : Int → Int) (n k : Int) : Step (H, n) (store H n (-(H k)), n + 1)
+```
+
+Because `Step` defines transitions via `store` at index `n` (without embedding `Monotone` as an axiom), `step_monotone` and `reaches_monotone` are non-tautological derivations from array read-over-write.
+* **Explicit Scope Limit:** Both `core/ops/security/agm_mtpo_monotonicity.smt2` (identical to `dist/sovereign_falsification_suite/agm_mtpo_monotonicity.smt2`) and `dist/sovereign_falsification_suite/lean/MtpoMonotonicity/Basic.lean` model a **single-writer abstract integer log** (`Int → Int`). Neither Lean 4 nor Z3 models `L1 → L2 → L3` contract transitions, `HandoffLedger` SQLite `BEGIN IMMEDIATE` concurrency, cryptographic signatures, or OS crash semantics; those properties are verified empirically by the adversarial test suites in Section 5.2.
 
 ### 4.2 Keyed State-Transition & Inverse-Recovery Proof (`state_inverse_recovery.smt2`)
 To prove actual **state recovery** beyond log-prefix preservation, `core/ops/security/state_inverse_recovery.smt2` (`QF_ALIA`) models a keyed state store `S0 : (Array Int Int)` alongside log `H`:
@@ -111,7 +122,7 @@ To prove actual **state recovery** beyond log-prefix preservation, `core/ops/sec
 2. **Non-Interference:** An intervening write `d_m` targets `addr_m != addr_k` (`S_mid = store(S1, addr_m, S1[addr_m] + d_m)`).
 3. **Saga Inverse:** Appending `-H[k]` to `H` and applying `-H[k]` to `addr_k` yields `S_rec`.
 
-Asserting that either `H` violates prefix-immutability at witness `i` or `S_rec[j] != S0[j]` for any non-interfering key `j != addr_m` returns **`unsat`** in Z3 `4.16.0`. Conversely, `core/ops/security/state_inverse_recovery_non_compensable_cex.smt2` models an unlogged destructive overwrite `S1 = store(S0, addr_k, c)` and returns **`sat`**, demonstrating that compensability is a required precondition. (A companion Lean 4 formulation is provided in `MtpoMonotonicity/InverseRecovery.lean`; because Lean 4/`lake` is not installed on the local verification host, only the Z3 `4.16.0` proofs were executed locally.)
+Asserting that either `H` violates prefix-immutability at witness `i` or `S_rec[j] != S0[j]` for any non-interfering key `j != addr_m` returns **`unsat`** in Z3 `4.16.0`. Conversely, `core/ops/security/state_inverse_recovery_non_compensable_cex.smt2` models an unlogged destructive overwrite `S1 = store(S0, addr_k, c)` and returns **`sat`**, demonstrating that compensability is a required precondition. A companion Lean 4 formulation (`MtpoMonotonicity/InverseRecovery.lean`, proving `inverse_recovery_non_interfering` and `inverse_recovery_direct`) also compiles cleanly under Lean `v4.35.0` (`lake build MtpoMonotonicity.InverseRecovery`).
 
 ---
 
@@ -126,6 +137,8 @@ All metrics reported below are backed by committed receipts and runnable test su
 | Keyed inverse recovery (non-interfering) | `z3 -smt2 core/ops/security/state_inverse_recovery.smt2` | `unsat` | `unsat` (Z3 4.16.0) |
 | Non-compensable overwrite counterexample | `z3 -smt2 core/ops/security/state_inverse_recovery_non_compensable_cex.smt2` | `sat` | `sat` (Z3 4.16.0) |
 | Capability lattice non-egress | `z3 -smt2 core/ops/security/cage_containment.smt2` | `unsat` | `unsat` (Z3 4.16.0) |
+| Lean 4 monotonicity & non-vacuity | `python3 dist/sovereign_falsification_suite/check_lean.py` | Pass | `VERDICT: PASS` (Lean v4.35.0) |
+| Lean 4 inverse recovery | `lake build MtpoMonotonicity.InverseRecovery` | Pass | Build succeeded (Lean v4.35.0) |
 | Application admission monitor | `python3 core/ops/security/mtpo_state_monitor.py` + `tests/test_tier5_adversarial_hardening.py` | Pass | `4/4` self-test, `10/10` pytest |
 
 ### 5.2 DART ↔ Agent Notary Persistence Gauntlet & `SIGKILL` Recovery
@@ -135,17 +148,17 @@ From `memory/catch_log/DART_NOTARY_PERSISTENCE_GAUNTLET_RECEIPT.json` and `memor
 2. **Crash Recovery Matrix:** Pre-rollback divergent state (`stage_a`) and a simulated mid-rollback crash (`stage_b`) both return `HANDOFF_REJECTED`; after completing restoration and restart (`stage_c`), the contract returns `HANDOFF_VALID` with `L1`, `L2`, and `L3`.
 3. **End-to-End `SIGKILL` (`-9`) Demo (`test_dart_recovery_demo.py`):**
    * Pre-restore state after `SIGKILL` (`returncode: -9`) with a dirty `cold.sqlite-wal` sidecar is rejected (`HANDOFF_REJECTED`) with 5 explicit errors (`RESTORATION_STATE_DIVERGENCE:cold.sqlite`, `RESTORATION_SQLITE_TABLE_DIVERGENCE:cold.sqlite`, `RESTORATION_STALE_WAL_SIDECAR:cold.sqlite-wal`, `RESTORATION_STATE_DIVERGENCE:state.json`, `RESTORATION_STATE_DIVERGENCE:wal.jsonl`).
-   * Post-restore rollback purges `cold.sqlite-wal` (`false`), restores SQLite table schema/row equivalence (`true`), mints a **fresh post-restore Ed25519 attestation**, achieves `L1–L3` (`HANDOFF_VALID`), and passes `standalone_minimal_verifier.py` (`STANDALONE_VERIFIED`).
-   * Executed natively (`6 passed`) and in a pinned Linux container (`2 passed`).
+   * Post-restore rollback purges `cold.sqlite-wal` (`false`), restores SQLite table schema/row equivalence (`true`), mints a **fresh post-restore Ed25519 attestation**, achieves `L1–L3` (`HANDOFF_VALID`), and passes `core/ops/scripts/standalone_minimal_verifier.py` (`STANDALONE_VERIFIED`).
+   * **Reproducible Pytest Suite (`18 passed`):** Executing `pytest` across `tests/test_dart_recovery_demo.py` (`5 passed`, covering cooperative `flock` fencing, `SIGKILL` recovery, tamper rejection, and TOCTOU barriers), `tests/test_dart_notary_persistence_gauntlet.py` (`2 passed`), `tests/test_dart_notary_contract.py` (`1 passed`), and `tests/test_tier5_adversarial_hardening.py` (`10 passed`) passes cleanly on macOS `arm64` (Python `3.14.7`).
 
 ### 5.3 SQLite WAL Growth Scaling (`run_falsification.py`)
-With `wal_autocheckpoint=0` (`dist/sovereign_falsification_suite/run_falsification.py`), incremental typed-link edge updates avoid quadratic whole-document rewrites in SQLite WAL volume:
+With `wal_autocheckpoint=0` (`dist/sovereign_falsification_suite/run_falsification.py`, measured on macOS `26.6` `arm64`, 10 CPUs, Python `3.14.7`), incremental typed-link edge updates avoid quadratic whole-document rewrites in SQLite WAL volume (reported in binary `KiB`/`MiB`, `1 MiB = 1,024 KiB`):
 
-| Commits | Monolithic JSON (macOS arm64) | Typed Links (macOS arm64) | Ratio (macOS arm64) | Ratio (Linux x86_64) |
-| :---: | :---: | :---: | :---: | :---: |
-| **100** | $954\,\text{KB}$ | $414\,\text{KB}$ | **$2.3\times$** | **$2.3\times$** |
-| **500** | $13.9\,\text{MB}$ | $2.3\,\text{MB}$ | **$6.0\times$** | **$8.8\times$** |
-| **1,000** | $47.0\,\text{MB}$ | $4.9\,\text{MB}$ | **$9.6\times$** | **$16.0\times$** |
+| Commits | Monolithic JSON (macOS `arm64`) | Typed Links (macOS `arm64`) | Ratio (macOS `arm64`) |
+| :---: | :---: | :---: | :---: |
+| **100** | $953.6\,\text{KiB}$ ($976,440\,\text{B}$) | $414.4\,\text{KiB}$ ($424,360\,\text{B}$) | **$2.30\times$** |
+| **500** | $13.61\,\text{MiB}$ ($14,271,680\,\text{B}$) | $2.28\,\text{MiB}$ ($2,389,600\,\text{B}$) | **$5.97\times$** |
+| **1,000** | $45.87\,\text{MiB}$ ($48,101,000\,\text{B}$) | $4.78\,\text{MiB}$ ($5,014,040\,\text{B}$) | **$9.59\times$** |
 
 *Explicit Scope Note:* Live LLM prompt-retry baselines, sustained fault-injection throughput, and multi-writer lock contention were **not measured** in `run_falsification.py` (`not_measured`), and no synthetic LLM latency/token comparisons are claimed.
 
@@ -162,7 +175,7 @@ With `wal_autocheckpoint=0` (`dist/sovereign_falsification_suite/run_falsificati
 
 ## 7. Conclusion
 
-Verifiable crash recovery for stateful AI agents requires more than recalling past log entries or reusing pre-crash signatures. By combining DART's four-pillar state substrate with Agent Notary's three-level assurance contract (`L1 → L2 → L3`), an atomic cross-process `HandoffLedger`, SQLite table/WAL equivalence checks, and zero-share offline verification, our architecture fails closed on divergence, stale sidecars, and replay—and proves restoration only after fresh post-restore attestation.
+Verifiable crash recovery for stateful AI agents requires more than recalling past log entries or reusing pre-crash signatures. By combining DART's four-component state substrate with Agent Notary's three-level assurance contract (`L1 → L2 → L3`), an atomic cross-process `HandoffLedger`, SQLite table/WAL equivalence checks, and zero-share offline verification, our architecture fails closed on divergence, stale sidecars, and replay—and proves restoration only after fresh post-restore attestation.
 
 ---
 
@@ -170,9 +183,9 @@ Verifiable crash recovery for stateful AI agents requires more than recalling pa
 
 1. **Alchourrón, C. E., Gärdenfors, P., & Makinson, D. (1985).** On the Logic of Theory Change: Partial Meet Contraction and Revision Functions. *Journal of Symbolic Logic*, 50(2), 510–530.
 2. **Lyu, H., Zhang, D., Wu, M., Wei, X., & Chen, H. (SJTU, 2026).** CoAgent: Concurrency Control for Multi-Agent Systems. *arXiv:2606.15376*.
-3. **Jadhav, S., & More, A. (2026).** AC-Saga: Recoverability-Conditioned Concurrency Control: A Transactional Layer for Agents That Share State. *NeurIPS 2026 Workshop on AgenticOS*.
-4. **DeltaBox Authors. (2026).** DeltaBox: Scaling Stateful AI Agents with Millisecond-Level Sandbox Checkpoint/Rollback. *arXiv:2605.22781*.
-5. **WSO2 & University of Stuttgart. (2026).** RAC: Runtime Agentic Concurrency and Compensation. *Proceedings of ACM CAIS '26*.
+3. **Jadhav, K., & More, S. V. (2026).** AC-Saga: Recoverability-Conditioned Concurrency Control: A Transactional Layer for Agents That Share State. *NeurIPS 2026 Workshop on AgenticOS*.
+4. **Dong, Y., He, J., Liu, S., Hou, Y., Du, D., Xu, Z., Yu, S., Yang, B., Xia, Y., & Chen, H. (2026).** DeltaBox: Scaling Stateful AI Agents with Millisecond-Level Sandbox Checkpoint/Rollback. *arXiv:2605.22781*.
+5. **Perera, S., Hapuarachchi, K., Leymann, F., & Khalaf, R. (2026).** Robust Agent Compensation (RAC): Teaching AI Agents to Compensate. *Proceedings of ACM CAIS '26*.
 6. **Batole, F., Khomh, F., & Rajan, H. (2026).** RefineAct: Automatic Runtime Verification of LLM Agent Actions. *Proceedings of IEEE/ACM ASE '26*.
 7. **Grigor, A., de Witt, C. G. O., Birnbach, S., & Martinovic, I. (Oxford, 2026).** VET Your Agent: Towards Host-Independent Autonomy via Verifiable Execution Traces. *Proceedings of ACM ASIA CCS '26*.
 8. **Zhang, W., & Xia, J. J. (Thoughtworks, April 28, 2026).** Structured Prompt-Driven Development (SPDD). *martinfowler.com*.

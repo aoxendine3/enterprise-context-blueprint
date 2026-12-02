@@ -1,11 +1,8 @@
 /-!
 # MTPO State-Transition & Inverse-Recovery Theorem
 
-NOTE: `lean` / `lake` is not installed in the local verification environment;
-this file is provided as a Lean 4 formalization alongside the Z3-verified
-`QF_ALIA` model in `core/ops/security/state_inverse_recovery.smt2`
-(verified `unsat` under Z3 4.16.0). Do not cite `lake build` as having run
-unless executed in an environment with Lean 4 installed.
+NOTE: Verified with Lean 4 (`v4.35.0`) alongside the Z3-verified
+`QF_ALIA` model in `core/ops/security/state_inverse_recovery.smt2` (`unsat` under Z3 4.16.0).
 -/
 
 namespace Mtpo
@@ -35,8 +32,7 @@ theorem inverse_recovery_non_interfering
   dsimp [s_rec, applyInverse, s_mid, s1, applyDelta]
   by_cases hjk : j = addr_k
   · subst hjk
-    have hkm : addr_k ≠ addr_m := Ne.symm h_non_int
-    simp [hkm, h_non_int]
+    simp [hj]
     omega
   · simp [hjk, hj]
 
