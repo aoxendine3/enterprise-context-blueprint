@@ -1,0 +1,43 @@
+{
+  "timestamp_utc": "2026-12-03T00:34:02Z",
+  "max_cpu_ctx": 4096,
+  "prune_broken": true,
+  "results": [
+    {
+      "endpoint": "http://127.0.0.1:11434",
+      "reachable": true,
+      "evicted_bloated": [],
+      "broken_zero_byte": [],
+      "pruned_zero_byte": [],
+      "dart_sequences": [],
+      "errors": []
+    },
+    {
+      "endpoint": "http://192.168.1.211:11434",
+      "reachable": true,
+      "evicted_bloated": [
+        {
+          "model": "qwen2.5:1.5b",
+          "context_length": 32768
+        }
+      ],
+      "broken_zero_byte": [
+        "llama3:latest",
+        "qwen2:latest",
+        "qwen2-14b:latest"
+      ],
+      "pruned_zero_byte": [
+        "llama3:latest",
+        "qwen2:latest",
+        "qwen2-14b:latest"
+      ],
+      "dart_sequences": [
+        48,
+        49,
+        50,
+        51
+      ],
+      "errors": []
+    }
+  ]
+}
