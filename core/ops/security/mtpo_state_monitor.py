@@ -12,7 +12,7 @@ Purpose: Pre-execution formal monitor that intercepts every agent/model action
          3. Monotonic sequence numbering and anti-causal rejection
          4. AST syntax/compilation invariant for code payloads
 
-Guarantees 0.00000% state pollution by failing closed prior to execution.
+Application-level pre-execution admission monitor that rejects invalid mutations prior to application commit.
 ===============================================================================
 """
 
@@ -166,7 +166,7 @@ def self_test():
         "target_rank": 10,
         "seq": 2,
         "parent_seq": 1,
-        "inverse_delta": {"invert_entry": 1, "delta": -42}
+        "inverse_delta": {"target_entry": 1, "delta": -42}
     }
     ok3, taint3, rec3 = monitor.inspect_and_filter(saga_step)
     print(f"  [{'PASS' if ok3 else 'FAIL'}] Saga contraction approved: Taint={taint3}")
@@ -188,7 +188,7 @@ def self_test():
     print("-" * 72)
     print(f"[*] Verified Transactions   : {monitor.verified_transactions}")
     print(f"[*] Intercepted Violations  : {monitor.intercepted_violations}")
-    print(f"[*] Gating Integrity Score  : 100% Pre-Execution Containment")
+    print(f"[*] Self-Test Status        : PASS (Application-Level Admission Checks)")
     print("=" * 72)
 
     receipt_file = Path("memory/catch_log/formal_monitor_verification_receipt.json")

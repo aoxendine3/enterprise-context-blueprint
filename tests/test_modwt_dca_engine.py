@@ -168,8 +168,12 @@ R["runtime_short_fail_closed"] = check(
     "runtime with 1 antigen -> FAIL_CLOSED (not SAFE)",
     rep["status"] == "FAIL_CLOSED")
 
-print("-" * 60)
-allpass = all(R.values())
-print(f"checks: {len(R)} | failed: {sum(1 for v in R.values() if not v)}")
-print("VERDICT:", "MODWT_DCA_PASS" if allpass else "MODWT_DCA_FAIL")
-raise SystemExit(0 if allpass else 1)
+def main() -> None:
+    print("-" * 60)
+    allpass = all(R.values())
+    print(f"checks: {len(R)} | failed: {sum(1 for v in R.values() if not v)}")
+    print("VERDICT:", "MODWT_DCA_PASS" if allpass else "MODWT_DCA_FAIL")
+    raise SystemExit(0 if allpass else 1)
+
+if __name__ == "__main__":
+    main()

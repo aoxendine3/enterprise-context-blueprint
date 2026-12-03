@@ -1,0 +1,21 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HOME=/tmp
+
+RUN pip install --no-cache-dir pytest==8.3.4 && \
+    useradd --create-home --shell /bin/sh xoras
+
+WORKDIR /workspace
+
+COPY workspaces/sandboxes/maxx/exp001d/ring_buffer.py /workspace/exp001d/ring_buffer.py
+COPY workspaces/sandboxes/maxx/exp001d/test_ring_buffer.py /workspace/exp001d/test_ring_buffer.py
+COPY core/__init__.py /workspace/core/__init__.py
+COPY core/memory/dart_ring_buffer.py /workspace/core/memory/dart_ring_buffer.py
+COPY core/memory/dart_db.py /workspace/core/memory/dart_db.py
+COPY tests/test_dart_db.py /workspace/tests/test_dart_db.py
+
+USER xoras
+
+CMD ["python3", "-m", "pytest", "-p", "no:cacheprovider", "-v", "/workspace/exp001d/test_ring_buffer.py"]

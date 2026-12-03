@@ -112,5 +112,4 @@ All resources below were probed live on `2026-11-30` with zero simulated respons
 | MARS Web | `https://aoxendine3.github.io/mars/` | `HTTP 200` |
 | Demo Video | `https://www.youtube.com/watch?v=A6GzjcGhUQw` | `HTTP 200` |
 | Technical Article | `https://medium.com/@xoras.systems/beyond-the-blackboard-why-mcps-and-shared-state-need-fail-closed-governance-4a6490dddf69` | `HTTP 200` |
-| AIXoras Portal | `https://aixoras.com` | `HTTP 200` |
 | Xoras Info Portal | `https://xoras.info` | `HTTP 200` |

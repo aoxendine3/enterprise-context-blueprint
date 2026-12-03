@@ -347,6 +347,7 @@ pub const CompilerEngine = struct {
                     next_t = lex.next_token();
                 }
 
+                var consumed_semicolon = false;
                 if (next_t.kind == .Equals) {
                     const rhs_first = lex.next_token();
 
@@ -423,6 +424,9 @@ pub const CompilerEngine = struct {
                             });
                         } else {
                             // Direct assignment: val y = x
+                            if (op_tok.kind == .Semicolon) {
+                                consumed_semicolon = true;
+                            }
                             if (self.find_symbol(rhs1_var)) |sym| {
                                 if (sym.is_tainted and type_kind == .DecisionCertified) {
                                     print("\n❌ [SOVRA COMPILER TAINT LATTICE ERROR] Line {}: Taint Coercion Violation!\n", .{line});
@@ -451,13 +455,58 @@ pub const CompilerEngine = struct {
                     .line = line,
                 };
                 self.symbol_count += 1;
+
+                // Consume remainder of val statement up to ';' if not already consumed
+                if (!consumed_semicolon) {
+                    var tail = lex.next_token();
+                    while (tail.kind != .Semicolon and tail.kind != .Eof) {
+                        tail = lex.next_token();
+                    }
+                }
+            } else if (tok.kind == .KwInvariant) {
+                // @invariant(key, "msg")
+                const open_p = lex.next_token();
+                if (open_p.kind == .LParen) {
+                    var depth: usize = 1;
+                    while (depth > 0) {
+                        const inner = lex.next_token();
+                        if (inner.kind == .Eof) break;
+                        if (inner.kind == .LParen) depth += 1;
+                        if (inner.kind == .RParen) depth -= 1;
+                    }
+                }
+            } else if (tok.kind == .KwFn) {
+                // fn <name>(...) {
+                _ = lex.next_token(); // fn name
+                const open_p = lex.next_token();
+                if (open_p.kind == .LParen) {
+                    var depth: usize = 1;
+                    while (depth > 0) {
+                        const inner = lex.next_token();
+                        if (inner.kind == .Eof) break;
+                        if (inner.kind == .LParen) depth += 1;
+                        if (inner.kind == .RParen) depth -= 1;
+                    }
+                }
+                const lbrace = lex.next_token();
+                if (lbrace.kind != .LBrace) {
+                    print("\n❌ [SOVRA COMPILER SYNTAX ERROR] Line {}: Expected '{{' after fn signature, found '{s}'.\n\n", .{ lbrace.line, lbrace.text });
+                    self.has_error = true;
+                    return false;
+                }
             } else if (tok.kind == .KwWhile) {
-                // while (sum > 0)
+                // while (sum > 0) {
                 _ = lex.next_token(); // LParen (
                 const cond_var = lex.next_token(); // sum
                 _ = lex.next_token(); // >
                 const cond_val = lex.next_token(); // 0
                 _ = lex.next_token(); // RParen )
+                const lbrace = lex.next_token(); // LBrace {
+                if (lbrace.kind != .LBrace) {
+                    print("\n❌ [SOVRA COMPILER SYNTAX ERROR] Line {}: Expected '{{' after while condition.\n\n", .{lbrace.line});
+                    self.has_error = true;
+                    return false;
+                }
 
                 self.while_depth += 1;
                 self.emit_ir(IRStatement{
@@ -519,6 +568,18 @@ pub const CompilerEngine = struct {
                     .src2 = "",
                     .imm_val = 0,
                 });
+                // Consume ')' and ';'
+                var sink_tail = lex.next_token();
+                while (sink_tail.kind != .Semicolon and sink_tail.kind != .Eof) {
+                    sink_tail = lex.next_token();
+                }
+            } else if (tok.kind == .Semicolon) {
+                // Empty statement terminator
+            } else {
+                print("\n❌ [SOVRA COMPILER SYNTAX ERROR] Line {}: Unrecognized or unverified executable syntax '{s}'.\n", .{ tok.line, tok.text });
+                print("   REASON: Fail-closed — unknown syntax cannot be lowered or certified.\n\n", .{});
+                self.has_error = true;
+                return false;
             }
             tok = lex.next_token();
         }
@@ -653,7 +714,8 @@ extern fn fwrite(ptr: *const anyopaque, size: usize, nmemb: usize, stream: *anyo
 extern fn fclose(stream: *anyopaque) c_int;
 
 pub fn main(init: std.process.Init) !void {
-    var args_iter = std.process.Args.Iterator.init(init.minimal.args);
+    var args_iter = try std.process.Args.Iterator.initAllocator(init.minimal.args, init.gpa);
+    defer args_iter.deinit();
     _ = args_iter.next();
 
     var target_file_buf: [256:0]u8 = undefined;

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ssot-agentic-brain"
+version = "1.0.0"
+description = "XORAS / SSOT Agentic Brain: Fail-closed governed engineering runtime, DART provenance fabric, and 9-gate Reality Gate verification."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary - XORAS Systems" }
+authors = [
+  { name = "Anthony Oxendine (XORAS Systems)" }
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "z3-solver>=4.12",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["core*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra"

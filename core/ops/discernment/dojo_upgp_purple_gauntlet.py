@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
-XORAS UNIFIED DOJO & UPGP PURPLE TEAM 10-VECTOR UNBREAKABLE GAUNTLET
+[SIMULATION_HARNESS] XORAS UNIFIED DOJO & UPGP PURPLE TEAM 10-VECTOR GAUNTLET
+===================================================================
+NOTE: In-process Python simulation of escape/remediation flows (for real kernel
+seccomp-BPF enforcement, run core/ops/sandbox/run_containerized_upgp_gauntlet.sh).
 ===================================================================
 Escalated Adversarial Fuzzing, Sandbox Escape Defense & Remediation:
 - Red Team (Vance): Injects 10-vector sandbox escape vectors + 50% fault probability.

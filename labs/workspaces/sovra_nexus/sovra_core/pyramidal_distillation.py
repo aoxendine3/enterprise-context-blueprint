@@ -6,6 +6,7 @@ Deterministic mathematical compression of 24 raw inputs into 1 cryptographically
 import hashlib
 import hmac
 import json
+import os
 import time
 from typing import Dict, List, Any, Optional
 from .streaming_entropy import StreamingEntropyEngine
@@ -21,10 +22,27 @@ class PyramidalDistillationEngine:
     L5: 1 Cryptographically Anchored Apex Mandate
     """
 
-    def __init__(self, secret_seed: bytes = b"xoras_sovereign_apex_seed_v14"):
+    def __init__(self, secret_seed: Optional[bytes] = None):
         self.entropy_engine = StreamingEntropyEngine()
         self.mast = MASTTaxonomy()
+        if secret_seed is None:
+            env_secret = os.environ.get("SOVRA_APEX_SECRET", "")
+            if not env_secret:
+                raise ValueError("SOVRA_APEX_SECRET env var or explicit secret_seed is required (fail-closed)")
+            secret_seed = env_secret.encode("utf-8")
+        if not secret_seed:
+            raise ValueError("secret_seed must be non-empty")
         self.secret_seed = secret_seed
+
+    def verify_mandate(self, mandate_body: Dict[str, Any]) -> bool:
+        """Verifies HMAC-SHA256 signature on an Apex Mandate using constant-time comparison."""
+        sig = mandate_body.get("signature")
+        if not isinstance(sig, str) or len(sig) != 64:
+            return False
+        payload = {k: v for k, v in mandate_body.items() if k != "signature"}
+        canonical_bytes = json.dumps(payload, sort_keys=True).encode("utf-8")
+        expected = hmac.new(self.secret_seed, canonical_bytes, hashlib.sha256).hexdigest()
+        return hmac.compare_digest(sig, expected)
 
     def distill(self, raw_sources_24: List[Dict[str, Any]], telemetry: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         if len(raw_sources_24) != 24:
@@ -111,26 +129,29 @@ class PyramidalDistillationEngine:
             healing = {"status": "NOMINAL", "action": "none"}
 
         # --- LAYER 4: TRINITY DELIBERATION (3 COUNCIL CONSENSUS) ---
-        # Top 3 paths evaluated by Architect, Strategist, Sentinel
+        # Top 3 paths evaluated by Architect, Strategist, Sentinel against real thresholds
         top_3 = l3_paths[:3]
+        arch_ok = top_3[0]["confidence"] > 0.0 and bool(top_3[0]["vector_refs"])
+        strat_ok = top_3[0]["confidence"] >= 0.3
+        sent_ok = not mast_report["healing_required"]
         deliberation = [
             {
                 "seat": "Architect",
                 "evaluated_path": top_3[0]["path_id"],
-                "consensus_vote": "APPROVE",
-                "finding": f"Optimal architectural invariant on {top_3[0]['focus']}"
+                "consensus_vote": "APPROVE" if arch_ok else "REJECT",
+                "finding": f"Architectural check on {top_3[0]['focus']} (refs={len(top_3[0]['vector_refs'])})"
             },
             {
                 "seat": "Strategist",
                 "evaluated_path": top_3[0]["path_id"],
-                "consensus_vote": "APPROVE",
-                "finding": f"Maximum leverage trajectory with confidence {top_3[0]['confidence']}"
+                "consensus_vote": "APPROVE" if strat_ok else "REJECT",
+                "finding": f"Confidence {top_3[0]['confidence']} vs 0.30 threshold"
             },
             {
                 "seat": "Sentinel",
                 "evaluated_path": top_3[0]["path_id"],
-                "consensus_vote": "APPROVE",
-                "finding": f"MAST safety certified at {mast_report['safety_score']} with zero bypass"
+                "consensus_vote": "APPROVE" if sent_ok else "REJECT",
+                "finding": f"MAST safety={mast_report['safety_score']} healing_required={mast_report['healing_required']}"
             }
         ]
 

@@ -19,11 +19,19 @@ Hardened guarantees:
 from __future__ import annotations
 
 import base64
+import contextlib
+import errno
 import hashlib
 import json
 import os
 import sqlite3
+import stat
 import sys
+
+try:
+    import fcntl
+except ImportError:
+    fcntl = None  # type: ignore[assignment]
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
@@ -38,6 +46,7 @@ sys.path.insert(0, str(ROOT / "core" / "ops" / "notary"))
 sys.path.insert(0, str(ROOT / "core" / "ops" / "scripts"))
 
 import agent_notary_adapter as ana  # noqa: E402
+from native_ct import ct_equal_str as _ct_equal_str  # noqa: E402
 import verify_bundle_independent as vbi  # noqa: E402
 
 STATE_ASSURANCE_LEVELS = {
@@ -88,7 +97,37 @@ SCOPE_DEPENDENCY_MAP: Dict[str, List[str]] = {
 
 
 def _sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    no_follow = getattr(os, "O_NOFOLLOW", 0)
+    nonblock = getattr(os, "O_NONBLOCK", 0)
+    lst: Optional[os.stat_result] = None
+    if no_follow == 0:
+        lst = os.lstat(path)
+        if stat.S_ISLNK(lst.st_mode):
+            raise OSError(errno.ELOOP, "Symlink rejected", str(path))
+
+    fd = os.open(str(path), os.O_RDONLY | no_follow | nonblock)
+    fd_wrapped = False
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise OSError(errno.EINVAL, "Not a regular file", str(path))
+        if lst is not None and (st.st_dev, st.st_ino) != (lst.st_dev, lst.st_ino):
+            raise OSError(errno.ELOOP, "Path changed during open", str(path))
+        if nonblock and fcntl is not None:
+            fl = fcntl.fcntl(fd, fcntl.F_GETFL)
+            fcntl.fcntl(fd, fcntl.F_SETFL, fl & ~nonblock)
+        with os.fdopen(fd, "rb") as fh:
+            fd_wrapped = True
+            h = hashlib.sha256()
+            for chunk in iter(lambda: fh.read(65536), b""):
+                h.update(chunk)
+            return h.hexdigest()
+    finally:
+        if not fd_wrapped:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
 
 
 def _canonical_json(obj: Any) -> bytes:
@@ -170,7 +209,12 @@ class HandoffLedger:
             conn.close()
 
     def _connect(self) -> sqlite3.Connection:
-        return sqlite3.connect(str(self.db_path), timeout=30.0, isolation_level=None)
+        conn = sqlite3.connect(str(self.db_path), timeout=30.0, isolation_level=None)
+        conn.execute("PRAGMA synchronous=FULL")
+        conn.execute("PRAGMA busy_timeout=5000")
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA trusted_schema=OFF")
+        return conn
 
     def state(self) -> Dict[str, int]:
         conn = self._connect()
@@ -333,6 +377,8 @@ class DartRecordClaim:
         if self.restoration_outcome not in VALID_RESTORATION_OUTCOMES:
             errs.append(f"DART_INVALID_RESTORATION_OUTCOME:{self.restoration_outcome}")
         if self.restoration_outcome == "RESTORED_IN_SCOPE":
+            if not self.checkpoint_id:
+                errs.append("DART_RESTORE_MISSING_CHECKPOINT_ID")
             if self.recovery_scope is None:
                 errs.append("DART_RESTORE_WITHOUT_DEFINED_SCOPE")
             else:
@@ -525,6 +571,75 @@ class DartNotaryHandoffEnvelope:
         ).hexdigest()
 
 
+def _verify_restored_state_once(
+    root: Path, cp_dir: Path, check_files: List[str]
+) -> Tuple[List[str], Dict[str, Optional[str]], Dict[str, Any], Dict[str, int]]:
+    """Single-pass check of restored live files, SQLite tables, and stale -wal sidecars."""
+    errs: List[str] = []
+    digests: Dict[str, Optional[str]] = {}
+    sqlite_tbls: Dict[str, Any] = {}
+    wal_sizes: Dict[str, int] = {}
+
+    for fname in check_files:
+        live_f = root / fname
+        cp_f = cp_dir / fname
+        if live_f.is_symlink():
+            errs.append(f"RESTORATION_SYMLINK_REJECTED:{fname}")
+            continue
+        try:
+            live_digest = _sha256_file(live_f) if (live_f.exists() or live_f.is_symlink()) else None
+        except OSError as exc:
+            if exc.errno == errno.ELOOP:
+                errs.append(f"RESTORATION_SYMLINK_REJECTED:{fname}")
+                continue
+            if exc.errno == errno.EINVAL:
+                errs.append(f"RESTORATION_NON_REGULAR_FILE_REJECTED:{fname}")
+                continue
+            live_digest = None
+        digests[fname] = live_digest
+        if cp_f.is_file() and (live_digest is None or not _ct_equal_str(live_digest, _sha256_file(cp_f))):
+            errs.append(f"RESTORATION_STATE_DIVERGENCE:{fname}")
+        if fname.endswith((".sqlite", ".db")):
+            db_obs_live = ana.SQLiteSideEffectObserver([live_f]).snapshot()
+            db_obs_cp = ana.SQLiteSideEffectObserver([cp_f]).snapshot()
+            live_entry = db_obs_live.get(str(live_f.resolve())) or {}
+            cp_entry = db_obs_cp.get(str(cp_f.resolve())) or {}
+            if live_entry.get("error") or cp_entry.get("error"):
+                errs.append(f"RESTORATION_SQLITE_SNAPSHOT_ERROR:{fname}")
+            live_tbls = live_entry.get("tables")
+            cp_tbls = cp_entry.get("tables")
+            sqlite_tbls[fname] = live_tbls
+            if live_tbls != cp_tbls:
+                errs.append(f"RESTORATION_SQLITE_TABLE_DIVERGENCE:{fname}")
+            if live_entry.get("metadata_sha256") != cp_entry.get("metadata_sha256"):
+                errs.append(f"RESTORATION_SQLITE_METADATA_DIVERGENCE:{fname}")
+            if live_entry.get("security_pragmas") != cp_entry.get("security_pragmas"):
+                errs.append(f"RESTORATION_SQLITE_PRAGMA_DIVERGENCE:{fname}")
+            live_wal_sc = Path(str(live_f) + "-wal")
+            cp_wal_sc = Path(str(cp_f) + "-wal")
+            wal_sz = live_wal_sc.stat().st_size if live_wal_sc.is_file() else 0
+            wal_sizes[fname] = wal_sz
+            if live_wal_sc.is_file() and not cp_wal_sc.is_file() and wal_sz > 0:
+                errs.append(f"RESTORATION_STALE_WAL_SIDECAR:{fname}-wal")
+    return errs, digests, sqlite_tbls, wal_sizes
+
+
+def _detect_toctou_drift(
+    check_files: List[str],
+    d1: Dict[str, Optional[str]],
+    t1: Dict[str, Any],
+    w1: Dict[str, int],
+    d2: Dict[str, Optional[str]],
+    t2: Dict[str, Any],
+    w2: Dict[str, int],
+) -> List[str]:
+    drift: List[str] = []
+    for fname in check_files:
+        if d1.get(fname) != d2.get(fname) or t1.get(fname) != t2.get(fname) or w1.get(fname) != w2.get(fname):
+            drift.append(f"RESTORATION_TOCTOU_RACE_DETECTED:{fname}")
+    return drift
+
+
 def evaluate_handoff(
     envelope: DartNotaryHandoffEnvelope,
     dart_db: Optional[Any] = None,
@@ -590,7 +705,7 @@ def evaluate_handoff(
                     errors.append(f"NOTARY_KEY_REVOKED_OR_COMPROMISED:{spki_sha}")
                 elif spki_sha not in key_registry.active_spki_sha256s:
                     errors.append(f"NOTARY_KEY_NOT_ACTIVE:{spki_sha}")
-            if expected_notary_spki_sha256 is not None and spki_sha != expected_notary_spki_sha256:
+            if expected_notary_spki_sha256 is not None and not _ct_equal_str(spki_sha, expected_notary_spki_sha256):
                 errors.append("NOTARY_ATTESTATION_PROVENANCE_INVALID:spki_mismatch")
             if not any(e.startswith("NOTARY_KEY_") or e.startswith("NOTARY_ATTESTATION_PROVENANCE_INVALID") for e in errors):
                 pub_key = serialization.load_der_public_key(pub_der)
@@ -619,6 +734,8 @@ def evaluate_handoff(
                 errors.append("NOTARY_ARTIFACT_DIGEST_MISMATCH")
             elif att.bound_transition_id is not None and att.bound_transition_id != envelope.dart_claim.transition_id:
                 errors.append(f"ARTIFACT_BINDING_MISMATCH:att_tx={att.bound_transition_id}!=claim_tx={envelope.dart_claim.transition_id}")
+            elif att.bound_checkpoint_id is not None and envelope.dart_claim.checkpoint_id is not None and att.bound_checkpoint_id != envelope.dart_claim.checkpoint_id:
+                errors.append(f"ARTIFACT_BINDING_MISMATCH:att_cp={att.bound_checkpoint_id}!=claim_cp={envelope.dart_claim.checkpoint_id}")
             elif re_attested.bundle_transition_id is not None and re_attested.bundle_transition_id != envelope.dart_claim.transition_id:
                 errors.append(f"ARTIFACT_BINDING_MISMATCH:bundle_tx={re_attested.bundle_transition_id}!=claim_tx={envelope.dart_claim.transition_id}")
             elif att.observed_assurance_levels and set(att.observed_assurance_levels) != set(derived_levels):
@@ -628,64 +745,82 @@ def evaluate_handoff(
     elif att.notary_verdict == "FAILED":
         errors.append("NOTARY_ATTESTATION_FAILED")
 
-    # 3. Compute L1 / L2 / L3 with real post-restore state, SQLite/WAL & RecoveryScope enforcement
-    if envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE":
-        scope = envelope.dart_claim.recovery_scope
-        if scope is not None:
-            excluded = set(scope.excluded_resources)
-            included = set(scope.included_resources)
-            for r in envelope.dart_claim.restored_resources:
-                if r in excluded or (included and r not in included):
-                    errors.append(f"RESTORE_OUTSIDE_DEFINED_SCOPE:{r}")
+    # 3-5. Cooperative exclusive fencing across live-state verification, ledger commit, and L3 grant
+    has_fence = dart_db is not None and hasattr(dart_db, "state_fence")
+    fencing_mode = "flock_exclusive_fenced" if has_fence else "unfenced"
+    fence_ctx = dart_db.state_fence() if has_fence else contextlib.nullcontext()
+    verified_live_digests: Dict[str, Optional[str]] = {}
+    restoration_verified = False
 
-        if dart_db is not None and envelope.dart_claim.checkpoint_id:
-            root = Path(dart_db.status()["root"])
+    with fence_ctx:
+        if envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE":
+            scope = envelope.dart_claim.recovery_scope
             if scope is not None:
-                errors.extend(scope.validate_paths_under(root, list(scope.included_resources) + list(envelope.dart_claim.restored_resources)))
-            cp_dir = root / "checkpoints" / envelope.dart_claim.checkpoint_id
-            if not cp_dir.is_dir():
-                errors.append(f"RESTORATION_CHECKPOINT_DIR_MISSING:{envelope.dart_claim.checkpoint_id}")
+                excluded = set(scope.excluded_resources)
+                included = set(scope.included_resources)
+                for r in envelope.dart_claim.restored_resources:
+                    if r in excluded or (included and r not in included):
+                        errors.append(f"RESTORE_OUTSIDE_DEFINED_SCOPE:{r}")
+
+            if dart_db is not None and envelope.dart_claim.checkpoint_id:
+                root = Path(dart_db.status()["root"])
+                if scope is not None:
+                    errors.extend(scope.validate_paths_under(root, list(scope.included_resources) + list(envelope.dart_claim.restored_resources)))
+                cp_dir = root / "checkpoints" / envelope.dart_claim.checkpoint_id
+                if not cp_dir.is_dir():
+                    errors.append(f"RESTORATION_CHECKPOINT_DIR_MISSING:{envelope.dart_claim.checkpoint_id}")
+                else:
+                    check_files = scope.included_resources if (scope and scope.included_resources) else ["state.json", "wal.jsonl"]
+                    errs1, d1, t1, w1 = _verify_restored_state_once(root, cp_dir, check_files)
+                    errors.extend(errs1)
+                    # Double-read TOCTOU barrier before ledger consumption
+                    errs2, d2, t2, w2 = _verify_restored_state_once(root, cp_dir, check_files)
+                    errors.extend(errs2)
+                    errors.extend(_detect_toctou_drift(check_files, d1, t1, w1, d2, t2, w2))
+                    if not errs1 and not errs2:
+                        restoration_verified = True
             else:
+                errors.append("RESTORATION_UNVERIFIED_MISSING_DB_OR_CHECKPOINT")
+
+        # 4. Atomic durable nonce consumption & high-water mark advance (only if valid so far!)
+        if ledger is not None and not errors:
+            ledger_errs = ledger.consume_and_advance(
+                nonce=envelope.dart_claim.handoff_nonce,
+                transition_id=envelope.dart_claim.transition_id,
+                sequence_number=envelope.dart_claim.sequence_number,
+                epoch_index=envelope.dart_claim.epoch_index,
+            )
+            errors.extend(ledger_errs)
+
+        # 5. Post-ledger TOCTOU barrier immediately before L3 grant
+        if (
+            envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE"
+            and dart_db is not None
+            and envelope.dart_claim.checkpoint_id
+        ):
+            root = Path(dart_db.status()["root"])
+            cp_dir = root / "checkpoints" / envelope.dart_claim.checkpoint_id
+            if cp_dir.is_dir():
+                scope = envelope.dart_claim.recovery_scope
                 check_files = scope.included_resources if (scope and scope.included_resources) else ["state.json", "wal.jsonl"]
-                for fname in check_files:
-                    live_f = root / fname
-                    cp_f = cp_dir / fname
-                    if cp_f.is_file() and (not live_f.is_file() or _sha256_file(live_f) != _sha256_file(cp_f)):
-                        errors.append(f"RESTORATION_STATE_DIVERGENCE:{fname}")
-                    if fname.endswith((".sqlite", ".db")):
-                        # Verify SQLite table/schema/WAL equivalence + no stale orphan -wal sidecar
-                        db_obs_live = ana.SQLiteSideEffectObserver([live_f]).snapshot()
-                        db_obs_cp = ana.SQLiteSideEffectObserver([cp_f]).snapshot()
-                        live_tbls = (db_obs_live.get(str(live_f.resolve())) or {}).get("tables")
-                        cp_tbls = (db_obs_cp.get(str(cp_f.resolve())) or {}).get("tables")
-                        if live_tbls != cp_tbls:
-                            errors.append(f"RESTORATION_SQLITE_TABLE_DIVERGENCE:{fname}")
-                        live_wal_sc = Path(str(live_f) + "-wal")
-                        cp_wal_sc = Path(str(cp_f) + "-wal")
-                        if live_wal_sc.is_file() and not cp_wal_sc.is_file() and live_wal_sc.stat().st_size > 0:
-                            errors.append(f"RESTORATION_STALE_WAL_SIDECAR:{fname}-wal")
+                errs3, d3, t3, w3 = _verify_restored_state_once(root, cp_dir, check_files)
+                errors.extend(errs3)
+                verified_live_digests = d3
+                if "d1" in locals():
+                    errors.extend(_detect_toctou_drift(check_files, d1, t1, w1, d3, t3, w3))
 
-    # 4. Atomic durable nonce consumption & high-water mark advance (only if valid so far!)
-    if ledger is not None and not errors:
-        ledger_errs = ledger.consume_and_advance(
-            nonce=envelope.dart_claim.handoff_nonce,
-            transition_id=envelope.dart_claim.transition_id,
-            sequence_number=envelope.dart_claim.sequence_number,
-            epoch_index=envelope.dart_claim.epoch_index,
-        )
-        errors.extend(ledger_errs)
-
-    achieved_levels: List[str] = []
-    if dart_verified and not any(e.startswith(("DART_", "HANDOFF_")) for e in errors):
-        achieved_levels.append(STATE_ASSURANCE_LEVELS["L1"])
-    if STATE_ASSURANCE_LEVELS["L1"] in achieved_levels and notary_verified and not errors:
-        achieved_levels.append(STATE_ASSURANCE_LEVELS["L2"])
-    if (
-        STATE_ASSURANCE_LEVELS["L2"] in achieved_levels
-        and envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE"
-        and not any(e.startswith(("RESTORE_", "RESTORATION_", "DART_", "PATH_", "SYMLINK_", "MISSING_RECOVERY_")) for e in errors)
-    ):
-        achieved_levels.append(STATE_ASSURANCE_LEVELS["L3"])
+        achieved_levels: List[str] = []
+        if dart_verified and not any(e.startswith(("DART_", "HANDOFF_")) for e in errors):
+            achieved_levels.append(STATE_ASSURANCE_LEVELS["L1"])
+        if STATE_ASSURANCE_LEVELS["L1"] in achieved_levels and notary_verified and not errors:
+            achieved_levels.append(STATE_ASSURANCE_LEVELS["L2"])
+        if (
+            STATE_ASSURANCE_LEVELS["L2"] in achieved_levels
+            and envelope.dart_claim.restoration_outcome == "RESTORED_IN_SCOPE"
+            and restoration_verified
+            and not any(e.startswith(("RESTORE_", "RESTORATION_", "DART_", "PATH_", "SYMLINK_", "MISSING_RECOVERY_")) for e in errors)
+        ):
+            achieved_levels.append(STATE_ASSURANCE_LEVELS["L3"])
 
     return {
         "schema": "xoras.dart_notary_handoff_verdict.v3",
@@ -693,6 +828,8 @@ def evaluate_handoff(
         "achieved_levels": achieved_levels,
         "derived_notary_levels": derived_levels,
         "binding_digest": envelope.binding_digest(),
+        "fencing_mode": fencing_mode,
+        "verified_live_digests": verified_live_digests,
         "recorded_status": envelope.dart_claim.recorded_status,
         "notary_verdict": att.notary_verdict,
         "restoration_outcome": envelope.dart_claim.restoration_outcome,

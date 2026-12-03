@@ -15,6 +15,7 @@ class KernelDriftDetector:
     def __init__(self, root_path: str):
         self.root = Path(root_path).resolve()
         self.baseline_hashes: Dict[str, str] = {}
+        self.extensions: Optional[List[str]] = None
         self.merkle_root: str = ""
 
     def hash_file(self, file_path: Path) -> Optional[str]:
@@ -31,19 +32,22 @@ class KernelDriftDetector:
 
     def snapshot(self, extensions: Optional[List[str]] = None) -> Tuple[str, int]:
         """Snapshots repository state and computes root Merkle digest."""
+        self.extensions = list(extensions) if extensions else None
         current_hashes = {}
         sorted_digests = []
+        skip_dirs = {".git", "__pycache__", "node_modules"}
 
-        for root_dir, _, files in os.walk(self.root):
+        for root_dir, dirnames, files in os.walk(self.root):
+            dirnames[:] = sorted(d for d in dirnames if d not in skip_dirs)
             for file_name in sorted(files):
                 if file_name.startswith((".git", "__pycache__", "node_modules")):
                     continue
                 full_path = Path(root_dir) / file_name
-                if extensions and full_path.suffix not in extensions:
+                if self.extensions and full_path.suffix not in self.extensions:
                     continue
                 rel_path = str(full_path.relative_to(self.root)).replace("\\", "/")
                 digest = self.hash_file(full_path)
-                if digest:
+                if digest is not None:
                     current_hashes[rel_path] = digest
                     sorted_digests.append(f"{rel_path}:{digest}")
 
@@ -53,24 +57,31 @@ class KernelDriftDetector:
         return self.merkle_root, len(current_hashes)
 
     def detect_drift(self) -> Dict[str, List[str]]:
-        """Identifies added, modified, or removed files against baseline."""
-        drift_report = {
+        """Identifies added, modified, removed, or unreadable files against baseline."""
+        drift_report: Dict[str, List[str]] = {
             "added": [],
             "modified": [],
-            "deleted": []
+            "deleted": [],
+            "errors": [],
         }
 
         seen_paths = set()
-        for root_dir, _, files in os.walk(self.root):
-            for file_name in files:
+        skip_dirs = {".git", "__pycache__", "node_modules"}
+        for root_dir, dirnames, files in os.walk(self.root):
+            dirnames[:] = sorted(d for d in dirnames if d not in skip_dirs)
+            for file_name in sorted(files):
                 if file_name.startswith((".git", "__pycache__", "node_modules")):
                     continue
                 full_path = Path(root_dir) / file_name
+                if self.extensions and full_path.suffix not in self.extensions:
+                    continue
                 rel_path = str(full_path.relative_to(self.root)).replace("\\", "/")
                 seen_paths.add(rel_path)
 
                 current_digest = self.hash_file(full_path)
-                if rel_path not in self.baseline_hashes:
+                if current_digest is None:
+                    drift_report["errors"].append(rel_path)
+                elif rel_path not in self.baseline_hashes:
                     drift_report["added"].append(rel_path)
                 elif current_digest != self.baseline_hashes[rel_path]:
                     drift_report["modified"].append(rel_path)

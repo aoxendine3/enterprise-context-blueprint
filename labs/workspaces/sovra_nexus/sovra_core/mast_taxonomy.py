@@ -109,14 +109,18 @@ class MASTTaxonomy:
         self.history.append(result)
         return result
 
-    def trigger_healing_pulse(self, evaluation: Dict[str, Any]) -> Dict[str, Any]:
+    def trigger_healing_pulse(self, evaluation: Dict[str, Any], remediator: Any = None) -> Dict[str, Any]:
         """
-        Executes autonomous healing pulse to neutralize detected risk.
+        Triggers a remediation callback if provided; otherwise reports ADVISORY_ONLY
+        rather than claiming a simulated heal occurred.
         """
         dom_risk = evaluation.get("dominant_risk", "none")
         healing_action = f"Neutralize {dom_risk}: clear transient buffers, re-anchor Merkle root, enforce token budget"
+        remediated = False
+        if callable(remediator):
+            remediated = bool(remediator(evaluation))
         return {
-            "status": "HEALED",
+            "status": "REMEDIATED" if remediated else "ADVISORY_ONLY",
             "action": healing_action,
             "timestamp": time.time(),
             "previous_risk_score": evaluation.get("risk_score")

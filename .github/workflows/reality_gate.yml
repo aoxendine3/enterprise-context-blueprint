@@ -1,0 +1,89 @@
+name: Reality Gate
+
+# ---------------------------------------------------------------------------
+# RUNNER PIN: macos-14 (Apple Silicon, arm64) — REQUIRED, do not weaken.
+# ops/scripts/verify_all_production_gates.sh (production Gate 6, the pyO3 Rust
+# crate) hardcodes /opt/homebrew/opt/python@3.14/... and links -lpython3.14.
+# Those paths only exist on an arm64 macOS Homebrew tree, so ubuntu runners
+# cannot discharge the gate. We install Python 3.14 via Homebrew below rather
+# than skipping or relaxing any check. Full fail-closed semantics are kept.
+# ---------------------------------------------------------------------------
+on:
+  pull_request:
+    branches: [ "main" ]
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  reality-gate:
+    name: reality-gate
+    runs-on: macos-14
+    timeout-minutes: 90
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Homebrew Python 3.14 (required by production gate 6 pyO3 build)
+        run: |
+          brew install python@3.14
+          echo "/opt/homebrew/opt/python@3.14/bin" >> "$GITHUB_PATH"
+          /opt/homebrew/opt/python@3.14/bin/python3.14 -m pip install --upgrade pip
+          /opt/homebrew/opt/python@3.14/bin/python3.14 -m pip install pytest z3-solver
+
+      - name: Set up general Python 3.12 (pytest, z3-solver)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python gate dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pytest z3-solver
+
+      - name: Install Z3 CLI and sqlite3
+        run: brew install z3 sqlite
+
+      - name: Set up Node.js >= 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Zig 0.16.0 (digest-pinned dual mirror — pin from reproducible_build_audit.yml)
+        run: |
+          PINNED_VERSION="0.16.0"
+          EXPECTED_SHA="b23d70deaa879b5c2d486ed3316f7eaa53e84acf6fc9cc747de152450d401489"
+          TARBALL="zig-aarch64-macos-${PINNED_VERSION}.tar.xz"
+          PRIMARY_URL="https://ziglang.org/download/${PINNED_VERSION}/${TARBALL}"
+          MIRROR_URL="https://pkg.hexops.org/zig/${TARBALL}"
+          mkdir -p /tmp/zig_stage /tmp/zig_install
+          curl -sSL --retry 3 --max-time 120 "$PRIMARY_URL" -o /tmp/zig_stage/primary.tar.xz
+          PRIMARY_SHA=$(shasum -a 256 /tmp/zig_stage/primary.tar.xz | awk '{print $1}')
+          [ "$PRIMARY_SHA" = "$EXPECTED_SHA" ] || { echo "FATAL: primary Zig checksum mismatch"; exit 1; }
+          curl -sSL --retry 3 --max-time 120 "$MIRROR_URL" -o /tmp/zig_stage/mirror.tar.xz
+          MIRROR_SHA=$(shasum -a 256 /tmp/zig_stage/mirror.tar.xz | awk '{print $1}')
+          [ "$MIRROR_SHA" = "$EXPECTED_SHA" ] || { echo "FATAL: mirror Zig checksum mismatch"; exit 1; }
+          DIFF_BYTES=$(cmp -l /tmp/zig_stage/primary.tar.xz /tmp/zig_stage/mirror.tar.xz | wc -l | tr -d ' ')
+          [ "$DIFF_BYTES" -eq 0 ] || { echo "FATAL: Zig mirror byte divergence"; exit 1; }
+          tar -xf /tmp/zig_stage/primary.tar.xz -C /tmp/zig_stage
+          cp -R "/tmp/zig_stage/zig-aarch64-macos-${PINNED_VERSION}/"* /tmp/zig_install/
+          echo "/tmp/zig_install" >> "$GITHUB_PATH"
+          /tmp/zig_install/zig version
+
+      - name: Run Reality Gate (fail-closed; writes REALITY_GATE_RECEIPT.json)
+        run: bash ops/scripts/reality_gate.sh
+
+      - name: Upload gate receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reality-gate-receipts
+          path: |
+            memory/catch_log/REALITY_GATE_RECEIPT.json
+            memory/catch_log/CI_REMEDIATION_RECEIPT.json
+          if-no-files-found: warn

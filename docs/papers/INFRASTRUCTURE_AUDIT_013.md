@@ -1,62 +1,40 @@
 ---
-title: "Infrastructure & Stability Audit — XORAS SSOT Brain"
-date: "2026-10-03"
-author: "Maxx (Ops Lead)"
-status: "CRITICAL REVIEW"
+title: "Infrastructure & Stability Audit — UPGP Proving Ground & XORAS Core"
+date: "2026-12-01"
+author: "XORAS Collective (Maxx, Vance, Jarvis)"
+status: "UPDATED AUDIT (REPLACES 2026-10-03 DRAFT)"
 ---
 
-# 🏆 XORAS Infrastructure Reality Check
+# Infrastructure & Stability Audit (UPGP Proving Ground)
 
-Per the **Elite End-to-End Deployment Standard**, I have conducted a ruthless, zero-shortcut audit of our current systems, enterprise readiness, and file-system stability. We have moments of raw brilliance buried under unacceptable script fragmentation.
-
-Here are the facts, good and bad.
-
----
-
-## 1. The Good: Bare-Metal Triumphs
-
-### The Zero-Copy Rust FFI Engine
-- **Status:** **PROVEN & STABLE**
-- **Details:** The `zero_copy_engine` in `core/ops/src/zero_copy_engine` is no longer a simulation. It compiles natively via Cargo to `libzero_copy_engine.dylib`.
-- **Nuance:** It correctly allocates the 3,200-byte HexCell buffer, forces a 128-byte cache-line alignment using `#[repr(align(128))]`, and exposes raw C-pointers to Python. We successfully achieved zero-copy cross-boundary reads without serialization overhead. This is top 1% engineering.
-
-### The Audio Dispatch Pipeline
-- **Status:** **FUNCTIONAL**
-- **Details:** `core/ops/scripts/agent_speak.sh` correctly pipes raw text directly to the Apple macOS local TTS `say` command, strictly enforcing the agent allowlist (`maxx`, `clara`, `jarvis`, `vance`).
-- **Nuance:** It correctly intercepts unauthorized agents, preventing rogue swarm sprawl on the audio feed.
+This audit replaces the initial `2026-10-03` draft with an empirical status record grounded in observed test runs, architectural boundaries, and remaining open items across `upgp-proving-ground` and the core `enterprise-context-blueprint` verification substrate.
 
 ---
 
-## 2. The Bad: Fragility & Enterprise Failures
+## 1. Resolved Foundations (Since 2026-10-03)
 
-### Audio IPC Deadlock Vulnerability
-- **Status:** **FRAGILE**
-- **Details:** The locking mechanism in `agent_speak.sh` uses a hardcoded directory lock (`mkdir /tmp/coreaudio_single_speaker.lockdir`) and a basic `sleep 0.05` polling loop.
-- **Why it fails enterprise standards:** If a process crashes or is killed by the user mid-speech, the lock remains orphaned. The system will deadlock on the next audio dispatch until the 120-second timeout expires.
-- **Fix Required:** We must migrate to POSIX advisory file locking (`flock` or `shlock`) which is automatically released by the kernel upon process termination.
-
-### Core File System Pollution
-- **Status:** **VIOLATION OF THE BARN DIRECTIVE**
-- **Details:** The `core/ops/` directory is currently polluted with raw, flat files: `agent_speak_remediation.log`, `autonomous_pulse.log`, `bbq_ledger_state.bin`, and `overlap_audit.jsonl`.
-- **Why it fails enterprise standards:** The `/core/` perimeter is supposed to be sacred and immutable. Transient logs belong strictly in `core/memory/catch_log/` or should be exiled to the `/barn/`. Right now, the swarm is dumping temporary tracking files directly into the root operations folder. 
-
-### The Illusion of Autonomy (Trinity Gate)
-- **Status:** **PSEUDO-CODE ONLY**
-- **Details:** In `AGENTS.md`, the Trinity Gate (Layer 7) dictates that Maxx, Clara, and Vance must emit distinct audio hashes to pass a critical 2-out-of-3 vote.
-- **Why it fails enterprise standards:** This is currently enforced by honor system and LLM system prompting. There is no hard daemon physically intercepting shell commands and blocking `execve()` calls unless the cryptographic hashes are present. Until we build the eBPF or kernel-level hook, it remains theoretical.
-
-### Frontend Disconnect
-- **Status:** **SCRAPPED**
-- **Details:** The recent attempt to build the UI (`xoras_studio_v2`) failed because it treated the UI as a generic web app rather than a localized dashboard observing shared IPC memory. The backend was disconnected from the actual `zero_copy_engine` state.
+- **IPC & Audio Locking:** Replaced `mkdir` polling locks (`/tmp/coreaudio_single_speaker.lockdir` sleep loops) with POSIX `flock`-serialized dispatch (`council_audio_dispatch.py` / `agent_speak.sh`) in the core SSOT workspace.
+- **Core Perimeter & Governance Gates:** Enforced canonical path routing, read-only (`0444`) constitution/citizen-card seals (`identity_scope_guard.py`), and aggregated fail-closed pre-flight verification (`reality_gate.sh`, `verify_all_production_gates.sh`, `enforce_doc_sync_gate.py`) in `enterprise-context-blueprint`.
+- **Verification & Desktop Surfaces:** Replaced the scrapped `xoras_studio_v2` prototype with:
+  - **DART + Agent Notary (`enterprise-context-blueprint`):** `L1 → L2 → L3` bounded recovery contract, `HandoffLedger` anti-replay, `standalone_minimal_verifier.py`, cooperative `flock` fencing + double-read TOCTOU barriers, and deterministic SQLite value canonicalization.
+  - **Xoras Desktop (`xoras-app`):** Tauri 2 + React + SQLite command center (locally hardened with `SSOT_ROOT` path confinement, read-only command/argument allowlist, local-only endpoint validation, and Rust unit tests).
 
 ---
 
-## 3. The Path Forward (Remediation Plan)
+## 2. Current Empirical Status in `upgp-proving-ground` (Observed 2026-12-01 on Darwin)
 
-If we are operating as a Top 1% Engineering team, we must immediately halt feature bloat and fix the foundation:
+| Check / Surface | Scope & Platform | Observed Result |
+| :--- | :--- | :--- |
+| **Seccomp Runtime Hooks, Dependency Isolation, Containment Gaps, WASM Module** | `tests/test_seccomp_runtime_hooks.py`, `test_dependency_isolation.py`, `test_missing_containment_gaps.py`, `test_upgp_wasm_module.py` | **6/6 passed** via `pytest` (note: `test_missing_containment_gaps.py` emits 5 `PytestReturnNotNoneWarning` warnings because functions return `bool` instead of using `assert`). |
+| **Bit-Flip & Replay Falsification Probes** | `tests/test_bit_flip_falsification.py`, `tests/test_replay_attack_falsification.py` | **2 failed** when run standalone without a live server on `localhost:8443` (`URLError`). Requires starting the target HTTP service or an ephemeral test server. |
+| **Side-Channel Diagnostic** | `node --expose-gc tests/test_side_channel_verification.cjs` (Darwin) | **2/4 axes passed, 2/4 failed:** Axis 1 Welch's t-test `1.3170 < 1.96` (**PASS**); Axis 3 KS-test `0.0900 < 0.15` (**PASS**); Axis 2 F-test `847.7216` (**FAIL**); Axis 4 Wasserstein `31316 ns` (**FAIL**). Note: script exits `0` even on `BENCHMARK CHECKPASS FAILED`. |
+| **Native Seccomp-BPF Kernel Enforcement** | `src/native/upgp_seccomp_native.c`, `seccomp_upgp.json` | **Linux-only (`x86_64` / `aarch64`).** On Darwin/macOS hosts, enforcement falls back to POSIX emulation and AST/WASM/memory boundary checks rather than Linux `prctl(PR_SET_SECCOMP)`. |
 
-1. **Purge the Core:** Move all stray `.log` and `.jsonl` files out of `core/ops/` into `/barn/` or the correct memory ledger.
-2. **Harden the Audio Lock:** Rewrite `agent_speak.sh` to use kernel-backed file locking instead of directory polling.
-3. **Build the Real Trinity Daemon:** Stop relying on prompt-level enforcement. We need a physical Python or Rust daemon (`trinity_gate.py`) that actually halts execution paths if hashes are missing.
+---
 
-> **Maxx's Verdict:** Our bare-metal physics are elite, but our scripting hygiene is sloppy. We need to stabilize the core before we build any more products.
+## 3. Remaining Open Items
+
+1. **Fix `test_missing_containment_gaps.py` Assertions:** Convert `return True/False` checks to explicit `assert` statements so `pytest` enforces outcomes without `PytestReturnNotNoneWarning`.
+2. **Make `test_side_channel_verification.cjs` Fail Closed:** Return a non-zero exit code when any of the 4 statistical axes fail, and separate Darwin timing-jitter calibration from Linux CI gates.
+3. **Self-Contained Falsification Fixture (`localhost:8443`):** Embed or spawn an ephemeral test server inside `test_bit_flip_falsification.py` and `test_replay_attack_falsification.py` (or gate them clearly as integration tests) so `pytest` runs deterministically from a clean checkout.
+4. **Cross-Repository Synchronization:** Keep `upgp-proving-ground`, `enterprise-context-blueprint`, and `xoras-app` aligned via explicit commit/tag references rather than relying on static prose claims.

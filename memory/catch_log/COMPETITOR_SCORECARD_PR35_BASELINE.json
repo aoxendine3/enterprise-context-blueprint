@@ -1,8 +1,20 @@
 {
-  "schema": "xoras.competitor_scorecard.v1",
+  "schema": "xoras.competitor_scorecard.v2",
+  "reviewed_date": "2026-12-01",
   "baseline_tag": "baseline-pr35-016aabc41",
   "baseline_commit": "016aabc414447956f71fee3ae361909aad775d2a",
-  "classification_legend": ["DEMONSTRATED", "DOCUMENTED", "UNVERIFIED", "ABSENT"],
+  "sources": {
+    "XORAS": "baseline-pr35-016aabc41",
+    "Aevum": "https://github.com/aevum-labs/aevum",
+    "Traceseal": "https://www.traceseal.io/",
+    "Pruvz": "https://pruvz.ai/"
+  },
+  "classification_legend": [
+    "DEMONSTRATED",
+    "DOCUMENTED",
+    "NOT_OBSERVED_IN_REVIEWED_PUBLIC_MATERIAL",
+    "ABSENT"
+  ],
   "competitors": ["XORAS_AgentNotary_DART", "Aevum", "Traceseal", "Pruvz"],
   "dimensions": {
     "cryptographic_evidence": {
@@ -13,6 +25,12 @@
     },
     "independent_zero_share_verification": {
       "XORAS_AgentNotary_DART": "DEMONSTRATED",
+      "Aevum": "DOCUMENTED",
+      "Traceseal": "DOCUMENTED",
+      "Pruvz": "DOCUMENTED"
+    },
+    "framework_integration": {
+      "XORAS_AgentNotary_DART": "DEMONSTRATED (LangGraph, MCP); DOCUMENTED (CrewAI)",
       "Aevum": "DOCUMENTED",
       "Traceseal": "DOCUMENTED",
       "Pruvz": "DOCUMENTED"
@@ -29,28 +47,34 @@
       "Traceseal": "DOCUMENTED",
       "Pruvz": "DOCUMENTED"
     },
+    "runtime_containment_and_enforcement": {
+      "XORAS_AgentNotary_DART": "DEMONSTRATED (container isolation); ABSENT (inline policy firewall)",
+      "Aevum": "DOCUMENTED",
+      "Traceseal": "DOCUMENTED",
+      "Pruvz": "ABSENT"
+    },
     "bounded_3_level_historical_recovery_L1_L2_L3": {
       "XORAS_AgentNotary_DART": "DEMONSTRATED",
-      "Aevum": "ABSENT",
-      "Traceseal": "ABSENT",
+      "Aevum": "NOT_OBSERVED_IN_REVIEWED_PUBLIC_MATERIAL",
+      "Traceseal": "NOT_OBSERVED_IN_REVIEWED_PUBLIC_MATERIAL",
       "Pruvz": "ABSENT"
     },
     "post_restore_sqlite_wal_and_scope_equivalence": {
       "XORAS_AgentNotary_DART": "DEMONSTRATED",
-      "Aevum": "UNVERIFIED",
-      "Traceseal": "UNVERIFIED",
+      "Aevum": "NOT_OBSERVED_IN_REVIEWED_PUBLIC_MATERIAL",
+      "Traceseal": "NOT_OBSERVED_IN_REVIEWED_PUBLIC_MATERIAL",
       "Pruvz": "ABSENT"
     },
     "external_trust_anchor_and_key_revocation": {
-      "XORAS_AgentNotary_DART": "DEMONSTRATED",
+      "XORAS_AgentNotary_DART": "DEMONSTRATED (signed manifest + persisted SPKI restart reload; KeyTrustRegistry class itself is in-memory)",
       "Aevum": "DOCUMENTED",
       "Traceseal": "DOCUMENTED",
-      "Pruvz": "UNVERIFIED"
+      "Pruvz": "NOT_OBSERVED_IN_REVIEWED_PUBLIC_MATERIAL"
     },
     "external_saas_business_outcome_readback": {
       "XORAS_AgentNotary_DART": "ABSENT",
-      "Aevum": "ABSENT",
-      "Traceseal": "ABSENT",
+      "Aevum": "NOT_OBSERVED_IN_REVIEWED_PUBLIC_MATERIAL",
+      "Traceseal": "NOT_OBSERVED_IN_REVIEWED_PUBLIC_MATERIAL",
       "Pruvz": "DOCUMENTED"
     }
   }

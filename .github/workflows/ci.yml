@@ -1,0 +1,46 @@
+name: Isolated Package & DART Smoke
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  push:
+    branches: [ "main", "docs/pr38-paper-proofs-and-claim-hardening" ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-python-and-docker:
+    name: isolated-python-and-docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and dev dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -e ".[dev]"
+
+      - name: Run DART and Governed Action unit tests
+        run: |
+          PYTHONPATH=. python3 -m pytest -v \
+            workspaces/sandboxes/maxx/exp001d/test_ring_buffer.py \
+            tests/test_experiment_002_governed_action.py \
+            tests/test_seventh_layer_guard_bypass_regression.py \
+            tests/test_ollama_fleet_cleaner_and_dart.py
+          PYTHONPATH=. python3 tests/test_dart_db.py
+          PYTHONPATH=. python3 tests/test_dart_cage_lattice.py
+
+      - name: Build isolated Docker sandbox image
+        run: docker build -t xoras-isolated -f core/ops/docker/Dockerfile.isolated .
+
+      - name: Run isolated sandbox (--network none --read-only)
+        run: docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m xoras-isolated

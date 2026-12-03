@@ -77,7 +77,8 @@ def test_blackbox_engine_admits_valid_code_with_passing_tests():
     })
 
     assert admitted
-    assert result.startswith("GOLDEN-")
+    assert "GOLDEN-001" in result
+    assert result.startswith("BENCH_VERIFIED")
 
 if __name__ == "__main__":
     pytest.main(["-v", __file__])

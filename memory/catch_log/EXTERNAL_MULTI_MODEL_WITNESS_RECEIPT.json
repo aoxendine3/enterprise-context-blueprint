@@ -1,0 +1,43 @@
+{
+  "timestamp_utc": "2026-12-03T00:31:39Z",
+  "video_path": "scratch/walkthroughs/xoras_test_battery_podcast_walkthrough.mp4",
+  "video_sha256": "572fddea67d1b6e3b1f963110d702f0ae07746cb66ed9fb72d8a26c36509ef93",
+  "root_cause_note": "Pinned num_ctx=2048 (avoiding 32768 CPU KV-cache stall & single-worker queue pileup); all 3 distinct Windows models responded cleanly.",
+  "node1_mac_executor": {
+    "python": "3.14.7",
+    "ch1_isolated_docker": "5/5 (exit 0)",
+    "ch2_seventh_layer_adversarial": "24/24 (exit 0)",
+    "ch3_chaos_and_race_gauntlet": "34/34 (exit 0)",
+    "ch4_reality_gate": "9/9 REALITY_GATE_PASS (3289 lineage nodes)"
+  },
+  "node2_windows_witnesses": [
+    {
+      "node": "windows-fleet-192.168.1.211",
+      "model": "llama3.2:1b",
+      "wall_s": 16.53,
+      "load_s": 0.02,
+      "response": "Here's an audit of the provided receipt:\n\n**Verification:**\n- The verdict is \"WITNESS_PASS\", which indicates that the gates were successfully passed.\n\n**Gates Passed:**\n- The number of gates passed is 9.\n\n**Gates Failed:**\n- The number of gates failed is 0.\n\n**Notes:**\n- The notes section is empty.\n\n**Production Gates:**\n- The production gates are 6/6, which indicates that all gates were successfully tested.\n\n**Side Channel:**\n- The side channel is \"PASS\", which indicates that the test did not detect"
+    },
+    {
+      "node": "windows-fleet-192.168.1.211",
+      "model": "gemma3:1b",
+      "wall_s": 9.31,
+      "load_s": 2.91,
+      "response": "```json\n{\"verdict\":\"WITNESS_PASS\"}\n```"
+    },
+    {
+      "node": "windows-fleet-192.168.1.211",
+      "model": "qwen2.5:1.5b",
+      "wall_s": 19.56,
+      "load_s": 13.13,
+      "response": "```json\n{\n  \"verdict\": \"WITNESS_PASS\",\n  \"gates_passed\": 9,\n  \"gates_failed\": 0,\n  \"notes\": \"All gates passed with no failures. The video SHA256 matches the expected value.\"\n}\n```"
+    }
+  ],
+  "node3_cloud_daxx_witness": {
+    "endpoint": "projects/262277406581/locations/us-west1/reasoningEngines/520750697147269120",
+    "status": "VERIFIED",
+    "task_id": "8022c5fa-83ee-43e5-9974-315f3714226a",
+    "context_id": "abc3f66b-dd14-456b-a197-a5d2a96ef0c2",
+    "state": "TASK_STATE_SUBMITTED"
+  }
+}

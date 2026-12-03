@@ -344,6 +344,88 @@ class SQLiteSideEffectObserver:
     def __init__(self, db_paths: List[Path]):
         self.db_paths = [Path(p).resolve() for p in db_paths]
 
+    @staticmethod
+    def _canonicalize_sqlite_sql(sql: Optional[str]) -> str:
+        """
+        Quote-aware SQL DDL canonicalizer: strips -- and /* */ comments and collapses
+        extraneous whitespace outside quoted identifiers/literals without altering semantics.
+        """
+        if not sql:
+            return ""
+        out: List[str] = []
+        i, n = 0, len(sql)
+        in_sq, in_dq = False, False
+        while i < n:
+            ch = sql[i]
+            if in_sq:
+                out.append(ch)
+                if ch == "'" and i + 1 < n and sql[i + 1] == "'":
+                    out.append(sql[i + 1])
+                    i += 2
+                    continue
+                if ch == "'":
+                    in_sq = False
+                i += 1
+            elif in_dq:
+                out.append(ch)
+                if ch == '"' and i + 1 < n and sql[i + 1] == '"':
+                    out.append(sql[i + 1])
+                    i += 2
+                    continue
+                if ch == '"':
+                    in_dq = False
+                i += 1
+            else:
+                if ch == "'":
+                    in_sq = True
+                    out.append(ch)
+                    i += 1
+                elif ch == '"':
+                    in_dq = True
+                    out.append(ch)
+                    i += 1
+                elif ch == "-" and i + 1 < n and sql[i + 1] == "-":
+                    i += 2
+                    while i < n and sql[i] != "\n":
+                        i += 1
+                elif ch == "/" and i + 1 < n and sql[i + 1] == "*":
+                    i += 2
+                    while i + 1 < n and not (sql[i] == "*" and sql[i + 1] == "/"):
+                        i += 1
+                    i += 2
+                elif ch.isspace():
+                    if out and out[-1] != " ":
+                        out.append(" ")
+                    i += 1
+                else:
+                    out.append(ch)
+                    i += 1
+        return "".join(out).strip()
+
+    @staticmethod
+    def _encode_sqlite_value(val: Any) -> Any:
+        """Deterministically tag SQLite cell values (including bytes/bytearray/NULL/floats) for canonical JSON."""
+        if val is None:
+            return {"t": "null"}
+        if isinstance(val, bool):
+            return {"t": "bool", "v": val}
+        if isinstance(val, int):
+            return {"t": "int", "v": val}
+        if isinstance(val, float):
+            return {"t": "float", "v": repr(val)}
+        if isinstance(val, str):
+            return {"t": "str", "v": val}
+        if isinstance(val, (bytes, bytearray, memoryview)):
+            return {"t": "bytes", "hex": bytes(val).hex()}
+        if isinstance(val, (list, tuple)):
+            return {"t": "seq", "v": [SQLiteSideEffectObserver._encode_sqlite_value(x) for x in val]}
+        if isinstance(val, dict):
+            return {
+                "t": "map",
+                "v": [[str(k), SQLiteSideEffectObserver._encode_sqlite_value(v)] for k, v in sorted(val.items(), key=lambda kv: str(kv[0]))],
+            }
+        return {"t": "repr", "type": type(val).__name__, "v": repr(val)}
+
     def snapshot(self) -> Dict[str, Any]:
         import sqlite3
 
@@ -352,42 +434,77 @@ class SQLiteSideEffectObserver:
             if not dbp.is_file():
                 state[str(dbp)] = {"exists": False, "tables": {}}
                 continue
-            st = os.lstat(dbp)
-            wal_path = Path(str(dbp) + "-wal")
-            wal_info: Dict[str, Any] = {"exists": wal_path.is_file()}
-            if wal_path.is_file():
-                wbytes = wal_path.read_bytes()
-                wal_info["size"] = len(wbytes)
-                wal_info["sha256"] = _sha256_hex(wbytes)
-            conn = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True)
             try:
-                schema_ver = conn.execute("PRAGMA schema_version").fetchone()[0]
-                user_ver = conn.execute("PRAGMA user_version").fetchone()[0]
-                journal_mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
-                tables: Dict[str, Any] = {}
-                cur = conn.execute(
-                    "SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
-                )
-                for tname, tsql in cur.fetchall():
-                    rows = conn.execute(f'SELECT * FROM "{tname}"').fetchall()
-                    row_hashes = sorted(_sha256_hex(_canonical(list(r))) for r in rows)
-                    tables[tname] = {
-                        "sql_sha256": _sha256_hex((tsql or "").encode("utf-8")),
-                        "row_count": len(rows),
-                        "rows_sha256": _sha256_hex(_canonical(row_hashes)),
+                st = os.lstat(dbp)
+                wal_path = Path(str(dbp) + "-wal")
+                wal_info: Dict[str, Any] = {"exists": wal_path.is_file()}
+                if wal_path.is_file():
+                    wbytes = wal_path.read_bytes()
+                    wal_info["size"] = len(wbytes)
+                    wal_info["sha256"] = _sha256_hex(wbytes)
+                conn = sqlite3.connect(f"file:{dbp}?mode=ro", uri=True)
+                try:
+                    schema_ver = conn.execute("PRAGMA schema_version").fetchone()[0]
+                    user_ver = conn.execute("PRAGMA user_version").fetchone()[0]
+                    journal_mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
+                    foreign_keys = conn.execute("PRAGMA foreign_keys").fetchone()[0]
+                    try:
+                        trusted_schema_row = conn.execute("PRAGMA trusted_schema").fetchone()
+                        trusted_schema = trusted_schema_row[0] if trusted_schema_row else None
+                    except Exception:
+                        trusted_schema = None
+                    tables: Dict[str, Any] = {}
+                    cur = conn.execute(
+                        "SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+                    )
+                    for tname, tsql in cur.fetchall():
+                        rows = conn.execute(f'SELECT * FROM "{tname}"').fetchall()
+                        row_hashes = sorted(
+                            _sha256_hex(_canonical([self._encode_sqlite_value(col) for col in r])) for r in rows
+                        )
+                        tables[tname] = {
+                            "sql_sha256": _sha256_hex(self._canonicalize_sqlite_sql(tsql).encode("utf-8")),
+                            "row_count": len(rows),
+                            "rows_sha256": _sha256_hex(_canonical(row_hashes)),
+                        }
+                    meta_objs: Dict[str, Dict[str, str]] = {"trigger": {}, "view": {}, "index": {}}
+                    mcur = conn.execute(
+                        "SELECT type, name, sql FROM sqlite_master "
+                        "WHERE type IN ('trigger', 'view', 'index') AND name NOT LIKE 'sqlite_%' "
+                        "ORDER BY type, name"
+                    )
+                    for mtype, mname, msql in mcur.fetchall():
+                        meta_objs[mtype][mname] = _sha256_hex(self._canonicalize_sqlite_sql(msql).encode("utf-8"))
+                    metadata_sha256 = _sha256_hex(_canonical(meta_objs))
+                    security_pragmas = {
+                        "foreign_keys": foreign_keys,
+                        "trusted_schema": trusted_schema,
                     }
+                    operational_pragmas = {
+                        "journal_mode": journal_mode,
+                    }
+                    state[str(dbp)] = {
+                        "exists": True,
+                        "db_ino": st.st_ino,
+                        "db_file_sha256": _sha256_hex(dbp.read_bytes()),
+                        "schema_version": schema_ver,
+                        "user_version": user_ver,
+                        "journal_mode": journal_mode,
+                        "security_pragmas": security_pragmas,
+                        "operational_pragmas": operational_pragmas,
+                        "metadata_objects": meta_objs,
+                        "metadata_sha256": metadata_sha256,
+                        "wal": wal_info,
+                        "tables": tables,
+                    }
+                finally:
+                    conn.close()
+            except Exception as exc:
                 state[str(dbp)] = {
                     "exists": True,
-                    "db_ino": st.st_ino,
-                    "db_file_sha256": _sha256_hex(dbp.read_bytes()),
-                    "schema_version": schema_ver,
-                    "user_version": user_ver,
-                    "journal_mode": journal_mode,
-                    "wal": wal_info,
-                    "tables": tables,
+                    "error": f"SQLITE_SNAPSHOT_ERROR:{type(exc).__name__}:{exc}",
+                    "tables": None,
                 }
-            finally:
-                conn.close()
         return state
 
     @staticmethod
@@ -410,11 +527,19 @@ class SQLiteSideEffectObserver:
                 })
             if b_db.get("wal") != a_db.get("wal"):
                 wal_changed.append({"db": dbp, "before": b_db.get("wal"), "after": a_db.get("wal")})
-            if b_db.get("schema_version") != a_db.get("schema_version"):
+            if (
+                b_db.get("schema_version") != a_db.get("schema_version")
+                or b_db.get("metadata_sha256") != a_db.get("metadata_sha256")
+                or b_db.get("security_pragmas") != a_db.get("security_pragmas")
+            ):
                 schema_changed.append({
                     "db": dbp,
                     "before_schema_version": b_db.get("schema_version"),
                     "after_schema_version": a_db.get("schema_version"),
+                    "before_metadata_sha256": b_db.get("metadata_sha256"),
+                    "after_metadata_sha256": a_db.get("metadata_sha256"),
+                    "before_security_pragmas": b_db.get("security_pragmas"),
+                    "after_security_pragmas": a_db.get("security_pragmas"),
                 })
             b_tables = b_db.get("tables", {})
             a_tables = a_db.get("tables", {})

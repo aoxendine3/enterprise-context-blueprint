@@ -35,9 +35,20 @@ PRODUCTION_STATUS="FAIL"
 if run_gate "production gates (6/6)" bash ops/scripts/verify_all_production_gates.sh; then
   PRODUCTION_STATUS="PASS"
 fi
-run_gate "side-channel 4/4" node --expose-gc core/ops/scripts/test_side_channel_verification.cjs || true
-run_gate "DART cage lattice 7/7" python3 tests/test_dart_cage_lattice.py || true
-run_gate "Z3 cage_containment UNSAT" z3 -smt2 -T:30 core/ops/security/cage_containment.smt2 || true
+SIDE_CHANNEL_STATUS="FAIL"
+if run_gate "side-channel 4/4" node --expose-gc core/ops/scripts/test_side_channel_verification.cjs; then
+  SIDE_CHANNEL_STATUS="PASS"
+fi
+
+DART_LATTICE_STATUS="FAIL"
+if run_gate "DART cage lattice 7/7" python3 tests/test_dart_cage_lattice.py; then
+  DART_LATTICE_STATUS="PASS"
+fi
+
+Z3_UNSAT_STATUS="FAIL"
+if run_gate "Z3 cage_containment UNSAT" bash -c 'out="$(z3 -smt2 -T:30 core/ops/security/cage_containment.smt2)" && printf "%s\n" "$out" | grep -qx "unsat"'; then
+  Z3_UNSAT_STATUS="PASS"
+fi
 
 WRITER_STATUS="FAIL"
 if run_gate "sovereign writer verification" bash ops/scripts/verify_sovereign_file_writer.sh; then
@@ -87,6 +98,9 @@ cat > memory/catch_log/REALITY_GATE_RECEIPT.json <<RECEIPT || { note "[FAIL] rec
   "gates_total": 9,
   "first_failure": "${FAIL_AT}",
   "production_gates": "$( [ "$PRODUCTION_STATUS" = "PASS" ] && echo '6/6' || echo 'FAILED' )",
+  "side_channel": "${SIDE_CHANNEL_STATUS}",
+  "dart_cage_lattice": "${DART_LATTICE_STATUS}",
+  "z3_cage_containment": "${Z3_UNSAT_STATUS}",
   "sovereign_writer_verification": "${WRITER_STATUS}",
   "cockpit_verification": "${COCKPIT_STATUS}",
   "ci_surface_verification": "${CI_SURFACE_STATUS}",
@@ -94,6 +108,22 @@ cat > memory/catch_log/REALITY_GATE_RECEIPT.json <<RECEIPT || { note "[FAIL] rec
   "world_file_lineage_nodes": "${LINEAGE}"
 }
 RECEIPT
+
+python3 -c '
+import hashlib, json
+from pathlib import Path
+rec = json.loads(Path("memory/catch_log/REALITY_GATE_RECEIPT.json").read_text())
+hist = Path("memory/catch_log/REALITY_GATE_HISTORY.jsonl")
+prev = "GENESIS"
+if hist.exists():
+    lines = [l for l in hist.read_text().splitlines() if l.strip()]
+    if lines:
+        prev = json.loads(lines[-1]).get("sha256", "GENESIS")
+entry = dict(rec, prev_sha256=prev)
+entry["sha256"] = hashlib.sha256(json.dumps(entry, sort_keys=True).encode("utf-8")).hexdigest()
+with hist.open("a", encoding="utf-8") as fh:
+    fh.write(json.dumps(entry) + "\n")
+' || { note "[FAIL] history append failed"; exit 1; }
 
 note "verdict: ${VERDICT}  passed=${PASSED} failed=${FAILED}  first_failure=${FAIL_AT:-none}"
 [ "$FAILED" -eq 0 ]
