@@ -126,8 +126,14 @@ class DartDb:
                         lock_fh.close()
 
     # ------------------------------------------------------------------ open /
-    def _init_cold(self) -> None:
+    def _connect_cold(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.cold_path)
+        conn.execute("PRAGMA foreign_keys=ON;")
+        conn.execute("PRAGMA trusted_schema=OFF;")
+        return conn
+
+    def _init_cold(self) -> None:
+        conn = self._connect_cold()
         try:
             conn.execute(
                 """
@@ -178,7 +184,7 @@ class DartDb:
         tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         tmp.replace(self.state_path)
 
-    def _recover(self) -> None:
+    def _recover(self, save_state: bool = True) -> None:
         """Rebuild hot ring from WAL tail; restore Merkle root from state."""
         state = self._load_state()
         self._merkle_root = state.get("merkle_root", "0" * 64)
@@ -186,7 +192,8 @@ class DartDb:
         self._epoch_leaves = []
 
         if not self.wal_path.exists():
-            self._save_state()
+            if save_state:
+                self._save_state()
             return
 
         rows: List[Dict[str, Any]] = []
@@ -215,7 +222,8 @@ class DartDb:
         if rows:
             self._hot._write_ptr = int(rows[-1]["sequence"]) + 1
         self._last_auto_safe_at = self._hot.total_writes
-        self._save_state()
+        if save_state:
+            self._save_state()
 
     # -------------------------------------------------------------- record API
     def record(
@@ -301,7 +309,7 @@ class DartDb:
             raise ValueError(f"unknown clearance {clearance!r}")
         ceiling = LATTICE_LEVEL[clearance]
         with self.state_fence():
-            conn = sqlite3.connect(self.cold_path)
+            conn = self._connect_cold()
             try:
                 cur = conn.execute(
                     """
@@ -382,7 +390,7 @@ class DartDb:
         cell_hash = _cell_hash(
             sequence, timestamp_ns, agent_id, action_hash, state_flags, payload
         )
-        conn = sqlite3.connect(self.cold_path)
+        conn = self._connect_cold()
         try:
             conn.execute(
                 """
@@ -569,7 +577,7 @@ class DartDb:
                 elif sc_live.exists():
                     sc_live.unlink()
             self._hot = DartMemoryManager(capacity=self.capacity)
-            self._recover()
+            self._recover(save_state=False)
 
     def list_checkpoints(self) -> List[Dict[str, Any]]:
         if not self.checkpoint_index.exists():

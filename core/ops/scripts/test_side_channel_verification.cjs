@@ -248,6 +248,7 @@ async function executeUPGPVerificationSuite() {
     } else {
         console.log(`${BOLD}${RED}[!] BENCHMARK CHECKPASS FAILED. ADJUST PADDING PARAMS.${RESET}\n`);
     }
+    process.exit(overallPass ? 0 : 1);
 }
 
 executeUPGPVerificationSuite().catch(console.error);

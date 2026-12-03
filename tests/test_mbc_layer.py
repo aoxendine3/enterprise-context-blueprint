@@ -63,7 +63,11 @@ except ValueError:
     unknown_blocked = True
 R["unknown_rejected"] = check("unknown action rejected", unknown_blocked)
 
-print("-" * 60)
-allpass = all(R.values())
-print("VERDICT:", "MBC_PASS" if allpass else "MBC_FAIL")
-raise SystemExit(0 if allpass else 1)
+def main() -> None:
+    print("-" * 60)
+    allpass = all(R.values())
+    print("VERDICT:", "MBC_PASS" if allpass else "MBC_FAIL")
+    raise SystemExit(0 if allpass else 1)
+
+if __name__ == "__main__":
+    main()

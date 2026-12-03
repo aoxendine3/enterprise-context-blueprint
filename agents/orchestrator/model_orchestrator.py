@@ -25,6 +25,33 @@ logging.basicConfig(
 log = logging.getLogger("model_orchestrator")
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434/api/generate")
+WINDOWS_OLLAMA_URL = os.environ.get("WINDOWS_OLLAMA_URL", "http://192.168.1.211:11434/api/generate")
+
+M4_MODELS = {
+    "xoras-golden:latest",
+    "llama3.2:1b",
+    "sovereign-m4:latest",
+}
+
+WINDOWS_MODELS = {
+    "sovereign-hermes",
+    "sovereign-hermes:latest",
+    "deepseek-r1:1.5b",
+    "hermes3:8b",
+    "qwen2.5:1.5b",
+    "qwen2.5:0.5b",
+    "llama3.2",
+    "llama3.2:latest",
+    "sovereign-r1:latest",
+}
+
+def resolve_ollama_url(model_name: str) -> str:
+    """Route M4-hosted models to 127.0.0.1:11434 and Windows-hosted models to 192.168.1.211:11434."""
+    if model_name in M4_MODELS:
+        return OLLAMA_URL
+    if model_name in WINDOWS_MODELS:
+        return WINDOWS_OLLAMA_URL
+    return OLLAMA_URL
 
 # Load SSOT project context injection
 PROJECT_ROOT = Path(__file__).parent.parent.parent
@@ -126,8 +153,9 @@ def dispatch(model_name: str, prompt: str, timeout: int = 120, agent_name: str =
         }
     }
     data = json.dumps(payload).encode("utf-8")
+    target_url = resolve_ollama_url(model_name)
     req = urllib.request.Request(
-        OLLAMA_URL,
+        target_url,
         data=data,
         headers={"Content-Type": "application/json"},
         method="POST"

@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [ "main" ]
   push:
-    branches: [ "main" ]
+    branches: [ "main", "docs/pr38-paper-proofs-and-claim-hardening" ]
     tags: [ "v*" ]
   workflow_dispatch:
 
@@ -31,11 +31,13 @@ jobs:
 
       - name: Run DART and Governed Action unit tests
         run: |
-          python3 -m pytest -v \
+          PYTHONPATH=. python3 -m pytest -v \
             workspaces/sandboxes/maxx/exp001d/test_ring_buffer.py \
             tests/test_experiment_002_governed_action.py \
-            tests/test_dart_db.py \
-            tests/test_dart_cage_lattice.py
+            tests/test_seventh_layer_guard_bypass_regression.py \
+            tests/test_ollama_fleet_cleaner_and_dart.py
+          PYTHONPATH=. python3 tests/test_dart_db.py
+          PYTHONPATH=. python3 tests/test_dart_cage_lattice.py
 
       - name: Build isolated Docker sandbox image
         run: docker build -t xoras-isolated -f ops/docker/Dockerfile.isolated .

@@ -13,8 +13,8 @@ RAW_TEXT="${2:-}"
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 ROOT="$(cd "$SCRIPTS_DIR/../../.." && pwd)"
 
-# 1. Enforce strict Agent identity allowlist
-if [[ ! "$AGENT" =~ ^(maxx|clara|jarvis|vance|daxx|john|eden|selene|sophia|xoras|aurelius)$ ]]; then
+# 1. Enforce strict Agent identity allowlist (all 23 sealed citizens)
+if [[ ! "$AGENT" =~ ^(arthur|aurelius|axlon|clara|counselor|daxx|daxxco|eden|elana|evan|jarvis|jeremy|john|lex|maxx|noboo|orion|selene|sia_core|sophia|vance|xoras|zorex)$ ]]; then
   echo "[agent_speak] FATAL: Forged or unauthorized agent identity '$AGENT'. Execution denied." >&2
   exit 3
 fi

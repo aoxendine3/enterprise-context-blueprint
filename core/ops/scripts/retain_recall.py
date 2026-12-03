@@ -242,9 +242,17 @@ def checkpoint(task_id: str, step: int, total: int, status: str, payload: dict,
                db: Path = None) -> dict:
     """Append a CAS-versioned checkpoint. Never overwrites history."""
     db = db or WORLD_DB
+    db.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(db), timeout=30)
     try:
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA busy_timeout=5000;")
         conn.execute("BEGIN IMMEDIATE")  # single writer
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS task_checkpoints ("
+            "task_id TEXT, step_completed TEXT, total_steps TEXT, "
+            "payload_json TEXT, status TEXT, updated_at TEXT, recovery_sig TEXT)"
+        )
         row = conn.execute(
             "SELECT step_completed, recovery_sig FROM task_checkpoints "
             "WHERE task_id=? ORDER BY rowid DESC LIMIT 1", (task_id,)).fetchone()

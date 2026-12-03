@@ -66,7 +66,11 @@ p2 = Proposal("r", cap2, fresh, "write", {"url": "x"})
 ok, why = rt.prepare(p2)
 R["rank_supremacy_enforced"] = check("rank-0 write blocked by antibody", not ok and "NEUTRALIZED" in why)
 
-print("-" * 60)
-allpass = all(R.values())
-print("VERDICT:", "RUNTIME_PASS" if allpass else "RUNTIME_FAIL")
-raise SystemExit(0 if allpass else 1)
+def main() -> None:
+    print("-" * 60)
+    allpass = all(R.values())
+    print("VERDICT:", "RUNTIME_PASS" if allpass else "RUNTIME_FAIL")
+    raise SystemExit(0 if allpass else 1)
+
+if __name__ == "__main__":
+    main()

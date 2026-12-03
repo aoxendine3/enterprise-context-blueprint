@@ -188,14 +188,14 @@ class BlackboxReviewEngine:
                     self.ledger["rejected_audit_log"].append({"name": candidate["name"], "rejection_reason": reason, "timestamp": time.time()})
                     self.ledger["total_rejected"] += 1
                     self.save_ledger()
-                    return False, reason
+                    return Verdict(False, reason, 3)
             except subprocess.TimeoutExpired:
                 reason = "REJECTED: Empirical test command timed out (>15s)."
                 print(f"[-] {reason}")
                 self.ledger["rejected_audit_log"].append({"name": candidate["name"], "rejection_reason": reason, "timestamp": time.time()})
                 self.ledger["total_rejected"] += 1
                 self.save_ledger()
-                return False, reason
+                return Verdict(False, reason, 3)
 
         if candidate.get("artifact_source") and candidate.get("test_source"):
             full_test_harness = f"{candidate['artifact_source']}\n\n# --- INDEPENDENT VALIDATOR TEST SUITE ---\n{candidate['test_source']}\n"
@@ -211,7 +211,7 @@ class BlackboxReviewEngine:
                     self.ledger["rejected_audit_log"].append({"name": candidate["name"], "rejection_reason": reason, "timestamp": time.time()})
                     self.ledger["total_rejected"] += 1
                     self.save_ledger()
-                    return False, reason
+                    return Verdict(False, reason, 3)
             except subprocess.TimeoutExpired:
                 reason = "REJECTED: Mechanical test execution timed out (>10s)."
                 print(f"[-] {reason}")
