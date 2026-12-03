@@ -56,26 +56,25 @@ jobs:
               sys.exit(1)
           PY
 
-      - name: Layer 2 - Containment proof (UPGP)
+      - name: Layer 2 - Containment proof (UPGP) & Non-Vacuity Control
         run: |
           pip show z3-solver
           python3 - <<'PY'
           import z3, sys
-          files = [
-            "core/ops/security/upgp_containment_proof.smt2",
-            "core/ops/security/agm_unconstrained_violation.smt2",
+          checks = [
+            ("core/ops/security/upgp_containment_proof.smt2", z3.unsat),
+            ("core/ops/security/agm_unconstrained_violation.smt2", z3.sat),
           ]
-          for f in files:
+          for f, expected in checks:
             try:
               s = z3.Solver()
               s.from_file(f)
               result = s.check()
-              print(f"{f}: {result}")
-              if result in (z3.unsat, z3.unknown):
-                print("  containment invariant discharged or declined")
-              elif result == z3.sat:
-                print("  SAT — counterexample; containment unproven")
+              print(f"{f}: {result} (expected {expected})")
+              if result != expected:
+                print(f"  FAIL — expected {expected}, got {result}")
                 sys.exit(1)
+              print("  PASS — verified")
             except Exception as e:
               print(f"  ERROR: {e}")
               sys.exit(1)
