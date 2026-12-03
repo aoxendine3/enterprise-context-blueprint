@@ -40,7 +40,7 @@ jobs:
           PYTHONPATH=. python3 tests/test_dart_cage_lattice.py
 
       - name: Build isolated Docker sandbox image
-        run: docker build -t xoras-isolated -f ops/docker/Dockerfile.isolated .
+        run: docker build -t xoras-isolated -f core/ops/docker/Dockerfile.isolated .
 
       - name: Run isolated sandbox (--network none --read-only)
         run: docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m xoras-isolated
