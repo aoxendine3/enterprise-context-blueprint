@@ -35,7 +35,8 @@ jobs:
             workspaces/sandboxes/maxx/exp001d/test_ring_buffer.py \
             tests/test_experiment_002_governed_action.py \
             tests/test_seventh_layer_guard_bypass_regression.py \
-            tests/test_ollama_fleet_cleaner_and_dart.py
+            tests/test_ollama_fleet_cleaner_and_dart.py \
+            tests/test_adversarial_witness_and_sigkill_wal.py
           PYTHONPATH=. python3 tests/test_dart_db.py
           PYTHONPATH=. python3 tests/test_dart_cage_lattice.py
 
