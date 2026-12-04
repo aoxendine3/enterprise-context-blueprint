@@ -20,7 +20,7 @@ permissions:
 jobs:
   reality-gate:
     name: reality-gate
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 90
     steps:
       - name: Checkout code
