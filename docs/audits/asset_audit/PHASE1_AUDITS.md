@@ -47,6 +47,11 @@ Two things to note:
 - Edit, move or delete any audited file. Fixing the 4 unreadable receipts and removing the duplicates are separate changes, made only with Anthony's go-ahead and following the quarantine rules (AGENTS.md §10.5).
 - Check anything that lives only on the Mac.
 
-## Next phases
+## Other phases
 
-2 databases, 3 logs (in progress), 4 scratch and pads, 5 the Merkle DAG, 6 LanceDB, Mongo and other stores.
+| Phase | Report |
+|---|---|
+| 2 Databases and 3 Logs | `PHASE2_3_DBS_LOGS.md` |
+| 4 Scratch and pads | `PHASE4_SCRATCH.md` |
+| 5 Merkle structures | `PHASE5_MERKLE.md` |
+| 6 LanceDB, Mongo and other stores | Covered in `PHASE2_3_DBS_LOGS.md`: one 3-row LanceDB demo, Mongo is remote Atlas only, no other vector stores in the checkout. `core/ops/cloud/qdrant_client.py` defaults to a hosted Qdrant cluster. |
