@@ -231,3 +231,15 @@ fn main() {
     println!("[mtpo_sim] ALL INVARIANTS: {}", if all_ok { "PASS" } else { "FAIL" });
     std::process::exit(if all_ok { 0 } else { 1 });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_mtpo_self_heal_issues_advisories_and_preserves_invariant() {
+        let (stats, _final_sum, _elapsed) = run(true);
+        assert!(stats.heals_by_advisory > 0, "MTPO self-heal must heal via advisories");
+        assert_eq!(stats.redo_work_units, 0, "MTPO self-heal must have 0 redo work units");
+    }
+}

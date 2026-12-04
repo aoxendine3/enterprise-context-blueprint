@@ -83,13 +83,14 @@ static void *hexological_worker(void *arg) {
     uint32_t count = task->num_vectors;
 
     double t0 = get_time_ms();
+    volatile float sink = 0.0f;
     for (uint32_t i = 0; i < count; i++) {
         double s0 = get_time_ms();
         const float *target = matrix + (i * DIM);
-        float dot = neon_18432d_dot_product(query, target);
-        (void)dot;
+        sink += neon_18432d_dot_product(query, target);
         task->latencies[i] = (get_time_ms() - s0) * 1000.0; // in microseconds
     }
+    (void)sink;
     task->total_time_ms = get_time_ms() - t0;
     return NULL;
 }
@@ -107,7 +108,10 @@ int main(void) {
     printf("  Substrate   : Apple Silicon M4 Bare Metal (10 CPU Cores | NEON SIMD FMA)\n");
     printf("======================================================================\n\n");
 
-    uint32_t total_vectors = 100000; // 100,000 18,432-D Node Evaluations (7.37 GB Vector Data)
+#ifndef TOTAL_VECTORS
+#define TOTAL_VECTORS 100000
+#endif
+    uint32_t total_vectors = TOTAL_VECTORS; // 18,432-D Node Evaluations
     printf("⚡ Preparing %u 18,432-D Hexological Memory Nodes (7.37 GB Vector Fabric)...\n", total_vectors);
 
     float *query_vec = (float *)aligned_alloc(64, DIM * sizeof(float));

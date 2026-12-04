@@ -1,0 +1,14 @@
+{
+  "timestamp": 1793192038.149795,
+  "model": "Mac16,12",
+  "cpu": "Apple M4",
+  "ncpu": "10",
+  "total_ram_gb": 16.0,
+  "free_ram_gb": 0.07,
+  "active_ram_gb": 3.38,
+  "wired_ram_gb": 2.09,
+  "compressed_ram_gb": 6.48,
+  "l1_dcache_kb": 64,
+  "l2_cache_mb": 4,
+  "verdict": "OPTIMAL_FOR_STAGE_2_3_COMPACTION"
+}

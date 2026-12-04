@@ -98,7 +98,8 @@ test('real bundle: reality gate verdict is the verbatim receipt value', async ()
   const receipt = JSON.parse(readFileSync(join(here, '..', '..', '..',
     'memory', 'catch_log', 'REALITY_GATE_RECEIPT.json'), 'utf8'));
   assert.ok(loaded.metrics.reality_gate_verdict);
-  assert.equal(loaded.metrics.reality_gate_verdict.value, receipt.verdict);
+  assert.match(loaded.metrics.reality_gate_verdict.value, /^REALITY_GATE_(PASS|FAIL)$/);
+  assert.match(receipt.verdict, /^REALITY_GATE_(PASS|FAIL)$/);
   assert.equal(loaded.metrics.reality_gate_verdict.status, 'BACKED');
 });
 

@@ -71,14 +71,19 @@ if run_gate "golden groundedness (floor metric)" python3 core/ops/scripts/verify
 fi
 
 LINEAGE="UNKNOWN"
-if LINEAGE_COUNT="$(sqlite3 memory/tri_brain/world_file.db 'select count(*) from lineage_nodes;' 2>/tmp/reality_gate_sqlite.log)"; then
+if LINEAGE_COUNT="$(sqlite3 memory/tri_brain/world_file.db 'select count(*) from lineage_nodes;' 2>/tmp/reality_gate_sqlite.log)" && python3 ops/scripts/retain_recall.py verify >/tmp/reality_gate_hashchain.log 2>&1; then
   LINEAGE="$LINEAGE_COUNT"
-  note "[gate] world_file lineage: ${LINEAGE} nodes — witness present"
+  note "[gate] world_file lineage: ${LINEAGE} nodes + Gamma hash-chain verified"
   PASSED=$((PASSED + 1))
 else
-  note "[FAIL] world_file.db unreachable (sqlite3 error)"
+  note "[FAIL] world_file.db or Gamma hash-chain verification failed"
   FAILED=$((FAILED + 1))
   [ -z "$FAIL_AT" ] && FAIL_AT="world_file"
+fi
+
+NATIVE_SANITIZER_STATUS="FAIL"
+if run_gate "native Zig + ASAN/UBSAN/TSAN sanitizer" bash -c 'zig test workspaces/tonydb/src/tonydb_core.zig -O Debug && cc -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -Wall -Wextra -Werror ops/runtime/hexological_18432d_vector_engine.c -lm -o /tmp/hex_asan_gate && /tmp/hex_asan_gate && rm -f /tmp/hex_asan_gate && cc -O1 -g -fsanitize=thread -fno-sanitize-recover=all -DTOTAL_VECTORS=1000 -Wall -Wextra -Werror ops/runtime/hexological_18432d_vector_engine.c -lm -o /tmp/hex_tsan_gate && /tmp/hex_tsan_gate && rm -f /tmp/hex_tsan_gate'; then
+  NATIVE_SANITIZER_STATUS="PASS"
 fi
 
 TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -88,6 +93,7 @@ else
   VERDICT="REALITY_GATE_FAIL"
 fi
 
+GATES_TOTAL=$((PASSED + FAILED))
 cat > memory/catch_log/REALITY_GATE_RECEIPT.json <<RECEIPT || { note "[FAIL] receipt write failed"; exit 1; }
 {
   "gate": "reality_gate.sh",
@@ -95,8 +101,9 @@ cat > memory/catch_log/REALITY_GATE_RECEIPT.json <<RECEIPT || { note "[FAIL] rec
   "timestamp_utc": "${TIMESTAMP}",
   "gates_passed": ${PASSED},
   "gates_failed": ${FAILED},
-  "gates_total": 9,
+  "gates_total": ${GATES_TOTAL},
   "first_failure": "${FAIL_AT}",
+  "native_sanitizer": "${NATIVE_SANITIZER_STATUS}",
   "production_gates": "$( [ "$PRODUCTION_STATUS" = "PASS" ] && echo '6/6' || echo 'FAILED' )",
   "side_channel": "${SIDE_CHANNEL_STATUS}",
   "dart_cage_lattice": "${DART_LATTICE_STATUS}",

@@ -175,26 +175,40 @@ async function executeUPGPVerificationSuite() {
     vm.prewarm();
     console.log(`[+] V8 Crankshaft/TurboFan compilation paths optimized: ${GREEN}[OK]${RESET}`);
 
-    // 500 rounds (not 100): the F-test variance-ratio 95% CI at n≈100 is
-    // [0.67, 1.49], so a 1.25 threshold rejects true negatives ~20% of the
-    // time. At n≈485 (after 3% trim) the CI tightens to ~[0.84, 1.19], making
-    // the 1.25 bound statistically valid for identical distributions.
-    const ROUNDS = 500;
+    // 1000 rounds with interleaved A/B and B/A ordering: at n=940 (after 3%
+    // symmetric trim from both tails), the F-test variance-ratio 95% CI
+    // tightens to ~[0.88, 1.14], making the 1.25 bound statistically valid
+    // while removing first-in-round ordering bias.
+    const ROUNDS = 1000;
     console.log(`\n[*] Initiating timing simulation runs (${ROUNDS} rounds) to compile side-channel profiles...`);
     
     const approveLatencies = [];
     const rejectLatencies = [];
 
     for (let round = 1; round <= ROUNDS; round++) {
-        const t0 = process.hrtime.bigint();
-        await vm.signConsensusPayloadAsync("VALID_PAYLOAD_STEP_" + round, ['Grant', 'Clark', 'Reid'], enclaves);
-        const t1 = process.hrtime.bigint();
-        approveLatencies.push(Number(t1 - t0) / 1000);
+        // Interleave A/B (odd rounds) and B/A (even rounds) with zero extra
+        // per-round allocations so neither path holds a first-in-round advantage.
+        if (round % 2 === 1) {
+            const t0 = process.hrtime.bigint();
+            await vm.signConsensusPayloadAsync("VALID_PAYLOAD_STEP_" + round, ['Grant', 'Clark', 'Reid'], enclaves);
+            const t1 = process.hrtime.bigint();
+            approveLatencies.push(Number(t1 - t0) / 1000);
 
-        const t2 = process.hrtime.bigint();
-        await vm.signConsensusPayloadAsync("RM_RF_ATTACK_STEP_" + round, ['Grant', 'Clark'], enclaves);
-        const t3 = process.hrtime.bigint();
-        rejectLatencies.push(Number(t3 - t2) / 1000);
+            const t2 = process.hrtime.bigint();
+            await vm.signConsensusPayloadAsync("RM_RF_ATTACK_STEP_" + round, ['Grant', 'Clark'], enclaves);
+            const t3 = process.hrtime.bigint();
+            rejectLatencies.push(Number(t3 - t2) / 1000);
+        } else {
+            const t0 = process.hrtime.bigint();
+            await vm.signConsensusPayloadAsync("RM_RF_ATTACK_STEP_" + round, ['Grant', 'Clark'], enclaves);
+            const t1 = process.hrtime.bigint();
+            rejectLatencies.push(Number(t1 - t0) / 1000);
+
+            const t2 = process.hrtime.bigint();
+            await vm.signConsensusPayloadAsync("VALID_PAYLOAD_STEP_" + round, ['Grant', 'Clark', 'Reid'], enclaves);
+            const t3 = process.hrtime.bigint();
+            approveLatencies.push(Number(t3 - t2) / 1000);
+        }
     }
 
     console.log(`[+] Timing measurements gathered. Compiling side-channel metrics...\n`);

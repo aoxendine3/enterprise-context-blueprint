@@ -60,3 +60,22 @@ pub extern "C" fn process_batch_zero_copy(raw_buffer: *const u8, num_cells: usiz
     
     checksum
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_zero_copy_hexcell_alignment_and_checksum() {
+        let mut cell = HexCell {
+            header: [0u8; 128],
+            payload: [0u8; 3040],
+            cryptographic_sig: [0u8; 32],
+        };
+        cell.cryptographic_sig[0] = 0x5A;
+        let ptr = &cell as *const HexCell as usize;
+        assert_eq!(ptr % 128, 0, "HexCell must align to 128-byte cache line");
+        let sum = process_zero_copy_hexcell(&cell as *const HexCell as *const u8, mem::size_of::<HexCell>());
+        assert_eq!(sum, 0x5A);
+    }
+}

@@ -1,0 +1,7 @@
+{
+  "sqlite_insert_ops_sec": 1959241,
+  "sqlite_query_latency_us": 1.34,
+  "tonydb_insert_ops_sec": 182379,
+  "tonydb_query_latency_us": 0.61,
+  "tonydb_speedup_factor": 2.2
+}
