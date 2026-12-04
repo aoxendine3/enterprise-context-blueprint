@@ -1,0 +1,622 @@
+{
+ "generated_utc": "2026-12-04T17:33:11Z",
+ "repo": "/home/user/enterprise-context-blueprint",
+ "repo_head": "cc05012c7981d62ee3e214cb00e8e5c3c932a966",
+ "method": {
+  "discovery": "find (excluding .git) by extension *.db,*.sqlite,*.sqlite3,*.duckdb,*-wal,*-shm,*.lance,*.bson,*.parquet,*.mdb,*.ldb; plus 16-byte magic 'SQLite format 3\\0' scan of every non-empty file; plus dir-name scan for lance/lancedb/chroma/mongo/duckdb/qdrant/faiss/vault; tar.gz listings checked for embedded DB files (none).",
+  "sqlite_open": "python sqlite3 URI file:...?mode=ro&immutable=1; copy also kept at /tmp/claude-0/s/090026529131/scratchpad/audit_daxx/merkle_db.copy.sqlite",
+  "lancedb_open": "lancedb 0.42.1 in venv /tmp/claude-0/s/090026529131/scratchpad/audit_daxx/venv, opened a copy at /tmp/claude-0/s/090026529131/scratchpad/audit_daxx/lance_copy (copy diff -r identical to source)"
+ },
+ "databases_present": [
+  {
+   "path": "memory/tri_brain/merkle_db.sqlite",
+   "type": "sqlite",
+   "bytes": 36864,
+   "sha256": "b6d3c7cd5b2e5ef8dff8dedbee525d614e023bbfbe2439bbd5202ba2fe483260",
+   "integrity_check": "ok",
+   "journal_mode": "delete",
+   "page_count": 9,
+   "tables": {
+    "lineage_nodes": 2,
+    "global_evidence_registry": 1
+   },
+   "indexes": [
+    "idx_session",
+    "idx_parent",
+    "idx_seq",
+    "idx_evidence_digest"
+   ],
+   "schema_summary": "Same schema as the lineage DAG store created by core/ops/provenance/context_lineage_dag_engine.py (lineage_nodes: node_id, seq_num, parent_hash, session_id, timestamp, agent_id, step_type, payload_hash, payload_raw, payload_summary, signature, merkle_root; no writer_log_ref column, so it predates that column). Content: 2 nodes, session M0_BUILD, agent DAXX, step EVIDENCE, payload 'Bootable ISO built', timestamps 2026-10-06T21:35Z.",
+   "content_verification": "Recomputed node_id = sha256(parent:session:seq:ts%.6f:agent:step:payload_hash) for both rows: match. payload_hash = sha256(payload_raw): match. Parent links: match (genesis -> node1 -> node2). Session merkle root sha256(node1+node2) equals stored merkle_root on node 2. HMAC 'signature' column: not checked (key file .sovereign/crypto_keys/hmac_hardware_key.bin absent).",
+   "git_tracked": true,
+   "gitignored_pattern_matches": "*.sqlite (.gitignore line 142) - tracked anyway (force-added)",
+   "last_commit": "2026-11-19 01:21:11 -0500 752f949 (repo history starts at this commit; 107 commits total)",
+   "code_users": "No code file references 'merkle_db.sqlite' or 'merkle_db'. Mentioned only in docs/audits/ZERO_DEFECT_RUTHLESS_ADVERSARIAL_AUDIT.md and inventory JSONs. core/ops/research/dump_merkle_db.py reads ~/Desktop/SSOT_Agentic_Brain/.sovereign/provenance/lineage_dag.db, not this file.",
+   "assessment": "Orphan 2-row snapshot; nothing reads or writes it."
+  },
+  {
+   "path": "barn/data_center/research/lancedb_vault",
+   "type": "lancedb",
+   "tables": [
+    {
+     "name": "demo_vectors",
+     "rows": 3,
+     "version": 1,
+     "schema": {
+      "id": "int64",
+      "text": "large_string",
+      "embedding": "fixed_size_list<float>[4]"
+     },
+     "vector_dim": 4,
+     "rows_content": [
+      "first",
+      "second",
+      "third"
+     ]
+    }
+   ],
+   "bytes_total": 1779,
+   "git_tracked": true,
+   "files": 4,
+   "last_commit": "2026-11-19 (initial history commit)",
+   "writer": "core/ops/scripts/lancedb_demo_create.py (creates demo_vectors with 3 hard-coded rows; docstring says it is a writability check)",
+   "readers_and_path_mismatch": "All code points at <root>/data_center/research/lancedb_vault, which does not exist in the checkout (vault sits under barn/): core/ops/scripts/retain_recall.py recall_with_vault (ROOT/data_center/research/lancedb_vault), core/ops/research/live_quad_research_engine.py, core/ops/scripts/multitask_orchestrator.py, core/ops/cloud/cloud_mcp_server.py, VAULT_DIR in barn/data_center/Backups_and_Configs/_System_Config/sovereign_keys/zenith_env.sh. core/memory/tri_brain/vector_bridge.py uses core/memory/tri_brain/lancedb_vault (absent). core/ops/scripts/generate_embeddings.py uses VAULT_DIR env.",
+   "assessment": "Demo data only (3 rows, 4-dim vectors). Readers point at a path that no longer exists, so recall_with_vault finds no vault in this checkout."
+  }
+ ],
+ "databases_absent_but_referenced": [
+  {
+   "name": "memory/tri_brain/world_file.db",
+   "status": "ABSENT in checkout (ignored by *.db, .gitignore line 4)",
+   "prior_mac_catalog": "memory/intelligence/db_catalog.json (run 2026-11-14) lists it at 2428928 bytes, integrity ok",
+   "code_refs": "86 code-line references across 33 code files. Writers include core/ops/scripts/retain_recall.py (checkpoint -> task_checkpoints), core/ops/provenance/context_lineage_dag_engine.py (dual-write lineage_nodes), core/ops/scripts/reconcile_lineage_dag.py, consolidate_world_file_evidence.py, three_tier_blackboard_engine.py, run_safe_pilot_workload.py. Readers include core/ops/scripts/reality_gate.sh line 74, dual_witness_gate.sh, ssot_wire_audit.py, independent_python_witness.py, tests/test_e2e_sovereign_gate.py (asserts file exists and WAL mode).",
+   "path_inconsistency": "Code uses at least 4 different locations: memory/tri_brain/world_file.db (most), core/memory/tri_brain/world_file.db (daxx_pulse_daemon.py, daxx_xmars_orchestration_engine.py, daxx_recursive_bounded_mission.py, test_daxx_adversarial_gauntlet.py, enterprise_data_intake_engine.py), ~/.sovereign/world_file.db (surrealdb_ghrr_graft.py), <workspace>/world_file.db (mtpo_advisory_coordinator.py), plus ~/Desktop/... hard path in context_lineage_dag_engine.py.",
+   "earlier_sqlite_error_explained": "reality_gate.sh line 74 runs `sqlite3 memory/tri_brain/world_file.db 'select count(*) from lineage_nodes;'`. In this checkout the file is absent and the sqlite3 CLI is not installed (`which sqlite3` -> nothing), so that gate fails here regardless of data. On the Mac, a missing file opened by the CLI yields 'no such table: lineage_nodes'. retain_recall.py hydrate/latest_checkpoints returns [] when the file is missing; checkpoint() would create a fresh file."
+  },
+  {
+   "name": "labs/workspaces/sovereign-agentic-app dev.sqlite",
+   "status": "ABSENT; prisma/schema.prisma datasource sqlite url file:dev.sqlite; migrations/*.sql present"
+  },
+  {
+   "name": "MongoDB (labs/workspaces/Customer-Churn-Prediction)",
+   "status": "Remote Atlas only; no local store or dump in repo. backend/database.py requires MONGO_URI env; backend/.env.example holds placeholder credentials (checked by pattern, values not printed). Local data present as CSV: backend/sample_data/customer_churn_sample.csv and 2 files under backend/uploads/."
+  },
+  {
+   "name": "Neon Postgres",
+   "status": "Remote client only: core/ops/cloud/neon_postgres_client.py; no local data."
+  },
+  {
+   "name": "SurrealDB",
+   "status": "core/ops/scripts/surrealdb_ghrr_graft.py and core/ops/memory/typed_link_world_engine.py reference it; no store in repo."
+  }
+ ],
+ "not_found_anywhere": "No DuckDB, Chroma, Redis, LMDB/RocksDB/LevelDB, FAISS, Parquet or BSON files in the checkout. No SQLite files inside any repo tar.gz/zip.",
+ "mac_catalog_comparison": {
+  "source": "memory/intelligence/db_catalog.json (written by core/ops/scripts/db_inventory_audit.py, run_utc 2026-11-14T14:01:18Z)",
+  "mac_db_count": 103,
+  "present_in_checkout": 1,
+  "absent_in_checkout": 102,
+  "absent_paths": [
+   ".sovereign/gauntlets/concurrent_dual_substrate/live_lineage.db",
+   ".sovereign/gauntlets/concurrent_dual_substrate/test_debug.db",
+   ".sovereign/gauntlets/concurrent_dual_substrate/test_debug2.db",
+   ".sovereign/hippocampus/governed_memory.db",
+   ".sovereign/provenance/artifact_lineage_dag.db",
+   ".sovereign/provenance/benchmark_lineage.db",
+   ".sovereign/provenance/lineage_dag.db",
+   ".sovereign/provenance/lineage_nodes.db",
+   ".sovereign/provenance/test_corruption_replay.db",
+   ".sovereign/provenance/test_lineage_breaker.db",
+   ".sovereign/world_file.db",
+   "core/.agents/dojo_remediation.db",
+   "core/memory/citizens/alpha/brain/sovereign_cache.db",
+   "core/memory/citizens/apex/brain/sovereign_cache.db",
+   "core/memory/citizens/arelius/brain/sovereign_cache.db",
+   "core/memory/citizens/aria/brain/sovereign_cache.db",
+   "core/memory/citizens/atlas/brain/sovereign_cache.db",
+   "core/memory/citizens/aurelius/brain/sovereign_cache.db",
+   "core/memory/citizens/axlon/brain/sovereign_cache.db",
+   "core/memory/citizens/beta/brain/sovereign_cache.db",
+   "core/memory/citizens/clara/brain/sovereign_cache.db",
+   "core/memory/citizens/daxx/brain/sovereign_cache.db",
+   "core/memory/citizens/delta/brain/sovereign_cache.db",
+   "core/memory/citizens/dr_jeremy/brain/sovereign_cache.db",
+   "core/memory/citizens/eden/brain/sovereign_cache.db",
+   "core/memory/citizens/epsilon/brain/sovereign_cache.db",
+   "core/memory/citizens/eta/brain/sovereign_cache.db",
+   "core/memory/citizens/evan/brain/sovereign_cache.db",
+   "core/memory/citizens/gamma/brain/sovereign_cache.db",
+   "core/memory/citizens/gideon/brain/sovereign_cache.db",
+   "core/memory/citizens/iota/brain/sovereign_cache.db",
+   "core/memory/citizens/jarvis/brain/sovereign_cache.db",
+   "core/memory/citizens/john/brain/sovereign_cache.db",
+   "core/memory/citizens/kael/brain/sovereign_cache.db",
+   "core/memory/citizens/kappa/brain/sovereign_cache.db",
+   "core/memory/citizens/koda/brain/sovereign_cache.db",
+   "core/memory/citizens/lambda/brain/sovereign_cache.db",
+   "core/memory/citizens/lex/brain/sovereign_cache.db",
+   "core/memory/citizens/lyra/brain/sovereign_cache.db",
+   "core/memory/citizens/maxx/brain/sovereign_cache.db",
+   "core/memory/citizens/mu/brain/sovereign_cache.db",
+   "core/memory/citizens/nova/brain/sovereign_cache.db",
+   "core/memory/citizens/nu/brain/sovereign_cache.db",
+   "core/memory/citizens/omicron/brain/sovereign_cache.db",
+   "core/memory/citizens/orion/brain/sovereign_cache.db",
+   "core/memory/citizens/rylan/brain/sovereign_cache.db",
+   "core/memory/citizens/selene/brain/sovereign_cache.db",
+   "core/memory/citizens/sentinel/brain/sovereign_cache.db",
+   "core/memory/citizens/seraph/brain/sovereign_cache.db",
+   "core/memory/citizens/sia_core/brain/sovereign_cache.db",
+   "core/memory/citizens/silas/brain/sovereign_cache.db",
+   "core/memory/citizens/theta/brain/sovereign_cache.db",
+   "core/memory/citizens/titus/brain/sovereign_cache.db",
+   "core/memory/citizens/vance/brain/sovereign_cache.db",
+   "core/memory/citizens/vera/brain/sovereign_cache.db",
+   "core/memory/citizens/veridex/brain/sovereign_cache.db",
+   "core/memory/citizens/xi/brain/sovereign_cache.db",
+   "core/memory/citizens/xoras/brain/sovereign_cache.db",
+   "core/memory/citizens/zane/brain/sovereign_cache.db",
+   "core/memory/citizens/zeta/brain/sovereign_cache.db",
+   "core/memory/citizens/zorex/brain/sovereign_cache.db",
+   "core/memory/tri_brain/world_file.db",
+   "core/memory/xoras_brain.db",
+   "core/ops/fixtures/kat_known_answer_fixture.db",
+   "memory/catch_log/backups/lineage_dag_pre_repair_20261111-115815.db",
+   "memory/rollback/safe_point_backups/20261113T040512_post_reconciliation_verified/.sovereign/provenance/lineage_dag.db",
+   "memory/rollback/safe_point_backups/20261113T040512_post_reconciliation_verified/memory/tri_brain/world_file.db",
+   "memory/rollback/safe_point_backups/20261113T041026_self_healing_gate_verified/.sovereign/provenance/lineage_dag.db",
+   "memory/rollback/safe_point_backups/20261113T041026_self_healing_gate_verified/memory/tri_brain/world_file.db",
+   "memory/rollback/safe_point_backups/20261113T041320_root_cause_closed_full_chain_green/.sovereign/provenance/lineage_dag.db",
+   "memory/rollback/safe_point_backups/20261113T041320_root_cause_closed_full_chain_green/memory/tri_brain/world_file.db",
+   "memory/rollback/snapshots/20261113T035606_pre_timestamp_repair_and_writer_ref/.sovereign/provenance/lineage_dag.db",
+   "memory/rollback/snapshots/20261113T035606_pre_timestamp_repair_and_writer_ref/memory/tri_brain/world_file.db",
+   "memory/rollback/snapshots/20261113T040124_pre_reconcile_resync_20261113/.sovereign/provenance/lineage_dag.db",
+   "memory/rollback/snapshots/20261113T040124_pre_reconcile_resync_20261113/memory/tri_brain/world_file.db",
+   "memory/rollback/snapshots/20261113T040512_post_reconciliation_verified/.sovereign/provenance/lineage_dag.db",
+   "memory/rollback/snapshots/20261113T040512_post_reconciliation_verified/memory/tri_brain/world_file.db",
+   "memory/rollback/snapshots/20261113T041026_self_healing_gate_verified/.sovereign/provenance/lineage_dag.db",
+   "memory/rollback/snapshots/20261113T041026_self_healing_gate_verified/memory/tri_brain/world_file.db",
+   "memory/rollback/snapshots/20261113T041320_root_cause_closed_full_chain_green/.sovereign/provenance/lineage_dag.db",
+   "memory/rollback/snapshots/20261113T041320_root_cause_closed_full_chain_green/memory/tri_brain/world_file.db",
+   "memory/timeline/raw/conversation_stores/3cb91238-18be-4724-891e-3ba2855acd41.db",
+   "memory/timeline/raw/conversation_stores/5388d88d-a429-465b-879e-6724d6087220.db",
+   "memory/timeline/raw/conversation_stores/6a348671-d6e2-4fec-8959-5a5cc979a1b0.db",
+   "memory/timeline/raw/conversation_stores/75111e3c-de59-4df0-984d-311311d85495.db",
+   "memory/timeline/raw/conversation_stores/85a2fad6-54e6-4d93-a8b0-2105ca19fe85.db",
+   "memory/timeline/raw/conversation_stores/b360b0bd-c3ab-4128-9d10-be43a0e9200f.db",
+   "memory/timeline/raw/conversation_stores/c2da0262-d1fb-4a72-81d0-0aeb8dfe2f79.db",
+   "memory/timeline/raw/conversation_stores/c565417a-cabf-46f4-9f37-0c46a73e2e8d.db",
+   "memory/timeline/raw/conversation_stores/d0aedd61-2bf3-45c8-9e94-7607ffbc6241.db",
+   "memory/timeline/raw/conversation_stores/d4d6809a-c40a-48ff-90f6-7c3561313ea9.db",
+   "memory/timeline/raw/conversation_stores/f469383d-9835-4987-989e-575612b82499.db",
+   "memory/timeline/raw/conversation_stores/fb1d3738-bf09-43ae-a94b-77a2ec8991a0.db",
+   "memory/tri_brain/governed_sqlite_state.db",
+   "memory/tri_brain/quarantine_consolidation_20261114_010123/consolidated_working.db",
+   "memory/tri_brain/quarantine_consolidation_20261114_010413/consolidated_working.db",
+   "memory/tri_brain/quarantine_pre_dedupe_20261114_090101/world_file.db",
+   "memory/tri_brain/quarantine_world_file_20261114_003648/world_file.db",
+   "memory/tri_brain/world_file.db",
+   "memory/vault/sovereign_durable_workflows.db",
+   "memory/xoras_brain.db",
+   "ops/fixtures/kat_known_answer_fixture.db"
+  ],
+  "note": "Absent because .gitignore excludes *.db and .sovereign/. Largest on the Mac per that catalog: memory/vault/sovereign_durable_workflows.db 103895040 B, .sovereign/hippocampus/governed_memory.db 52539392 B, rollback snapshot world_file.db copies ~28 MB. Not checked: current state of these on the Mac."
+ },
+ "code_referenced_db_names": [
+  {
+   "db_name": "world_file.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 33,
+   "examples": [
+    "core/ops/discernment/fourteen_gate_blackbox_gauntlet.py",
+    "core/ops/discernment/fourteen_gate_blackbox_gauntlet_512.py",
+    "core/ops/memory/typed_link_world_engine.py",
+    "core/ops/provenance/context_lineage_dag_engine.py",
+    "core/ops/provenance/epistemic_provenance_engine.py",
+    "core/ops/provenance/file_mutation_sentinel.py"
+   ]
+  },
+  {
+   "db_name": "lineage_dag.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 21,
+   "examples": [
+    "core/ops/provenance/context_lineage_dag_engine.py",
+    "core/ops/provenance/provenance_intake_gate.py",
+    "core/ops/research/dump_merkle_db.py",
+    "core/ops/scripts/adversarial_fail_closed_gauntlet.py",
+    "core/ops/scripts/auditor_drift_monitor.py",
+    "core/ops/scripts/commit_policy_mutation_node.py"
+   ]
+  },
+  {
+   "db_name": "cold.sqlite",
+   "exists_in_checkout": false,
+   "referencing_code_files": 7,
+   "examples": [
+    "core/memory/dart_db.py",
+    "core/memory/dart_runtime.py",
+    "core/ops/notary/dart_notary_contract.py",
+    "core/ops/scripts/dart_recovery_demo.py",
+    "tests/test_dart_notary_contract.py",
+    "tests/test_dart_notary_persistence_gauntlet.py"
+   ]
+  },
+  {
+   "db_name": "governed_memory.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 5,
+   "examples": [
+    "core/ops/memory/governed_memory_consolidation_engine.py",
+    "core/ops/scripts/governor_veto_state_defect_repro.py",
+    "core/ops/scripts/quarantine_governed_memory_poison.py",
+    "core/ops/scripts/triple_intensity_byzantine_poison_gauntlet.py",
+    "tests/test_governor_poincare_gate.py"
+   ]
+  },
+  {
+   "db_name": "self.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 4,
+   "examples": [
+    "core/memory/tri_brain/vector_bridge.py",
+    "labs/workspaces/crypto_event_store/src/lib.rs",
+    "tests/test_retain_recall.py",
+    "tests/test_retain_recall_fuzz.py"
+   ]
+  },
+  {
+   "db_name": "w.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 3,
+   "examples": [
+    "core/ops/scripts/retain_recall.py",
+    "tests/test_retain_recall.py",
+    "tests/test_retain_recall_fuzz.py"
+   ]
+  },
+  {
+   "db_name": "ledger.sqlite",
+   "exists_in_checkout": false,
+   "referencing_code_files": 2,
+   "examples": [
+    "core/ops/scripts/collect_pr30_package.py",
+    "tests/test_dart_recovery_demo.py"
+   ]
+  },
+  {
+   "db_name": "governed_exp002.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 2,
+   "examples": [
+    "tests/test_adversarial_witness_and_sigkill_wal.py",
+    "tests/test_experiment_002_governed_action.py"
+   ]
+  },
+  {
+   "db_name": "dojo_remediation.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 2,
+   "examples": [
+    "core/ops/scripts/dojo_remediation_engine.py",
+    "core/ops/scripts/test_dojo_remediation_engine.py"
+   ]
+  },
+  {
+   "db_name": "test_corruption_replay.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 2,
+   "examples": [
+    "core/ops/discernment/evaluate_proactive_intel_candidate.py",
+    "core/ops/discernment/test_evidence_corruption_and_replay.py"
+   ]
+  },
+  {
+   "db_name": "t.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "dist/sovereign_falsification_suite/run_falsification.py"
+   ]
+  },
+  {
+   "db_name": "none.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "tests/test_retain_recall.py"
+   ]
+  },
+  {
+   "db_name": "a.sqlite",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "tests/test_dart_recovery_demo.py"
+   ]
+  },
+  {
+   "db_name": "b.sqlite",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "tests/test_dart_recovery_demo.py"
+   ]
+  },
+  {
+   "db_name": "app.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "tests/test_observer_independence.py"
+   ]
+  },
+  {
+   "db_name": "clone.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "tests/test_observer_independence.py"
+   ]
+  },
+  {
+   "db_name": "state.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "tests/test_observer_boundaries.py"
+   ]
+  },
+  {
+   "db_name": "exp1_ledger.sqlite",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "tests/test_dart_notary_persistence_gauntlet.py"
+   ]
+  },
+  {
+   "db_name": "test_world.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "tests/test_e2e_sovereign_gate.py"
+   ]
+  },
+  {
+   "db_name": "corrupt_test.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "tests/test_adversarial_witness_and_sigkill_wal.py"
+   ]
+  },
+  {
+   "db_name": "safety.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "labs/workspaces/Customer-Churn-Prediction/backend/app.py"
+   ]
+  },
+  {
+   "db_name": "benchmark_lineage.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/evaluation/benchmark_sovra_ffi_integration.py"
+   ]
+  },
+  {
+   "db_name": "upgp_state.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/research/harvest_dojo_training_data.py"
+   ]
+  },
+  {
+   "db_name": "sovereign_durable_workflows.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/temporal/sovereign_durable_workflow_engine.py"
+   ]
+  },
+  {
+   "db_name": "live_lineage.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/concurrent_dual_substrate_gauntlet.py"
+   ]
+  },
+  {
+   "db_name": "c.sqlite3",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/concurrent_dual_substrate_gauntlet.py"
+   ]
+  },
+  {
+   "db_name": "versioned_shared_memory.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/daxx_xmars_orchestration_engine.py"
+   ]
+  },
+  {
+   "db_name": "kat_known_answer_fixture.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/run_nist_kat_cross_language_gauntlet.py"
+   ]
+  },
+  {
+   "db_name": "kat_adversarial_payload.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/run_nist_kat_cross_language_gauntlet.py"
+   ]
+  },
+  {
+   "db_name": "kat_adversarial_seq.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/run_nist_kat_cross_language_gauntlet.py"
+   ]
+  },
+  {
+   "db_name": "search_index.sqlite3",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/dual_plane_search.py"
+   ]
+  },
+  {
+   "db_name": "consolidated_working.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/consolidate_world_file_evidence.py"
+   ]
+  },
+  {
+   "db_name": "handoff_ledger.sqlite",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/dart_recovery_demo.py"
+   ]
+  },
+  {
+   "db_name": "short_term.sqlite",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/deploy_citizen_capsules.py"
+   ]
+  },
+  {
+   "db_name": "conversation_summaries.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/memory_timeline_ingest.py"
+   ]
+  },
+  {
+   "db_name": "conversation-search.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/memory_timeline_ingest.py"
+   ]
+  },
+  {
+   "db_name": "xoras_alpha_synthetic_test.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/scripts/run_collective_end_to_end_test.py"
+   ]
+  },
+  {
+   "db_name": "test_benchmark_wal.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/native/remeasure_remediations_benchmark.py"
+   ]
+  },
+  {
+   "db_name": "baseline.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/benchmarks/blackboard_mcp_head_to_head.py"
+   ]
+  },
+  {
+   "db_name": "governed.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/benchmarks/blackboard_mcp_head_to_head.py"
+   ]
+  },
+  {
+   "db_name": "test_lineage_breaker.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/provenance/break_context_lineage_engine.py"
+   ]
+  },
+  {
+   "db_name": "artifact_lineage_dag.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/provenance/artifact_lineage_tracker.py"
+   ]
+  },
+  {
+   "db_name": "bench_json.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/memory/typed_link_world_engine.py"
+   ]
+  },
+  {
+   "db_name": "bench_typed.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/memory/typed_link_world_engine.py"
+   ]
+  },
+  {
+   "db_name": "dream.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "core/ops/memory/governed_memory_consolidation_engine.py"
+   ]
+  },
+  {
+   "db_name": "xoras.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "scratch/barn_reorganize_misc_20261124.py"
+   ]
+  },
+  {
+   "db_name": "master_workspace_hexgraph.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "scratch/execute_universal_ssot_read_only_audit.py"
+   ]
+  },
+  {
+   "db_name": "sovereign_memory_fabric.db",
+   "exists_in_checkout": false,
+   "referencing_code_files": 1,
+   "examples": [
+    "scratch/execute_universal_ssot_read_only_audit.py"
+   ]
+  }
+ ],
+ "security_notes": [
+  "44 .pem files tracked under core/memory/tri_brain/keys, 22 named *_private.pem; plus barn/archives/xoras_dot_home/private_key.pem. Contents not printed. (23 tracked private-key files total.)"
+ ]
+}
