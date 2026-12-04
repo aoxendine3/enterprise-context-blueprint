@@ -12,8 +12,8 @@ from google.adk.tools import agent_tool
 from google.adk.tools.google_search_tool import GoogleSearchTool
 from google.adk.tools import url_context
 
-from .curriculum import check_exercise, get_exercise, roadmap
-from .tools import prove_smt2, run_python_sandboxed
+from sophia_labs.curriculum import check_exercise, get_exercise, roadmap
+from sophia_labs.tools import prove_smt2, run_python_sandboxed
 
 # ADK appends this to the x-goog-api-client header of every Gemini call, so
 # usage data can attribute the calls to agents exported from Agent Studio.

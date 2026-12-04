@@ -18,16 +18,6 @@ HEX64 = re.compile(r"^[0-9a-f]{64}$")
 SOLUTIONS = {
     "python_foundations": "def clamp(x, lo, hi):\n    return max(lo, min(x, hi))\n",
     "discrete_logic": "(or (not a) (not b))",
-    "operational_semantics": (
-        "def step(e):\n"
-        "    op, a, b = e\n"
-        "    if not isinstance(a, int):\n        return (op, step(a), b)\n"
-        "    if not isinstance(b, int):\n        return (op, a, step(b))\n"
-        "    return a + b if op == '+' else a * b\n"
-        "def run(e):\n"
-        "    while not isinstance(e, int):\n        e = step(e)\n"
-        "    return e\n"
-    ),
     "denotational_semantics": (
         "def meaning(e):\n"
         "    if isinstance(e, int):\n        return lambda env: e\n"
@@ -62,6 +52,62 @@ SOLUTIONS = {
         "    return os.path.commonpath([base, full]) == base\n"
     ),
 }
+
+# One cumulative machine that passes all 12 operational-semantics exercises.
+OPSEM = (
+    "class Stuck(Exception):\n    pass\n"
+    "def is_value(e):\n    return isinstance(e, (int, bool))\n"
+    "def step_add(e):\n    _, a, b = e\n    return a + b\n"
+    "def step(e, env=None):\n"
+    "    env = env or {}\n"
+    "    if is_value(e):\n        raise ValueError('already a value')\n"
+    "    if isinstance(e, str):\n"
+    "        if e not in env:\n            raise Stuck(e)\n"
+    "        return env[e]\n"
+    "    if e[0] == 'if':\n"
+    "        _, c, t, f = e\n"
+    "        if not is_value(c):\n            return ('if', step(c, env), t, f)\n"
+    "        if not isinstance(c, bool):\n            raise Stuck(e)\n"
+    "        return t if c else f\n"
+    "    op, a, b = e\n"
+    "    if not is_value(a):\n        return (op, step(a, env), b)\n"
+    "    if not is_value(b):\n        return (op, a, step(b, env))\n"
+    "    return {'+': a + b, '-': a - b, '*': a * b, '<': a < b}[op]\n"
+    "def run(e, env=None):\n"
+    "    while not is_value(e):\n"
+    "        try:\n            e = step(e, env)\n"
+    "        except Stuck:\n            return ('stuck', e)\n"
+    "    return e\n"
+    "def trace(e, env=None):\n"
+    "    out = [e]\n"
+    "    while not is_value(e):\n        e = step(e, env)\n        out.append(e)\n"
+    "    return out\n"
+    "def cost(e, env=None):\n    return len(trace(e, env)) - 1\n"
+    "def exec_step(s, st):\n"
+    "    kind = s[0]\n"
+    "    if kind == 'assign':\n"
+    "        _, x, e = s\n"
+    "        if not is_value(e):\n            return (('assign', x, step(e, st)), st)\n"
+    "        return (('skip',), {**st, x: e})\n"
+    "    if kind == 'seq':\n"
+    "        _, s1, s2 = s\n"
+    "        if s1 == ('skip',):\n            return (s2, st)\n"
+    "        s1b, st2 = exec_step(s1, st)\n"
+    "        return (('seq', s1b, s2), st2)\n"
+    "    if kind == 'if':\n"
+    "        _, c, s1, s2 = s\n"
+    "        if not is_value(c):\n            return (('if', step(c, st), s1, s2), st)\n"
+    "        return (s1 if c else s2, st)\n"
+    "    if kind == 'while':\n"
+    "        _, c, body = s\n"
+    "        return (('if', c, ('seq', body, s), ('skip',)), st)\n"
+    "    raise ValueError(s)\n"
+    "def exec_run(s, st, fuel=100000):\n"
+    "    while s != ('skip',):\n"
+    "        if fuel <= 0:\n            raise RuntimeError('out of fuel')\n"
+    "        s, st = exec_step(s, st)\n        fuel -= 1\n"
+    "    return st\n"
+)
 
 WRONG = {
     "python_foundations": "def clamp(x, lo, hi):\n    return x\n",
@@ -147,8 +193,45 @@ def test_logic_exercise_cannot_be_faked_with_false():
 
 
 def test_every_auto_graded_module_has_a_tested_solution():
-    graded = {m for m, spec in MODULES.items() if spec["exercise"]}
-    assert graded == set(SOLUTIONS)
+    graded = {m for m, spec in MODULES.items() if spec["exercises"]}
+    assert graded == set(SOLUTIONS) | {"operational_semantics"}
+    for spec in MODULES.values():
+        for ex in spec["exercises"]:
+            assert ex["kind"] in {"python", "logic"} and ex["prompt"] and ex["title"]
+
+
+# --- operational semantics: 12 exercises ----------------------------------
+
+def test_operational_semantics_has_twelve_exercises():
+    assert len(MODULES["operational_semantics"]["exercises"]) == 12
+    assert get_exercise("operational_semantics", 11)["count"] == 12
+
+
+@pytest.mark.parametrize("index", range(12))
+def test_cumulative_machine_passes_every_opsem_exercise(index):
+    out = check_exercise("operational_semantics", OPSEM, index)
+    assert out["passed"] is True, out["evidence"]
+
+
+def test_rightmost_reduction_is_rejected():
+    rightmost = OPSEM.replace(
+        "    if not is_value(a):\n        return (op, step(a, env), b)\n"
+        "    if not is_value(b):\n        return (op, a, step(b, env))\n",
+        "    if not is_value(b):\n        return (op, a, step(b, env))\n"
+        "    if not is_value(a):\n        return (op, step(a, env), b)\n")
+    assert rightmost != OPSEM
+    assert check_exercise("operational_semantics", rightmost, 2)["passed"] is False
+
+
+def test_loop_without_fuel_is_rejected():
+    no_fuel = OPSEM.replace("        if fuel <= 0:\n            raise RuntimeError('out of fuel')\n", "")
+    assert no_fuel != OPSEM
+    assert check_exercise("operational_semantics", no_fuel, 11)["passed"] is False
+
+
+def test_exercise_index_out_of_range():
+    assert "error" in get_exercise("operational_semantics", 12)
+    assert "error" in check_exercise("operational_semantics", "", -1)
 
 
 def test_capstone_is_human_reviewed():
@@ -185,7 +268,8 @@ def test_roadmap_skips_completed_modules():
 
 
 def test_roadmap_detects_cycles(monkeypatch):
-    broken = {"a": {"title": "A", "requires": ["b"]}, "b": {"title": "B", "requires": ["a"]}}
+    broken = {"a": {"title": "A", "requires": ["b"], "exercises": []},
+              "b": {"title": "B", "requires": ["a"], "exercises": []}}
     monkeypatch.setattr(curriculum, "MODULES", broken)
     with pytest.raises(ValueError, match="cycle"):
         roadmap("a")
@@ -194,7 +278,12 @@ def test_roadmap_detects_cycles(monkeypatch):
 # --- agent wiring ---------------------------------------------------------
 
 def test_agent_tree_loads_with_verification_tools():
-    from sophia_labs import agent
+    import sys
+    from pathlib import Path
+
+    pytest.importorskip("google.adk")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cloud_adk"))
+    from sophia_labs_cloud import agent
 
     def tool_names(a):
         return {getattr(t, "__name__", getattr(t, "name", None)) for t in a.tools}
