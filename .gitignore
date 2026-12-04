@@ -204,3 +204,7 @@ memory/tri_brain/merkle_root.hash
 memory/tri_brain/trinity_hashes.jsonl
 memory/observability/activity_trace.jsonl
 core/ops/scripts/fullscreen_ui/current_transcript.txt
+
+# macOS AppleDouble & Finder metadata
+._*
+.DS_Store
