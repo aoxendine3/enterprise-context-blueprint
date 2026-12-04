@@ -205,12 +205,47 @@ def public_keys(root: Path) -> list:
     return _PUBKEYS
 
 
+_EMBEDDED: list | None = None
+
+
+def embedded_keys(root: Path) -> list:
+    """Public keys declared inside receipts' cryptographic_attestation blocks (unpinned)."""
+    global _EMBEDDED
+    if _EMBEDDED is None:
+        from cryptography.hazmat.primitives import serialization
+        seen, _EMBEDDED = set(), []
+        for p in list((root / "docs/audits").glob("*.json")) + list((root / "barn/receipts").glob("*.json")):
+            try:
+                pem = json.loads(p.read_text(encoding="utf-8")).get("cryptographic_attestation", {}).get("public_key_pem")
+            except Exception:  # noqa: BLE001
+                continue
+            if pem and pem not in seen:
+                seen.add(pem)
+                _EMBEDDED.append((f"embedded in {p.name} (unpinned)", serialization.load_pem_public_key(pem.encode())))
+    return _EMBEDDED
+
+
 def check_signature(root: Path, sig: Path) -> dict:
     """Tries to verify a detached Ed25519 signature next to a payload of the same stem."""
     payload = next((c for c in (sig.with_suffix(".json"), sig.with_suffix("")) if c.is_file()), None)
     if payload is None:
         return {"status": "no payload found"}
     raw = sig.read_bytes().strip()
+    # Scheme used by the SPDD gauntlets (found by the Clara seat, 2026-12-04):
+    # sign json.dumps(payload without cryptographic_attestation, sort_keys, indent=2)
+    # with the key embedded in that attestation block.
+    try:
+        doc = json.loads(payload.read_text(encoding="utf-8"))
+        att = doc.pop("cryptographic_attestation", None) if isinstance(doc, dict) else None
+        if isinstance(att, dict) and att.get("public_key_pem"):
+            from cryptography.hazmat.primitives import serialization
+            key = serialization.load_pem_public_key(att["public_key_pem"].encode())
+            key.verify(bytes.fromhex(raw.decode()), json.dumps(doc, sort_keys=True, indent=2).encode())
+            fp = key.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
+            return {"status": "verifies with its own embedded key (key not pinned)", "payload": payload.name,
+                    "key_fingerprint": fp[:8] + "..." + fp[-7:]}
+    except Exception:  # noqa: BLE001 - fall through to the repo-key search
+        pass
     try:
         meta = json.loads(raw)
     except ValueError:
@@ -232,7 +267,7 @@ def check_signature(root: Path, sig: Path) -> dict:
         except ValueError:
             return {"status": "cannot check: signature is not hex", "payload": payload.name}
         data = payload.read_bytes()
-        for name, key in public_keys(root):
+        for name, key in public_keys(root) + embedded_keys(root):
             for candidate in (data, data.rstrip(b"\n")):
                 try:
                     key.verify(sig_bytes, candidate)

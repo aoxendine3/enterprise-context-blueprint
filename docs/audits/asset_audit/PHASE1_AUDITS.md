@@ -28,10 +28,19 @@ What it takes, and it needs Anthony's decision because it changes things outside
 | Unreadable receipts | 4 | `memory/catch_log/GOVERNED_TASK_ORCHESTRATOR_RECEIPT.json` (unquoted key, line 2); `VALIDATOR_TRUTH_REMEDIATION_RECEIPT.json` and `XORAS_SENTRY_INFRASTRUCTURE_GATE_REMEDIATION_RECEIPT.json` (trailing commas); `overlap_audit.jsonl` (7 bad lines). A strict JSON reader rejects them, so any gate that reads them fails or skips them. |
 | Manifests of Mac-only files | 12 files, 66,180 entries, none in this checkout | `memory/catch_log/barn_misc_manifests/batch_*.json` list the Barn's misc files, which were never committed. They can only be checked on the Mac. |
 | Other cited files | 567 of 1,182 citations not found here | Most point outside the repo (`DaxxCo_Tech/`, `AI_Core/`) or to files that were removed on purpose: `tts_audio_purge_receipt.json` cites the audio it purged, which is correct. "Not found here" doesn't mean the claim is wrong; it means the claim can't be checked from this checkout. |
-| Recorded hashes | 840 checked, 59 no longer match | Being classified now: stale receipt (file legitimately changed later) or unexplained change. |
-| Signatures | 75 detached Ed25519 signatures; none verified yet | No public key in the repo verifies the raw payload, so the signing scheme is being worked out now. |
+| Recorded hashes | 840 checked, 59 no longer match | 42 are stale receipts: a committed version has exactly the recorded hash, and the file changed later. 17 git can't confirm: they were hashed from uncommitted edits. There's no sign of tampering, but it can't be ruled out. 0 were path errors on our side. Details: `2026-12-04_drift.json`. |
+| Signatures | 75 detached Ed25519 signatures (43 distinct; 32 Barn copies); **all 75 verify** | They're signed with one key, `ba624ed6…f066722`, kept on the Mac in `.sovereign/crypto_keys/`. That key isn't in git and doesn't match any repo key, including the test keys. Each receipt carries its own public key, and nothing pinned in the repo backs it. So a valid signature shows the receipt hasn't changed since the holder of that key signed it, but not who signed. Details: `2026-12-04_signatures.json`. |
 | Duplicates | 83 groups, 85 extra copies | 81 of them are `barn/receipts` files that are copies of `docs/audits` files. Same bytes, two places. |
 | Overstated wording | 316 findings in 92 docs | 80 are in `core/memory/catch_log/CATCH_LOG.md`. Then `MASTER_SOVEREIGN_SYSTEMS_BENCHMARK_REPORT.md` (17), `MARS_MONOTONIC_ACTION_AND_REASONING_SAFEGUARDS.md` (11), `MTPO_MONOTONIC_TRAJECTORY_PREORDER.md` (9). Each is an absolute or hype phrase without a source in the same sentence (`claims_guard.py`). |
+
+## Signing scheme and caveats
+
+Found by the Clara seat and confirmed independently on a 10-receipt sample. The SPDD gauntlets sign `json.dumps(payload, sort_keys=True, indent=2)`, taken before the `cryptographic_attestation` block is added. The TRUTH_MERKLE receipt signs the raw file bytes.
+
+Two things to note:
+
+- `SOVEREIGN_IMMUTABLE_LOCK_RECEIPT` lists 2 files (`sovra_deep_lock.py`, `council_audio_dispatch.py`) that changed after the lock.
+- The Zig witness source hash in the verification-suite receipt never matched any committed version.
 
 ## What we didn't do
 

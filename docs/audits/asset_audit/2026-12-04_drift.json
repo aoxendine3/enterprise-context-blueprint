@@ -1,0 +1,2147 @@
+{
+ "method": "For each of the 59 (receipt, path, sha256) drift pairs from docs/audits/asset_audit/2026-12-04_audits.json: re-extracted the pair with the auditor's own pairing rule, resolved the path with the auditor's resolver, then hashed every committed version of the target across all branches of a full (non-shallow) clone of github.com/aoxendine3/enterprise-context-blueprint (558 commits from 2026-07-09; the local checkout is shallow, 107 commits from 2026-11-19). Also checked every path in history with the same file name, and CRLF / trailing-newline variants of the current file.",
+ "counts": {
+  "ii_unexplained": 17,
+  "i_stale_receipt": 42
+ },
+ "subclass_counts": {
+  "no_committed_version_matches": 6,
+  "recorded_before_first_commit": 11
+ },
+ "entries": [
+  {
+   "receipt": "barn/receipts/SOVEREIGN_VERIFICATION_SUITE_MASTER_RECEIPT.json",
+   "receipt_line": null,
+   "cited_path": "core/ops/native/zig/stateless_airblocked_witness.zig",
+   "resolved_to": "core/ops/native/zig/stateless_airblocked_witness.zig",
+   "record_time_utc": "2026-10-18T18:33:15+00:00",
+   "recorded_sha256": "8d390a36e4f35832a5bf8f0ad50e263d5a49ca8c2579df2000f074744d03e54b",
+   "current_sha256": "84841fee60c57f59e24dd56b2c1248a6cc7fe483a9baa3a83f0f8762c62a98db",
+   "committed_versions_of_target": 1,
+   "target_first_commit_utc": "2026-10-05T02:35:08+00:00",
+   "class": "ii_unexplained",
+   "subclass": "no_committed_version_matches",
+   "note": "file was already in git before the record time, and no committed version (any branch, full history) has the recorded hash; hashed state was never committed, or hash was computed over something else",
+   "committed_versions": [
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 3,
+   "cited_path": "./ROOTS.md",
+   "resolved_to": "ROOTS.md",
+   "record_time_utc": "2026-09-29T20:02:54.288645+00:00",
+   "recorded_sha256": "533e0a302b22336ed4be2bbfdf89f37341b61eb0d1c15987d0e11e2a7c934dfe",
+   "current_sha256": "1bea7f9cd744f2600676f07f7c71db1c21fdd4cbf0271e5cc41f54f3078f1d56",
+   "committed_versions_of_target": 7,
+   "target_first_commit_utc": "2026-07-09T06:55:45+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "90cde4563e",
+     "commit_time_utc": "2026-09-06T04:39:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "1c1766a74b",
+     "commit_time_utc": "2026-11-24T03:16:58+00:00"
+    },
+    {
+     "commit": "323885626b",
+     "commit_time_utc": "2026-10-27T01:23:51+00:00"
+    },
+    {
+     "commit": "52a36d84e1",
+     "commit_time_utc": "2026-10-03T18:44:51+00:00"
+    },
+    {
+     "commit": "286f838e8d",
+     "commit_time_utc": "2026-09-30T07:20:22+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 4,
+   "cited_path": "./README.md",
+   "resolved_to": "README.md",
+   "record_time_utc": "2026-09-29T20:02:54.288825+00:00",
+   "recorded_sha256": "21bbcca63fafd4ce9f287c70a9537334177cd6ee271f68c686c8c819a802fc10",
+   "current_sha256": "a83083c390ff202e5e392d5032c7e0cb3b5b6dda6c1c958b53940fc6eb026b29",
+   "committed_versions_of_target": 37,
+   "target_first_commit_utc": "2026-09-03T09:47:21+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "ab31046e0d",
+     "commit_time_utc": "2026-09-03T09:47:21+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "dcfd923a55",
+     "commit_time_utc": "2026-12-01T16:44:30+00:00"
+    },
+    {
+     "commit": "fb40e04647",
+     "commit_time_utc": "2026-12-01T15:55:10+00:00"
+    },
+    {
+     "commit": "b8e1749831",
+     "commit_time_utc": "2026-11-30T23:23:15+00:00"
+    },
+    {
+     "commit": "026de7c50b",
+     "commit_time_utc": "2026-11-30T18:01:27+00:00"
+    },
+    {
+     "commit": "ac6d8a99be",
+     "commit_time_utc": "2026-11-30T17:48:02+00:00"
+    },
+    {
+     "commit": "f4dc24e5cc",
+     "commit_time_utc": "2026-11-30T17:36:02+00:00"
+    },
+    {
+     "commit": "4a40d2cea8",
+     "commit_time_utc": "2026-11-30T16:47:06+00:00"
+    },
+    {
+     "commit": "9d83a5527b",
+     "commit_time_utc": "2026-11-30T16:35:05+00:00"
+    },
+    {
+     "commit": "bf424a23f4",
+     "commit_time_utc": "2026-11-28T01:16:54+00:00"
+    },
+    {
+     "commit": "ea36cc03ce",
+     "commit_time_utc": "2026-11-28T00:25:07+00:00"
+    },
+    {
+     "commit": "3897979f76",
+     "commit_time_utc": "2026-11-24T03:40:12+00:00"
+    },
+    {
+     "commit": "1c1766a74b",
+     "commit_time_utc": "2026-11-24T03:16:58+00:00"
+    },
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    },
+    {
+     "commit": "7a3123a04b",
+     "commit_time_utc": "2026-11-15T01:05:31+00:00"
+    },
+    {
+     "commit": "65e61dd363",
+     "commit_time_utc": "2026-11-15T01:00:53+00:00"
+    },
+    {
+     "commit": "877ba2c243",
+     "commit_time_utc": "2026-11-14T19:30:21+00:00"
+    },
+    {
+     "commit": "972d80dfa4",
+     "commit_time_utc": "2026-11-14T15:33:09+00:00"
+    },
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    },
+    {
+     "commit": "9da4b3006d",
+     "commit_time_utc": "2026-10-15T21:07:39+00:00"
+    },
+    {
+     "commit": "d281955378",
+     "commit_time_utc": "2026-10-13T16:19:05+00:00"
+    },
+    {
+     "commit": "ad8744b84b",
+     "commit_time_utc": "2026-10-13T14:31:26+00:00"
+    },
+    {
+     "commit": "060d25301c",
+     "commit_time_utc": "2026-10-13T05:43:19+00:00"
+    },
+    {
+     "commit": "8d68f06c3c",
+     "commit_time_utc": "2026-10-10T17:48:20+00:00"
+    },
+    {
+     "commit": "c5716ad286",
+     "commit_time_utc": "2026-10-10T17:18:52+00:00"
+    },
+    {
+     "commit": "9986689336",
+     "commit_time_utc": "2026-10-10T16:33:33+00:00"
+    },
+    {
+     "commit": "5aa6c90d1c",
+     "commit_time_utc": "2026-10-10T13:31:52+00:00"
+    },
+    {
+     "commit": "7909576fda",
+     "commit_time_utc": "2026-10-10T13:27:50+00:00"
+    },
+    {
+     "commit": "a6fb0b639a",
+     "commit_time_utc": "2026-10-10T13:03:51+00:00"
+    },
+    {
+     "commit": "7b053fa322",
+     "commit_time_utc": "2026-10-10T12:53:56+00:00"
+    },
+    {
+     "commit": "3782fe559c",
+     "commit_time_utc": "2026-10-09T21:20:01+00:00"
+    },
+    {
+     "commit": "f274cdf46a",
+     "commit_time_utc": "2026-10-09T21:18:44+00:00"
+    },
+    {
+     "commit": "03aa660d8f",
+     "commit_time_utc": "2026-10-04T19:48:12+00:00"
+    },
+    {
+     "commit": "9c3f209849",
+     "commit_time_utc": "2026-10-04T19:20:04+00:00"
+    },
+    {
+     "commit": "bb2b606099",
+     "commit_time_utc": "2026-10-04T18:58:58+00:00"
+    },
+    {
+     "commit": "216629cf9b",
+     "commit_time_utc": "2026-10-04T18:33:17+00:00"
+    },
+    {
+     "commit": "e082ef60b5",
+     "commit_time_utc": "2026-10-03T02:55:16+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 6,
+   "cited_path": "./WAKE_FACE.md",
+   "resolved_to": "WAKE_FACE.md",
+   "record_time_utc": "2026-09-29T20:02:54.289238+00:00",
+   "recorded_sha256": "b885ca13d8d2af982bfd2ecd0b89e59f453ff96d24bcffdafe0dbb8bfcf919d1",
+   "current_sha256": "a1e5a2429dea77bd32cf3ea1b8eacfcd537035fe56c5b87c151cf9334bb8dea5",
+   "committed_versions_of_target": 6,
+   "target_first_commit_utc": "2026-09-03T09:47:52+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "2287f80fb0",
+     "commit_time_utc": "2026-09-06T10:25:38+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "1c1766a74b",
+     "commit_time_utc": "2026-11-24T03:16:58+00:00"
+    },
+    {
+     "commit": "52a36d84e1",
+     "commit_time_utc": "2026-10-03T18:44:51+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 7,
+   "cited_path": "./AGENTS.md",
+   "resolved_to": "AGENTS.md",
+   "record_time_utc": "2026-09-29T20:02:54.290253+00:00",
+   "recorded_sha256": "ae69bde0ecc163a9a3b360db93e6a167ec3647fd69ed3e8041f6c5113349bbbc",
+   "current_sha256": "f8301cd3aabfe89b398b8654b5d282c318794841e409185e22cc59eb63d1b0f5",
+   "committed_versions_of_target": 30,
+   "target_first_commit_utc": "2026-07-09T06:55:45+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "a7e3a9e713",
+     "commit_time_utc": "2026-09-28T06:21:12+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "d4191a55db",
+     "commit_time_utc": "2026-11-26T16:05:20+00:00"
+    },
+    {
+     "commit": "8ac37d8707",
+     "commit_time_utc": "2026-11-24T19:31:32+00:00"
+    },
+    {
+     "commit": "6cfcf7aeae",
+     "commit_time_utc": "2026-11-24T16:38:42+00:00"
+    },
+    {
+     "commit": "1c1766a74b",
+     "commit_time_utc": "2026-11-24T03:16:58+00:00"
+    },
+    {
+     "commit": "44296aa3cc",
+     "commit_time_utc": "2026-11-14T19:44:14+00:00"
+    },
+    {
+     "commit": "783c695d00",
+     "commit_time_utc": "2026-11-14T19:04:12+00:00"
+    },
+    {
+     "commit": "f456282111",
+     "commit_time_utc": "2026-11-14T13:47:35+00:00"
+    },
+    {
+     "commit": "3e29905330",
+     "commit_time_utc": "2026-11-14T13:26:46+00:00"
+    },
+    {
+     "commit": "3e12507a5e",
+     "commit_time_utc": "2026-11-14T05:34:24+00:00"
+    },
+    {
+     "commit": "323885626b",
+     "commit_time_utc": "2026-10-27T01:23:51+00:00"
+    },
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    },
+    {
+     "commit": "7b053fa322",
+     "commit_time_utc": "2026-10-10T12:53:56+00:00"
+    },
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    },
+    {
+     "commit": "52a36d84e1",
+     "commit_time_utc": "2026-10-03T18:44:51+00:00"
+    },
+    {
+     "commit": "286f838e8d",
+     "commit_time_utc": "2026-09-30T07:20:22+00:00"
+    },
+    {
+     "commit": "d0b91b48f7",
+     "commit_time_utc": "2026-09-30T05:59:58+00:00"
+    },
+    {
+     "commit": "de04723262",
+     "commit_time_utc": "2026-09-30T05:55:25+00:00"
+    },
+    {
+     "commit": "af8d193e60",
+     "commit_time_utc": "2026-09-30T04:01:53+00:00"
+    }
+   ],
+   "also_matches_other_paths": [
+    {
+     "path": "workspaces/Xoras_Sovereign_Citadel/AGENTS.md",
+     "commit": "af8d193e60",
+     "date": "2026-09-30T00:01:53-04:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 13,
+   "cited_path": "./memory/BYZANTINE_GAUNTLET_RESULTS.md",
+   "resolved_to": "memory/BYZANTINE_GAUNTLET_RESULTS.md",
+   "record_time_utc": "2026-09-29T20:02:54.305108+00:00",
+   "recorded_sha256": "72d218c5c5350bfe6fc8f1898348028b6021fcb66062dbc1561230568bd20e63",
+   "current_sha256": "9418ebb36269ceacb22b31393bd18cd33b7f8d6768ac429769f4fc0d75eb8fc8",
+   "committed_versions_of_target": 6,
+   "target_first_commit_utc": "2026-09-13T17:38:50+00:00",
+   "class": "ii_unexplained",
+   "subclass": "no_committed_version_matches",
+   "note": "file was already in git before the record time, and no committed version (any branch, full history) has the recorded hash; hashed state was never committed, or hash was computed over something else",
+   "committed_versions": [
+    {
+     "commit": "61dcca690f",
+     "commit_time_utc": "2026-11-24T03:43:27+00:00"
+    },
+    {
+     "commit": "cca81d617f",
+     "commit_time_utc": "2026-11-14T06:10:48+00:00"
+    },
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    },
+    {
+     "commit": "52a36d84e1",
+     "commit_time_utc": "2026-10-03T18:44:51+00:00"
+    },
+    {
+     "commit": "af8d193e60",
+     "commit_time_utc": "2026-09-30T04:01:53+00:00"
+    },
+    {
+     "commit": "898df42968",
+     "commit_time_utc": "2026-09-13T17:38:50+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 14,
+   "cited_path": "./memory/LINUX_CONTAINER_VENV_BUILD_REPORT.md",
+   "resolved_to": "memory/LINUX_CONTAINER_VENV_BUILD_REPORT.md",
+   "record_time_utc": "2026-09-29T20:02:54.305209+00:00",
+   "recorded_sha256": "c2e9e352d8e6b8e9dfa35f6f031d43bd4599082c74aaaf4a0f6dd86ccac807f2",
+   "current_sha256": "3635f62e37a004f3f0d0e900c9384147c91966cac4167f4153e303cf23f8f94c",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-09-15T18:25:40+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "9762b56b9f",
+     "commit_time_utc": "2026-09-15T18:25:40+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "61dcca690f",
+     "commit_time_utc": "2026-11-24T03:43:27+00:00"
+    },
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    }
+   ],
+   "also_matches_other_paths": [
+    {
+     "path": "core/memory/LINUX_CONTAINER_VENV_BUILD_REPORT.md",
+     "commit": "b8819ffe3b",
+     "date": "2026-10-04T22:35:08-04:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 16,
+   "cited_path": "./identity/sovereign_citizens_manifest.json",
+   "resolved_to": "identity/sovereign_citizens_manifest.json",
+   "record_time_utc": "2026-09-29T20:02:54.318550+00:00",
+   "recorded_sha256": "e1729b85ed0cfe150476dc894dd984f55e951a4360a7d4d29e450ac91b828c10",
+   "current_sha256": "68895ac0f7d6e70dc63a87eb38051ecae8b0e1b86596e354d3a93ae2bacb674b",
+   "committed_versions_of_target": 5,
+   "target_first_commit_utc": "2026-09-30T04:01:53+00:00",
+   "class": "ii_unexplained",
+   "subclass": "recorded_before_first_commit",
+   "note": "hash recorded from the working tree before the file was first committed; the file changed again before that commit, so git holds no copy of the hashed bytes",
+   "committed_versions": [
+    {
+     "commit": "d4191a55db",
+     "commit_time_utc": "2026-11-26T16:05:20+00:00"
+    },
+    {
+     "commit": "323885626b",
+     "commit_time_utc": "2026-10-27T01:23:51+00:00"
+    },
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    },
+    {
+     "commit": "a525824e0d",
+     "commit_time_utc": "2026-09-30T12:32:19+00:00"
+    },
+    {
+     "commit": "af8d193e60",
+     "commit_time_utc": "2026-09-30T04:01:53+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 29,
+   "cited_path": "./ROOTS.md",
+   "resolved_to": "ROOTS.md",
+   "record_time_utc": "2026-09-29T20:02:55.191921+00:00",
+   "recorded_sha256": "533e0a302b22336ed4be2bbfdf89f37341b61eb0d1c15987d0e11e2a7c934dfe",
+   "current_sha256": "1bea7f9cd744f2600676f07f7c71db1c21fdd4cbf0271e5cc41f54f3078f1d56",
+   "committed_versions_of_target": 7,
+   "target_first_commit_utc": "2026-07-09T06:55:45+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "90cde4563e",
+     "commit_time_utc": "2026-09-06T04:39:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "1c1766a74b",
+     "commit_time_utc": "2026-11-24T03:16:58+00:00"
+    },
+    {
+     "commit": "323885626b",
+     "commit_time_utc": "2026-10-27T01:23:51+00:00"
+    },
+    {
+     "commit": "52a36d84e1",
+     "commit_time_utc": "2026-10-03T18:44:51+00:00"
+    },
+    {
+     "commit": "286f838e8d",
+     "commit_time_utc": "2026-09-30T07:20:22+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 30,
+   "cited_path": "./README.md",
+   "resolved_to": "README.md",
+   "record_time_utc": "2026-09-29T20:02:55.191959+00:00",
+   "recorded_sha256": "21bbcca63fafd4ce9f287c70a9537334177cd6ee271f68c686c8c819a802fc10",
+   "current_sha256": "a83083c390ff202e5e392d5032c7e0cb3b5b6dda6c1c958b53940fc6eb026b29",
+   "committed_versions_of_target": 37,
+   "target_first_commit_utc": "2026-09-03T09:47:21+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "ab31046e0d",
+     "commit_time_utc": "2026-09-03T09:47:21+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "dcfd923a55",
+     "commit_time_utc": "2026-12-01T16:44:30+00:00"
+    },
+    {
+     "commit": "fb40e04647",
+     "commit_time_utc": "2026-12-01T15:55:10+00:00"
+    },
+    {
+     "commit": "b8e1749831",
+     "commit_time_utc": "2026-11-30T23:23:15+00:00"
+    },
+    {
+     "commit": "026de7c50b",
+     "commit_time_utc": "2026-11-30T18:01:27+00:00"
+    },
+    {
+     "commit": "ac6d8a99be",
+     "commit_time_utc": "2026-11-30T17:48:02+00:00"
+    },
+    {
+     "commit": "f4dc24e5cc",
+     "commit_time_utc": "2026-11-30T17:36:02+00:00"
+    },
+    {
+     "commit": "4a40d2cea8",
+     "commit_time_utc": "2026-11-30T16:47:06+00:00"
+    },
+    {
+     "commit": "9d83a5527b",
+     "commit_time_utc": "2026-11-30T16:35:05+00:00"
+    },
+    {
+     "commit": "bf424a23f4",
+     "commit_time_utc": "2026-11-28T01:16:54+00:00"
+    },
+    {
+     "commit": "ea36cc03ce",
+     "commit_time_utc": "2026-11-28T00:25:07+00:00"
+    },
+    {
+     "commit": "3897979f76",
+     "commit_time_utc": "2026-11-24T03:40:12+00:00"
+    },
+    {
+     "commit": "1c1766a74b",
+     "commit_time_utc": "2026-11-24T03:16:58+00:00"
+    },
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    },
+    {
+     "commit": "7a3123a04b",
+     "commit_time_utc": "2026-11-15T01:05:31+00:00"
+    },
+    {
+     "commit": "65e61dd363",
+     "commit_time_utc": "2026-11-15T01:00:53+00:00"
+    },
+    {
+     "commit": "877ba2c243",
+     "commit_time_utc": "2026-11-14T19:30:21+00:00"
+    },
+    {
+     "commit": "972d80dfa4",
+     "commit_time_utc": "2026-11-14T15:33:09+00:00"
+    },
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    },
+    {
+     "commit": "9da4b3006d",
+     "commit_time_utc": "2026-10-15T21:07:39+00:00"
+    },
+    {
+     "commit": "d281955378",
+     "commit_time_utc": "2026-10-13T16:19:05+00:00"
+    },
+    {
+     "commit": "ad8744b84b",
+     "commit_time_utc": "2026-10-13T14:31:26+00:00"
+    },
+    {
+     "commit": "060d25301c",
+     "commit_time_utc": "2026-10-13T05:43:19+00:00"
+    },
+    {
+     "commit": "8d68f06c3c",
+     "commit_time_utc": "2026-10-10T17:48:20+00:00"
+    },
+    {
+     "commit": "c5716ad286",
+     "commit_time_utc": "2026-10-10T17:18:52+00:00"
+    },
+    {
+     "commit": "9986689336",
+     "commit_time_utc": "2026-10-10T16:33:33+00:00"
+    },
+    {
+     "commit": "5aa6c90d1c",
+     "commit_time_utc": "2026-10-10T13:31:52+00:00"
+    },
+    {
+     "commit": "7909576fda",
+     "commit_time_utc": "2026-10-10T13:27:50+00:00"
+    },
+    {
+     "commit": "a6fb0b639a",
+     "commit_time_utc": "2026-10-10T13:03:51+00:00"
+    },
+    {
+     "commit": "7b053fa322",
+     "commit_time_utc": "2026-10-10T12:53:56+00:00"
+    },
+    {
+     "commit": "3782fe559c",
+     "commit_time_utc": "2026-10-09T21:20:01+00:00"
+    },
+    {
+     "commit": "f274cdf46a",
+     "commit_time_utc": "2026-10-09T21:18:44+00:00"
+    },
+    {
+     "commit": "03aa660d8f",
+     "commit_time_utc": "2026-10-04T19:48:12+00:00"
+    },
+    {
+     "commit": "9c3f209849",
+     "commit_time_utc": "2026-10-04T19:20:04+00:00"
+    },
+    {
+     "commit": "bb2b606099",
+     "commit_time_utc": "2026-10-04T18:58:58+00:00"
+    },
+    {
+     "commit": "216629cf9b",
+     "commit_time_utc": "2026-10-04T18:33:17+00:00"
+    },
+    {
+     "commit": "e082ef60b5",
+     "commit_time_utc": "2026-10-03T02:55:16+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 32,
+   "cited_path": "./WAKE_FACE.md",
+   "resolved_to": "WAKE_FACE.md",
+   "record_time_utc": "2026-09-29T20:02:55.192008+00:00",
+   "recorded_sha256": "b885ca13d8d2af982bfd2ecd0b89e59f453ff96d24bcffdafe0dbb8bfcf919d1",
+   "current_sha256": "a1e5a2429dea77bd32cf3ea1b8eacfcd537035fe56c5b87c151cf9334bb8dea5",
+   "committed_versions_of_target": 6,
+   "target_first_commit_utc": "2026-09-03T09:47:52+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "2287f80fb0",
+     "commit_time_utc": "2026-09-06T10:25:38+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "1c1766a74b",
+     "commit_time_utc": "2026-11-24T03:16:58+00:00"
+    },
+    {
+     "commit": "52a36d84e1",
+     "commit_time_utc": "2026-10-03T18:44:51+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 33,
+   "cited_path": "./AGENTS.md",
+   "resolved_to": "AGENTS.md",
+   "record_time_utc": "2026-09-29T20:02:55.192036+00:00",
+   "recorded_sha256": "ae69bde0ecc163a9a3b360db93e6a167ec3647fd69ed3e8041f6c5113349bbbc",
+   "current_sha256": "f8301cd3aabfe89b398b8654b5d282c318794841e409185e22cc59eb63d1b0f5",
+   "committed_versions_of_target": 30,
+   "target_first_commit_utc": "2026-07-09T06:55:45+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "a7e3a9e713",
+     "commit_time_utc": "2026-09-28T06:21:12+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "d4191a55db",
+     "commit_time_utc": "2026-11-26T16:05:20+00:00"
+    },
+    {
+     "commit": "8ac37d8707",
+     "commit_time_utc": "2026-11-24T19:31:32+00:00"
+    },
+    {
+     "commit": "6cfcf7aeae",
+     "commit_time_utc": "2026-11-24T16:38:42+00:00"
+    },
+    {
+     "commit": "1c1766a74b",
+     "commit_time_utc": "2026-11-24T03:16:58+00:00"
+    },
+    {
+     "commit": "44296aa3cc",
+     "commit_time_utc": "2026-11-14T19:44:14+00:00"
+    },
+    {
+     "commit": "783c695d00",
+     "commit_time_utc": "2026-11-14T19:04:12+00:00"
+    },
+    {
+     "commit": "f456282111",
+     "commit_time_utc": "2026-11-14T13:47:35+00:00"
+    },
+    {
+     "commit": "3e29905330",
+     "commit_time_utc": "2026-11-14T13:26:46+00:00"
+    },
+    {
+     "commit": "3e12507a5e",
+     "commit_time_utc": "2026-11-14T05:34:24+00:00"
+    },
+    {
+     "commit": "323885626b",
+     "commit_time_utc": "2026-10-27T01:23:51+00:00"
+    },
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    },
+    {
+     "commit": "7b053fa322",
+     "commit_time_utc": "2026-10-10T12:53:56+00:00"
+    },
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    },
+    {
+     "commit": "52a36d84e1",
+     "commit_time_utc": "2026-10-03T18:44:51+00:00"
+    },
+    {
+     "commit": "286f838e8d",
+     "commit_time_utc": "2026-09-30T07:20:22+00:00"
+    },
+    {
+     "commit": "d0b91b48f7",
+     "commit_time_utc": "2026-09-30T05:59:58+00:00"
+    },
+    {
+     "commit": "de04723262",
+     "commit_time_utc": "2026-09-30T05:55:25+00:00"
+    },
+    {
+     "commit": "af8d193e60",
+     "commit_time_utc": "2026-09-30T04:01:53+00:00"
+    }
+   ],
+   "also_matches_other_paths": [
+    {
+     "path": "workspaces/Xoras_Sovereign_Citadel/AGENTS.md",
+     "commit": "af8d193e60",
+     "date": "2026-09-30T00:01:53-04:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 39,
+   "cited_path": "./memory/BYZANTINE_GAUNTLET_RESULTS.md",
+   "resolved_to": "memory/BYZANTINE_GAUNTLET_RESULTS.md",
+   "record_time_utc": "2026-09-29T20:02:55.197876+00:00",
+   "recorded_sha256": "72d218c5c5350bfe6fc8f1898348028b6021fcb66062dbc1561230568bd20e63",
+   "current_sha256": "9418ebb36269ceacb22b31393bd18cd33b7f8d6768ac429769f4fc0d75eb8fc8",
+   "committed_versions_of_target": 6,
+   "target_first_commit_utc": "2026-09-13T17:38:50+00:00",
+   "class": "ii_unexplained",
+   "subclass": "no_committed_version_matches",
+   "note": "file was already in git before the record time, and no committed version (any branch, full history) has the recorded hash; hashed state was never committed, or hash was computed over something else",
+   "committed_versions": [
+    {
+     "commit": "61dcca690f",
+     "commit_time_utc": "2026-11-24T03:43:27+00:00"
+    },
+    {
+     "commit": "cca81d617f",
+     "commit_time_utc": "2026-11-14T06:10:48+00:00"
+    },
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    },
+    {
+     "commit": "52a36d84e1",
+     "commit_time_utc": "2026-10-03T18:44:51+00:00"
+    },
+    {
+     "commit": "af8d193e60",
+     "commit_time_utc": "2026-09-30T04:01:53+00:00"
+    },
+    {
+     "commit": "898df42968",
+     "commit_time_utc": "2026-09-13T17:38:50+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 40,
+   "cited_path": "./memory/LINUX_CONTAINER_VENV_BUILD_REPORT.md",
+   "resolved_to": "memory/LINUX_CONTAINER_VENV_BUILD_REPORT.md",
+   "record_time_utc": "2026-09-29T20:02:55.197902+00:00",
+   "recorded_sha256": "c2e9e352d8e6b8e9dfa35f6f031d43bd4599082c74aaaf4a0f6dd86ccac807f2",
+   "current_sha256": "3635f62e37a004f3f0d0e900c9384147c91966cac4167f4153e303cf23f8f94c",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-09-15T18:25:40+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "9762b56b9f",
+     "commit_time_utc": "2026-09-15T18:25:40+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "61dcca690f",
+     "commit_time_utc": "2026-11-24T03:43:27+00:00"
+    },
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    }
+   ],
+   "also_matches_other_paths": [
+    {
+     "path": "core/memory/LINUX_CONTAINER_VENV_BUILD_REPORT.md",
+     "commit": "b8819ffe3b",
+     "date": "2026-10-04T22:35:08-04:00"
+    }
+   ]
+  },
+  {
+   "receipt": "core/memory/catch_log/barn_archive/merkle_journal/lineage.jsonl",
+   "receipt_line": 42,
+   "cited_path": "./identity/sovereign_citizens_manifest.json",
+   "resolved_to": "identity/sovereign_citizens_manifest.json",
+   "record_time_utc": "2026-09-29T20:02:55.290443+00:00",
+   "recorded_sha256": "e1729b85ed0cfe150476dc894dd984f55e951a4360a7d4d29e450ac91b828c10",
+   "current_sha256": "68895ac0f7d6e70dc63a87eb38051ecae8b0e1b86596e354d3a93ae2bacb674b",
+   "committed_versions_of_target": 5,
+   "target_first_commit_utc": "2026-09-30T04:01:53+00:00",
+   "class": "ii_unexplained",
+   "subclass": "recorded_before_first_commit",
+   "note": "hash recorded from the working tree before the file was first committed; the file changed again before that commit, so git holds no copy of the hashed bytes",
+   "committed_versions": [
+    {
+     "commit": "d4191a55db",
+     "commit_time_utc": "2026-11-26T16:05:20+00:00"
+    },
+    {
+     "commit": "323885626b",
+     "commit_time_utc": "2026-10-27T01:23:51+00:00"
+    },
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    },
+    {
+     "commit": "a525824e0d",
+     "commit_time_utc": "2026-09-30T12:32:19+00:00"
+    },
+    {
+     "commit": "af8d193e60",
+     "commit_time_utc": "2026-09-30T04:01:53+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "docs/audits/SOVEREIGN_VERIFICATION_SUITE_MASTER_RECEIPT.json",
+   "receipt_line": null,
+   "cited_path": "core/ops/native/zig/stateless_airblocked_witness.zig",
+   "resolved_to": "core/ops/native/zig/stateless_airblocked_witness.zig",
+   "record_time_utc": "2026-10-04T23:21:16+00:00",
+   "recorded_sha256": "8d390a36e4f35832a5bf8f0ad50e263d5a49ca8c2579df2000f074744d03e54b",
+   "current_sha256": "84841fee60c57f59e24dd56b2c1248a6cc7fe483a9baa3a83f0f8762c62a98db",
+   "committed_versions_of_target": 1,
+   "target_first_commit_utc": "2026-10-05T02:35:08+00:00",
+   "class": "ii_unexplained",
+   "subclass": "recorded_before_first_commit",
+   "note": "hash recorded from the working tree before the file was first committed; the file changed again before that commit, so git holds no copy of the hashed bytes",
+   "committed_versions": [
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/QUARANTINE_LEDGER.jsonl",
+   "receipt_line": 1,
+   "cited_path": "memory/BYZANTINE_GAUNTLET_RESULTS.md",
+   "resolved_to": "memory/BYZANTINE_GAUNTLET_RESULTS.md",
+   "record_time_utc": "2026-11-24T03:42:40.372787+00:00",
+   "recorded_sha256": "5655e9aeb56c7b805086205eaa6e41c841c21a9e71fe81171d857f8618083457",
+   "current_sha256": "9418ebb36269ceacb22b31393bd18cd33b7f8d6768ac429769f4fc0d75eb8fc8",
+   "committed_versions_of_target": 6,
+   "target_first_commit_utc": "2026-09-13T17:38:50+00:00",
+   "class": "ii_unexplained",
+   "subclass": "no_committed_version_matches",
+   "note": "file was already in git before the record time, and no committed version (any branch, full history) has the recorded hash; hashed state was never committed, or hash was computed over something else",
+   "committed_versions": [
+    {
+     "commit": "61dcca690f",
+     "commit_time_utc": "2026-11-24T03:43:27+00:00"
+    },
+    {
+     "commit": "cca81d617f",
+     "commit_time_utc": "2026-11-14T06:10:48+00:00"
+    },
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    },
+    {
+     "commit": "52a36d84e1",
+     "commit_time_utc": "2026-10-03T18:44:51+00:00"
+    },
+    {
+     "commit": "af8d193e60",
+     "commit_time_utc": "2026-09-30T04:01:53+00:00"
+    },
+    {
+     "commit": "898df42968",
+     "commit_time_utc": "2026-09-13T17:38:50+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/SOVEREIGN_IMMUTABLE_LOCK_RECEIPT.json",
+   "receipt_line": null,
+   "cited_path": "ops/scripts/sovra_deep_lock.py",
+   "resolved_to": "core/ops/scripts/sovra_deep_lock.py",
+   "record_time_utc": "2026-11-14T14:01:30+00:00",
+   "recorded_sha256": "8d43a62570776116f14b4e5a2f7792de6d91c30a73752ccf591efe5aa7915303",
+   "current_sha256": "36cca4ea3e8e57fa26ef7c3d7c7b2b33b7a7e27b59728df828f4decf8bfc2113",
+   "committed_versions_of_target": 5,
+   "target_first_commit_utc": "2026-10-20T05:26:20+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "cca81d617f",
+     "commit_time_utc": "2026-11-14T06:10:48+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "741ea576f4",
+     "commit_time_utc": "2026-11-28T03:49:45+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/SOVEREIGN_IMMUTABLE_LOCK_RECEIPT.json",
+   "receipt_line": null,
+   "cited_path": "ops/scripts/council_audio_dispatch.py",
+   "resolved_to": "core/ops/scripts/council_audio_dispatch.py",
+   "record_time_utc": "2026-11-14T14:01:30+00:00",
+   "recorded_sha256": "b96ffb54942b1bc7b1d57eb03e51f80c0c701a805c12949d6b5dc951492921ab",
+   "current_sha256": "66aec19ddbba6862eb255db9a46094095ba5e4a204e2cfdfbeac5fe3ce8ebd71",
+   "committed_versions_of_target": 6,
+   "target_first_commit_utc": "2026-10-10T12:53:56+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "991847bced",
+     "commit_time_utc": "2026-10-29T15:22:48+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "cdfc85ba30",
+     "commit_time_utc": "2026-11-24T03:56:29+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 3,
+   "cited_path": "docs/audits/FOURTEEN_GATE_BBQ_FAIL_CLOSED_VERIFICATION.md",
+   "resolved_to": "docs/audits/FOURTEEN_GATE_BBQ_FAIL_CLOSED_VERIFICATION.md",
+   "record_time_utc": "2026-10-14T21:08:51+00:00",
+   "recorded_sha256": "9de7fb53f381e500b973fd15deccc971f9649284f6e0347dfca6919ed9ca750a",
+   "current_sha256": "8456089c1ca2b9bea885c64c0d783cf00769379c79c717cceac715b214d90375",
+   "committed_versions_of_target": 6,
+   "target_first_commit_utc": "2026-10-05T02:35:08+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "6d856d0485",
+     "commit_time_utc": "2026-11-24T17:38:59+00:00"
+    },
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    },
+    {
+     "commit": "f76e7f8a28",
+     "commit_time_utc": "2026-11-15T08:19:54+00:00"
+    },
+    {
+     "commit": "877ba2c243",
+     "commit_time_utc": "2026-11-14T19:30:21+00:00"
+    },
+    {
+     "commit": "b0f84e5e97",
+     "commit_time_utc": "2026-11-14T16:05:37+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 4,
+   "cited_path": "docs/audits/FOURTEEN_GATE_BLACKBOX_GAUNTLET_RECEIPT.json",
+   "resolved_to": "docs/audits/FOURTEEN_GATE_BLACKBOX_GAUNTLET_RECEIPT.json",
+   "record_time_utc": "2026-10-14T21:08:51+00:00",
+   "recorded_sha256": "93c99efb311c848ea5ae427f89bc04024bfdf26ed1363243c24451ed99e0123b",
+   "current_sha256": "02766e51bc3d901695121525a1f7a84446a82dbdbeb09cc9839f9107d4b0bced",
+   "committed_versions_of_target": 7,
+   "target_first_commit_utc": "2026-09-30T10:23:14+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "7b053fa322",
+     "commit_time_utc": "2026-10-10T12:53:56+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "6d856d0485",
+     "commit_time_utc": "2026-11-24T17:38:59+00:00"
+    },
+    {
+     "commit": "b0f84e5e97",
+     "commit_time_utc": "2026-11-14T16:05:37+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 4,
+   "cited_path": "docs/audits/FOURTEEN_GATE_BBQ_FAIL_CLOSED_VERIFICATION.md",
+   "resolved_to": "docs/audits/FOURTEEN_GATE_BBQ_FAIL_CLOSED_VERIFICATION.md",
+   "record_time_utc": "2026-10-14T21:08:51+00:00",
+   "recorded_sha256": "9de7fb53f381e500b973fd15deccc971f9649284f6e0347dfca6919ed9ca750a",
+   "current_sha256": "8456089c1ca2b9bea885c64c0d783cf00769379c79c717cceac715b214d90375",
+   "committed_versions_of_target": 6,
+   "target_first_commit_utc": "2026-10-05T02:35:08+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "b8819ffe3b",
+     "commit_time_utc": "2026-10-05T02:35:08+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "6d856d0485",
+     "commit_time_utc": "2026-11-24T17:38:59+00:00"
+    },
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    },
+    {
+     "commit": "f76e7f8a28",
+     "commit_time_utc": "2026-11-15T08:19:54+00:00"
+    },
+    {
+     "commit": "877ba2c243",
+     "commit_time_utc": "2026-11-14T19:30:21+00:00"
+    },
+    {
+     "commit": "b0f84e5e97",
+     "commit_time_utc": "2026-11-14T16:05:37+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 16,
+   "cited_path": "core/ops/scripts/run_with_trinity.sh",
+   "resolved_to": "core/ops/scripts/run_with_trinity.sh",
+   "record_time_utc": "2026-10-14T21:08:56+00:00",
+   "recorded_sha256": "fcf360155498fc593b079a72b207d719730dd5a03c9d9c7e540703cf6d21e190",
+   "current_sha256": "29b4b1166ebd31e3e93c21c8dddd6664602d047629719a55822c5b36fd5ba305",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-05T02:35:08+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "bc05efe110",
+     "commit_time_utc": "2026-11-13T09:58:55+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 16,
+   "cited_path": "memory/tri_brain/trinity_hashes.jsonl",
+   "resolved_to": "memory/tri_brain/trinity_hashes.jsonl",
+   "record_time_utc": "2026-10-14T21:08:56+00:00",
+   "recorded_sha256": "c9eb572556efe26985cb1611a8f0635f7fb1b84077980e972cd674236a1d4924",
+   "current_sha256": "cb82882efc7a8d47d411d33353b134125ee59d29bac25f54f26bdbc703627e78",
+   "committed_versions_of_target": 9,
+   "target_first_commit_utc": "2026-10-05T02:35:08+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "6d856d0485",
+     "commit_time_utc": "2026-11-24T17:38:59+00:00"
+    },
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    },
+    {
+     "commit": "f76e7f8a28",
+     "commit_time_utc": "2026-11-15T08:19:54+00:00"
+    },
+    {
+     "commit": "877ba2c243",
+     "commit_time_utc": "2026-11-14T19:30:21+00:00"
+    },
+    {
+     "commit": "b0f84e5e97",
+     "commit_time_utc": "2026-11-14T16:05:37+00:00"
+    },
+    {
+     "commit": "bc05efe110",
+     "commit_time_utc": "2026-11-13T09:58:55+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 22,
+   "cited_path": "core/ops/security/test_upgp_k2_dual_interlocks.py",
+   "resolved_to": "core/ops/security/test_upgp_k2_dual_interlocks.py",
+   "record_time_utc": "2026-10-15T00:36:47+00:00",
+   "recorded_sha256": "80ffa2af06e25592ba7d36a9dc27ee55a722b37417489ee50310a1e1d1767fae",
+   "current_sha256": "eab47b2bfbd594de2443928e179f3b26bda63ac93470800145fd57a2b32a6711",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 22,
+   "cited_path": "core/ops/security/z3_upgp_containment_oracle.py",
+   "resolved_to": "core/ops/security/z3_upgp_containment_oracle.py",
+   "record_time_utc": "2026-10-15T00:36:47+00:00",
+   "recorded_sha256": "e2abb744090428251c02ce1e6312ec7c4e26660a6337a6f03327a4f8e7366bd4",
+   "current_sha256": "6376b28e7ded5a7778e68ef9f5827a01e26020d16613ff2a9c9ca574d255c351",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 25,
+   "cited_path": "ops/runtime/sovrac_v3_1.zig",
+   "resolved_to": "core/ops/runtime/sovrac_v3_1.zig",
+   "record_time_utc": "2026-10-15T01:14:05+00:00",
+   "recorded_sha256": "91cc7f3d102dd8e8c48865f02d66c408694644566989c348f0a4805cb08454e4",
+   "current_sha256": "6536a7a02e10bbeb07791cc88038d8951ffc2af6bf4a93a3303e42699352243e",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "2e72b308e8",
+     "commit_time_utc": "2026-12-03T01:11:15+00:00"
+    },
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 25,
+   "cited_path": "ops/provenance/evidence_ledger.py",
+   "resolved_to": "core/ops/provenance/evidence_ledger.py",
+   "record_time_utc": "2026-10-15T01:14:05+00:00",
+   "recorded_sha256": "e4136f02db936443d627508e29984c58c77b86ce0352ebdeb03e706a3833923f",
+   "current_sha256": "745fe027c1a1c776018c835d34098c87285bfe29441c72fbe16636d394d696d6",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "ii_unexplained",
+   "subclass": "recorded_before_first_commit",
+   "note": "hash recorded from the working tree before the file was first committed; the file changed again before that commit, so git holds no copy of the hashed bytes",
+   "committed_versions": [
+    {
+     "commit": "f4dc24e5cc",
+     "commit_time_utc": "2026-11-30T17:36:02+00:00"
+    },
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 25,
+   "cited_path": "core/ops/security/upgp_containment_proof.smt2",
+   "resolved_to": "core/ops/security/upgp_containment_proof.smt2",
+   "record_time_utc": "2026-10-15T01:14:05+00:00",
+   "recorded_sha256": "81cb284d499c586446f7392f7768c039d707f633f40a3101d88839c880e45c96",
+   "current_sha256": "1385e28cf325136e2afc89c24fc6399b884018ef1f7c861cf7434529cc58af4d",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 26,
+   "cited_path": "core/ops/reproducibility/sovrac.lock",
+   "resolved_to": "core/ops/reproducibility/sovrac.lock",
+   "record_time_utc": "2026-10-15T01:26:30+00:00",
+   "recorded_sha256": "abc036f4ea4500c62b1e2135fac78a61c0ab3e5d4bf6ecff7bbbd5cb7f48314c",
+   "current_sha256": "0ecbe3f39338614fc0985a0eed211261a6197553aa18b45ad08aa9806b761ccc",
+   "committed_versions_of_target": 1,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "ii_unexplained",
+   "subclass": "recorded_before_first_commit",
+   "note": "hash recorded from the working tree before the file was first committed; the file changed again before that commit, so git holds no copy of the hashed bytes",
+   "committed_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 26,
+   "cited_path": "dist/sovereign_proof_enclave_v1.0.0.tar.gz",
+   "resolved_to": "dist/sovereign_proof_enclave_v1.0.0.tar.gz",
+   "record_time_utc": "2026-10-15T01:26:30+00:00",
+   "recorded_sha256": "30f80823633f0de29878e2557a80ee3eee01c7795b9e2d643eecda236724ad7a",
+   "current_sha256": "b0caa50068aee24146e9d41cadd04b114dc9dba00aff0778d1fea3edd16f94e6",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "ii_unexplained",
+   "subclass": "recorded_before_first_commit",
+   "note": "hash recorded from the working tree before the file was first committed; the file changed again before that commit, so git holds no copy of the hashed bytes",
+   "committed_versions": [
+    {
+     "commit": "de450d007d",
+     "commit_time_utc": "2026-10-15T04:18:23+00:00"
+    },
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 27,
+   "cited_path": "ops/reproducibility/reproducible_build_engine.sh",
+   "resolved_to": "core/ops/reproducibility/reproducible_build_engine.sh",
+   "record_time_utc": "2026-10-15T03:04:37+00:00",
+   "recorded_sha256": "760b7d7743c7389271153bb649a6d9d35a9583cd33599f3d0eeac37680d54bc8",
+   "current_sha256": "412d3f02d727bbe5cb48c10515c9ebbe75b9c339c7f894c6d1987073b2ee3c70",
+   "committed_versions_of_target": 1,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "ii_unexplained",
+   "subclass": "recorded_before_first_commit",
+   "note": "hash recorded from the working tree before the file was first committed; the file changed again before that commit, so git holds no copy of the hashed bytes",
+   "committed_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 27,
+   "cited_path": ".github/workflows/reproducible_build_audit.yml",
+   "resolved_to": ".github/workflows/reproducible_build_audit.yml",
+   "record_time_utc": "2026-10-15T03:04:37+00:00",
+   "recorded_sha256": "fb024cc3494b888e191d8ec8d741d654ec3b13e847eea4edb0a11ca5481c48e7",
+   "current_sha256": "b61e742ed8c360fb6ea7c6a510aff2067e99785e8cf693fd9325a9448330e5e8",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "ii_unexplained",
+   "subclass": "recorded_before_first_commit",
+   "note": "hash recorded from the working tree before the file was first committed; the file changed again before that commit, so git holds no copy of the hashed bytes",
+   "committed_versions": [
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    },
+    {
+     "commit": "de450d007d",
+     "commit_time_utc": "2026-10-15T04:18:23+00:00"
+    },
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 27,
+   "cited_path": "memory/catch_log/three_build_reproducibility_receipt.json",
+   "resolved_to": "memory/catch_log/three_build_reproducibility_receipt.json",
+   "record_time_utc": "2026-10-15T03:04:37+00:00",
+   "recorded_sha256": "ab032540c933c1fc7bc867156a50cc29a6c8c159bbfbff7af06555bc65ecf501",
+   "current_sha256": "6af079a04ee0ed146ce6911482d96a8f8e05031fd0e049dbd159597e5aa8f5b2",
+   "committed_versions_of_target": 1,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "ii_unexplained",
+   "subclass": "recorded_before_first_commit",
+   "note": "hash recorded from the working tree before the file was first committed; the file changed again before that commit, so git holds no copy of the hashed bytes",
+   "committed_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 27,
+   "cited_path": "docs/audits/XORAS_036_DETERMINISTIC_REPRODUCIBILITY_AND_DRIFT_FALSIFICATION.md",
+   "resolved_to": "docs/audits/XORAS_036_DETERMINISTIC_REPRODUCIBILITY_AND_DRIFT_FALSIFICATION.md",
+   "record_time_utc": "2026-10-15T03:04:37+00:00",
+   "recorded_sha256": "501a41800c3311ffa18b08d0a1ed350bff6483c96e5e7e5484644b8658686c15",
+   "current_sha256": "5f0b3e83b20f33b059258ad4a9ba062d6df2147d05fd9993f7d9cdebca18c986",
+   "committed_versions_of_target": 1,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "ii_unexplained",
+   "subclass": "recorded_before_first_commit",
+   "note": "hash recorded from the working tree before the file was first committed; the file changed again before that commit, so git holds no copy of the hashed bytes",
+   "committed_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 28,
+   "cited_path": ".github/workflows/reproducible_build_audit.yml",
+   "resolved_to": ".github/workflows/reproducible_build_audit.yml",
+   "record_time_utc": "2026-10-15T03:16:13+00:00",
+   "recorded_sha256": "8d1ccffdc97100f0889d7fa112b8bbbb13d8f949d5b99bad4fe038adc0cd1aa8",
+   "current_sha256": "b61e742ed8c360fb6ea7c6a510aff2067e99785e8cf693fd9325a9448330e5e8",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    },
+    {
+     "commit": "de450d007d",
+     "commit_time_utc": "2026-10-15T04:18:23+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 29,
+   "cited_path": ".gitignore",
+   "resolved_to": ".gitignore",
+   "record_time_utc": "2026-10-15T03:47:24+00:00",
+   "recorded_sha256": "612c28eb6d7371533a648b4388a333a3c3392dcf3bac3a18f31824de38b1d026",
+   "current_sha256": "d31ee544c718b5fdef341960bad519bf4bd2266df5d4c288b7a79388e38e5503",
+   "committed_versions_of_target": 23,
+   "target_first_commit_utc": "2026-07-09T06:55:45+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "b3c4ff1fb1",
+     "commit_time_utc": "2026-12-04T03:14:27+00:00"
+    },
+    {
+     "commit": "6d856d0485",
+     "commit_time_utc": "2026-11-24T17:38:59+00:00"
+    },
+    {
+     "commit": "6cfcf7aeae",
+     "commit_time_utc": "2026-11-24T16:38:42+00:00"
+    },
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    },
+    {
+     "commit": "f76e7f8a28",
+     "commit_time_utc": "2026-11-15T08:19:54+00:00"
+    },
+    {
+     "commit": "747390d139",
+     "commit_time_utc": "2026-11-14T18:31:55+00:00"
+    },
+    {
+     "commit": "324b5c16bb",
+     "commit_time_utc": "2026-11-14T18:23:48+00:00"
+    },
+    {
+     "commit": "b0f84e5e97",
+     "commit_time_utc": "2026-11-14T16:05:37+00:00"
+    },
+    {
+     "commit": "972d80dfa4",
+     "commit_time_utc": "2026-11-14T15:33:09+00:00"
+    },
+    {
+     "commit": "79b5ce211e",
+     "commit_time_utc": "2026-10-15T08:23:34+00:00"
+    },
+    {
+     "commit": "0e30c1b137",
+     "commit_time_utc": "2026-10-15T04:59:24+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 29,
+   "cited_path": ".github/workflows/reproducible_build_audit.yml",
+   "resolved_to": ".github/workflows/reproducible_build_audit.yml",
+   "record_time_utc": "2026-10-15T03:47:24+00:00",
+   "recorded_sha256": "8d1ccffdc97100f0889d7fa112b8bbbb13d8f949d5b99bad4fe038adc0cd1aa8",
+   "current_sha256": "b61e742ed8c360fb6ea7c6a510aff2067e99785e8cf693fd9325a9448330e5e8",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    },
+    {
+     "commit": "de450d007d",
+     "commit_time_utc": "2026-10-15T04:18:23+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 30,
+   "cited_path": ".github/workflows/reproducible_build_audit.yml",
+   "resolved_to": ".github/workflows/reproducible_build_audit.yml",
+   "record_time_utc": "2026-10-15T04:18:00+00:00",
+   "recorded_sha256": "d03256a9b5b9929836bcd549162c84f73139b5a8676daceed53d16fba2033427",
+   "current_sha256": "b61e742ed8c360fb6ea7c6a510aff2067e99785e8cf693fd9325a9448330e5e8",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "de450d007d",
+     "commit_time_utc": "2026-10-15T04:18:23+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 30,
+   "cited_path": "core/ops/security/upgp_containment_proof.smt2",
+   "resolved_to": "core/ops/security/upgp_containment_proof.smt2",
+   "record_time_utc": "2026-10-15T04:18:00+00:00",
+   "recorded_sha256": "81cb284d499c586446f7392f7768c039d707f633f40a3101d88839c880e45c96",
+   "current_sha256": "1385e28cf325136e2afc89c24fc6399b884018ef1f7c861cf7434529cc58af4d",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 31,
+   "cited_path": ".github/workflows/reproducible_build_audit.yml",
+   "resolved_to": ".github/workflows/reproducible_build_audit.yml",
+   "record_time_utc": "2026-10-15T04:31:13+00:00",
+   "recorded_sha256": "d03256a9b5b9929836bcd549162c84f73139b5a8676daceed53d16fba2033427",
+   "current_sha256": "b61e742ed8c360fb6ea7c6a510aff2067e99785e8cf693fd9325a9448330e5e8",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "de450d007d",
+     "commit_time_utc": "2026-10-15T04:18:23+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 31,
+   "cited_path": "core/ops/security/upgp_containment_proof.smt2",
+   "resolved_to": "core/ops/security/upgp_containment_proof.smt2",
+   "record_time_utc": "2026-10-15T04:31:13+00:00",
+   "recorded_sha256": "81cb284d499c586446f7392f7768c039d707f633f40a3101d88839c880e45c96",
+   "current_sha256": "1385e28cf325136e2afc89c24fc6399b884018ef1f7c861cf7434529cc58af4d",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 31,
+   "cited_path": ".agents/skills/github-repository-governance/SKILL.md",
+   "resolved_to": ".agents/skills/github-repository-governance/SKILL.md",
+   "record_time_utc": "2026-10-15T04:31:13+00:00",
+   "recorded_sha256": "0990e1143cf8f6f32a1eba7420f83cdb1f75b94f4f6724c769005d26d7feab9a",
+   "current_sha256": "23eaf587463a41d7b8cb7941c769b821cef231a858fbf4efd2230b414222bff2",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-10T12:53:56+00:00",
+   "class": "ii_unexplained",
+   "subclass": "no_committed_version_matches",
+   "note": "file was already in git before the record time, and no committed version (any branch, full history) has the recorded hash; hashed state was never committed, or hash was computed over something else",
+   "committed_versions": [
+    {
+     "commit": "326644e2d4",
+     "commit_time_utc": "2026-10-15T05:39:49+00:00"
+    },
+    {
+     "commit": "0e30c1b137",
+     "commit_time_utc": "2026-10-15T04:59:24+00:00"
+    },
+    {
+     "commit": "7b053fa322",
+     "commit_time_utc": "2026-10-10T12:53:56+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 32,
+   "cited_path": ".github/workflows/reproducible_build_audit.yml",
+   "resolved_to": ".github/workflows/reproducible_build_audit.yml",
+   "record_time_utc": "2026-10-15T04:40:55+00:00",
+   "recorded_sha256": "d03256a9b5b9929836bcd549162c84f73139b5a8676daceed53d16fba2033427",
+   "current_sha256": "b61e742ed8c360fb6ea7c6a510aff2067e99785e8cf693fd9325a9448330e5e8",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "de450d007d",
+     "commit_time_utc": "2026-10-15T04:18:23+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 32,
+   "cited_path": ".agents/skills/github-repository-governance/SKILL.md",
+   "resolved_to": ".agents/skills/github-repository-governance/SKILL.md",
+   "record_time_utc": "2026-10-15T04:40:55+00:00",
+   "recorded_sha256": "0990e1143cf8f6f32a1eba7420f83cdb1f75b94f4f6724c769005d26d7feab9a",
+   "current_sha256": "23eaf587463a41d7b8cb7941c769b821cef231a858fbf4efd2230b414222bff2",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-10T12:53:56+00:00",
+   "class": "ii_unexplained",
+   "subclass": "no_committed_version_matches",
+   "note": "file was already in git before the record time, and no committed version (any branch, full history) has the recorded hash; hashed state was never committed, or hash was computed over something else",
+   "committed_versions": [
+    {
+     "commit": "326644e2d4",
+     "commit_time_utc": "2026-10-15T05:39:49+00:00"
+    },
+    {
+     "commit": "0e30c1b137",
+     "commit_time_utc": "2026-10-15T04:59:24+00:00"
+    },
+    {
+     "commit": "7b053fa322",
+     "commit_time_utc": "2026-10-10T12:53:56+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 33,
+   "cited_path": "enterprise.html",
+   "resolved_to": "enterprise.html",
+   "record_time_utc": "2026-10-15T04:58:54+00:00",
+   "recorded_sha256": "ac9c4c3459459b99173fe2bdf2f21ad5a2c00070bcd1bf4a1cde16b996a48480",
+   "current_sha256": "fb232929e2b6c0227dbc2e2144ed48124937210005cc6f87c17f9b177541f016",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-13T01:56:05+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "0e30c1b137",
+     "commit_time_utc": "2026-10-15T04:59:24+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "9da4b3006d",
+     "commit_time_utc": "2026-10-15T21:07:39+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 33,
+   "cited_path": ".agents/skills/github-repository-governance/SKILL.md",
+   "resolved_to": ".agents/skills/github-repository-governance/SKILL.md",
+   "record_time_utc": "2026-10-15T04:58:54+00:00",
+   "recorded_sha256": "70662eec8615ee74f186c557397505542733d4a7569fa05de22d8c58391a4125",
+   "current_sha256": "23eaf587463a41d7b8cb7941c769b821cef231a858fbf4efd2230b414222bff2",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-10T12:53:56+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "0e30c1b137",
+     "commit_time_utc": "2026-10-15T04:59:24+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "326644e2d4",
+     "commit_time_utc": "2026-10-15T05:39:49+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 33,
+   "cited_path": "core/ops/security/upgp_containment_proof.smt2",
+   "resolved_to": "core/ops/security/upgp_containment_proof.smt2",
+   "record_time_utc": "2026-10-15T04:58:54+00:00",
+   "recorded_sha256": "81cb284d499c586446f7392f7768c039d707f633f40a3101d88839c880e45c96",
+   "current_sha256": "1385e28cf325136e2afc89c24fc6399b884018ef1f7c861cf7434529cc58af4d",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 35,
+   "cited_path": "CITATION.cff",
+   "resolved_to": "CITATION.cff",
+   "record_time_utc": "2026-10-15T05:30:56+00:00",
+   "recorded_sha256": "c2b1935d735d548b47bb2c55d453b91f4cc6267213082d4decbf15101a5e4189",
+   "current_sha256": "ba782b40b8bf1c16a3d83892cdf7b52cf02871618209f4eadae421c1e5c62b36",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T05:31:24+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "76db705ebc",
+     "commit_time_utc": "2026-10-15T05:31:24+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "479a5cdea4",
+     "commit_time_utc": "2026-11-17T01:27:05+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged",
+   "also_matches_other_paths": [
+    {
+     "path": "mtpo/CITATION.cff",
+     "commit": "76db705ebc",
+     "date": "2026-10-15T01:31:24-04:00"
+    },
+    {
+     "path": "reasons/CITATION.cff",
+     "commit": "76db705ebc",
+     "date": "2026-10-15T01:31:24-04:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 35,
+   "cited_path": "core/ops/security/upgp_containment_proof.smt2",
+   "resolved_to": "core/ops/security/upgp_containment_proof.smt2",
+   "record_time_utc": "2026-10-15T05:30:56+00:00",
+   "recorded_sha256": "81cb284d499c586446f7392f7768c039d707f633f40a3101d88839c880e45c96",
+   "current_sha256": "1385e28cf325136e2afc89c24fc6399b884018ef1f7c861cf7434529cc58af4d",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T03:46:46+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "6c7261a4c6",
+     "commit_time_utc": "2026-10-15T03:46:46+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "f6dbffaa84",
+     "commit_time_utc": "2026-10-16T17:02:47+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 37,
+   "cited_path": "core/ops/security/agm_mtpo_monotonicity.smt2",
+   "resolved_to": "core/ops/security/agm_mtpo_monotonicity.smt2",
+   "record_time_utc": "2026-10-15T08:17:23+00:00",
+   "recorded_sha256": "2da911eafaa1a59acdcc1d17e80fe1676469ea12cdd596b219fc7f44f2fdfa1d",
+   "current_sha256": "dac0dcb18c54574c911acc8d1256adb64b63934eabc1c4ca5bdb1e10c344bc17",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T08:23:34+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "79b5ce211e",
+     "commit_time_utc": "2026-10-15T08:23:34+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "4b08693d3a",
+     "commit_time_utc": "2026-10-15T08:38:34+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged",
+   "also_matches_other_paths": [
+    {
+     "path": "dist/sovereign_falsification_suite/agm_mtpo_monotonicity.smt2",
+     "commit": "79b5ce211e",
+     "date": "2026-10-15T04:23:34-04:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 37,
+   "cited_path": "core/ops/security/z3_agm_monotonicity_oracle.py",
+   "resolved_to": "core/ops/security/z3_agm_monotonicity_oracle.py",
+   "record_time_utc": "2026-10-15T08:17:23+00:00",
+   "recorded_sha256": "a5cefd640d48f6a79094493ed50f10d1460bd8543babb15aa84bbb1dfcc19b99",
+   "current_sha256": "80aeb0c683921b73ecbb504fa184774c41b1d7689d85472968fed24b0601d19b",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T08:23:34+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "79b5ce211e",
+     "commit_time_utc": "2026-10-15T08:23:34+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "4b08693d3a",
+     "commit_time_utc": "2026-10-15T08:38:34+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 37,
+   "cited_path": "core/ops/benchmarks/failure_injection_harness.py",
+   "resolved_to": "core/ops/benchmarks/failure_injection_harness.py",
+   "record_time_utc": "2026-10-15T08:17:23+00:00",
+   "recorded_sha256": "033d5c6ffc4e41c4e41ce74085e1ae38d3c7db4c5066a7e092d4cb3b7542c2b4",
+   "current_sha256": "24107e51710e0f67c2f866824f5741a8fb9f1058a030f4dbbdacd74b4f19c9c2",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T08:23:34+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "79b5ce211e",
+     "commit_time_utc": "2026-10-15T08:23:34+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "4b08693d3a",
+     "commit_time_utc": "2026-10-15T08:38:34+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 37,
+   "cited_path": "docs/papers/USENIX_ATC_2027_SOVEREIGN_TRIAD_SUBMISSION_OUTLINE.md",
+   "resolved_to": "docs/papers/USENIX_ATC_2027_SOVEREIGN_TRIAD_SUBMISSION_OUTLINE.md",
+   "record_time_utc": "2026-10-15T08:17:23+00:00",
+   "recorded_sha256": "ecb719906f938ced764e78f5e94e959672364d10193277efa6869d7078f5eb2c",
+   "current_sha256": "bae8883fd7829aa505812d3cc8874f8e6daa1ae4b2f1761d829bc6deb2c0b1fd",
+   "committed_versions_of_target": 5,
+   "target_first_commit_utc": "2026-10-15T08:23:34+00:00",
+   "class": "ii_unexplained",
+   "subclass": "recorded_before_first_commit",
+   "note": "hash recorded from the working tree before the file was first committed; the file changed again before that commit, so git holds no copy of the hashed bytes",
+   "committed_versions": [
+    {
+     "commit": "c2c8e329e6",
+     "commit_time_utc": "2026-10-15T08:55:44+00:00"
+    },
+    {
+     "commit": "6a7f3a8508",
+     "commit_time_utc": "2026-10-15T08:39:53+00:00"
+    },
+    {
+     "commit": "4b08693d3a",
+     "commit_time_utc": "2026-10-15T08:38:34+00:00"
+    },
+    {
+     "commit": "c6f932f1df",
+     "commit_time_utc": "2026-10-15T08:32:42+00:00"
+    },
+    {
+     "commit": "79b5ce211e",
+     "commit_time_utc": "2026-10-15T08:23:34+00:00"
+    }
+   ]
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 37,
+   "cited_path": "core/ops/security/cross_agent_sanity_gate.py",
+   "resolved_to": "core/ops/security/cross_agent_sanity_gate.py",
+   "record_time_utc": "2026-10-15T08:17:23+00:00",
+   "recorded_sha256": "9c6347769a4bba78f07d54b8ef49552dec584199e8f29307bb1f1771afbeb16c",
+   "current_sha256": "d25702ef98b11ed78c818a0dc2bbc79b1335902930e7a8a1d869d72abccba552",
+   "committed_versions_of_target": 2,
+   "target_first_commit_utc": "2026-10-15T08:23:34+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "79b5ce211e",
+     "commit_time_utc": "2026-10-15T08:23:34+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "4b08693d3a",
+     "commit_time_utc": "2026-10-15T08:38:34+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 38,
+   "cited_path": "docs/papers/USENIX_ATC_2027_SOVEREIGN_TRIAD_SUBMISSION_OUTLINE.md",
+   "resolved_to": "docs/papers/USENIX_ATC_2027_SOVEREIGN_TRIAD_SUBMISSION_OUTLINE.md",
+   "record_time_utc": "2026-10-15T08:32:26+00:00",
+   "recorded_sha256": "bd0848e768754c4ea781900f8527e5f76c9bbd9b65fedefbe255899e5d60e1ac",
+   "current_sha256": "bae8883fd7829aa505812d3cc8874f8e6daa1ae4b2f1761d829bc6deb2c0b1fd",
+   "committed_versions_of_target": 5,
+   "target_first_commit_utc": "2026-10-15T08:23:34+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "c6f932f1df",
+     "commit_time_utc": "2026-10-15T08:32:42+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "c2c8e329e6",
+     "commit_time_utc": "2026-10-15T08:55:44+00:00"
+    },
+    {
+     "commit": "6a7f3a8508",
+     "commit_time_utc": "2026-10-15T08:39:53+00:00"
+    },
+    {
+     "commit": "4b08693d3a",
+     "commit_time_utc": "2026-10-15T08:38:34+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 39,
+   "cited_path": "docs/papers/USENIX_ATC_2027_SOVEREIGN_TRIAD_SUBMISSION_OUTLINE.md",
+   "resolved_to": "docs/papers/USENIX_ATC_2027_SOVEREIGN_TRIAD_SUBMISSION_OUTLINE.md",
+   "record_time_utc": "2026-10-15T08:38:28+00:00",
+   "recorded_sha256": "85f6ce1f4a2a3a99401823106117e3f8603e31644c75479e719219bc9e180675",
+   "current_sha256": "bae8883fd7829aa505812d3cc8874f8e6daa1ae4b2f1761d829bc6deb2c0b1fd",
+   "committed_versions_of_target": 5,
+   "target_first_commit_utc": "2026-10-15T08:23:34+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "4b08693d3a",
+     "commit_time_utc": "2026-10-15T08:38:34+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "c2c8e329e6",
+     "commit_time_utc": "2026-10-15T08:55:44+00:00"
+    },
+    {
+     "commit": "6a7f3a8508",
+     "commit_time_utc": "2026-10-15T08:39:53+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 40,
+   "cited_path": "core/ops/security/mtpo_state_monitor.py",
+   "resolved_to": "core/ops/security/mtpo_state_monitor.py",
+   "record_time_utc": "2026-10-15T08:53:26+00:00",
+   "recorded_sha256": "8fb090635e6a487e3ef3fcfca664bbeb16307e928a891eeeae968f74e06796aa",
+   "current_sha256": "7abc107861606a27ed9d422a1d97a78bfbb0eb144b6c3a7ac60690d5c4545d25",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-15T08:53:58+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "fdc3fbbc77",
+     "commit_time_utc": "2026-10-15T08:53:58+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "fb40e04647",
+     "commit_time_utc": "2026-12-01T15:55:10+00:00"
+    },
+    {
+     "commit": "97a7afbe5a",
+     "commit_time_utc": "2026-11-14T03:43:48+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  },
+  {
+   "receipt": "memory/catch_log/evidence_ledger.jsonl",
+   "receipt_line": 40,
+   "cited_path": ".github/workflows/outside_falsification_gauntlet.yml",
+   "resolved_to": ".github/workflows/outside_falsification_gauntlet.yml",
+   "record_time_utc": "2026-10-15T08:53:26+00:00",
+   "recorded_sha256": "75571184a817ec8d097ba2c50f6afcc62e75f502f919dcc365c284b3980d8b2a",
+   "current_sha256": "3cc40f561b4dcdceb443e915e951c0cee8ff6beadbd6c89940dfdf4413e0d369",
+   "committed_versions_of_target": 3,
+   "target_first_commit_utc": "2026-10-15T08:23:34+00:00",
+   "class": "i_stale_receipt",
+   "matching_versions": [
+    {
+     "commit": "fdc3fbbc77",
+     "commit_time_utc": "2026-10-15T08:53:58+00:00"
+    }
+   ],
+   "later_commits_of_target": [
+    {
+     "commit": "20ea4107b4",
+     "commit_time_utc": "2026-10-16T00:46:26+00:00"
+    }
+   ],
+   "note": "matching version was committed after the record time: hashed in the working tree, then committed unchanged"
+  }
+ ]
+}

@@ -37,7 +37,8 @@
   "duplicate_groups": 83,
   "duplicate_files": 85,
   "signatures": {
-   "no repo public key verifies it": 75
+   "verifies with its own embedded key (key not pinned)": 73,
+   "verified": 2
   }
  },
  "rows": [
@@ -2105,8 +2106,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220434_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220434_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220434_UTC.sig"
@@ -2143,8 +2145,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220441_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220441_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220441_UTC.sig"
@@ -2181,8 +2184,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220501_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220501_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220501_UTC.sig"
@@ -2235,8 +2239,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-220702_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-220702_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-220702_UTC.sig"
@@ -2271,8 +2276,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-220733_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-220733_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-220733_UTC.sig"
@@ -2307,8 +2313,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-221639_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-221639_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-221639_UTC.sig"
@@ -2343,8 +2350,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-223810_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-223810_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-223810_UTC.sig"
@@ -2379,8 +2387,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-224549_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-224549_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-224549_UTC.sig"
@@ -2415,8 +2424,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225047_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225047_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-225047_UTC.sig"
@@ -2451,8 +2461,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225112_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225112_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-225112_UTC.sig"
@@ -2487,8 +2498,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225612_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225612_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-225612_UTC.sig"
@@ -2523,8 +2535,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225635_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225635_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-225635_UTC.sig"
@@ -2559,8 +2572,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-230516_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-230516_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-230516_UTC.sig"
@@ -2595,8 +2609,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-230528_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-230528_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-230528_UTC.sig"
@@ -2631,8 +2646,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-231108_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-231108_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-231108_UTC.sig"
@@ -2667,8 +2683,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-231155_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-231155_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-231155_UTC.sig"
@@ -2703,8 +2720,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-232046_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-232046_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-232046_UTC.sig"
@@ -2739,8 +2757,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-232115_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-232115_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-BBQ-BLACKBOX-14GATE_20261004-232115_UTC.sig"
@@ -2903,8 +2922,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-221950_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-221950_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-221950_UTC.sig"
@@ -2939,8 +2959,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-223811_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-223811_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-223811_UTC.sig"
@@ -2975,8 +2996,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-224550_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-224550_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-224550_UTC.sig"
@@ -3011,8 +3033,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-225047_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-225047_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-225047_UTC.sig"
@@ -3047,8 +3070,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-225113_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-225113_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-225113_UTC.sig"
@@ -3083,8 +3107,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-225613_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-225613_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-225613_UTC.sig"
@@ -3119,8 +3144,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-225636_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-225636_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-225636_UTC.sig"
@@ -3155,8 +3181,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-230516_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-230516_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-230516_UTC.sig"
@@ -3191,8 +3218,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-230529_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-230529_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-230529_UTC.sig"
@@ -3227,8 +3255,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-231109_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-231109_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-231109_UTC.sig"
@@ -3263,8 +3292,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-231156_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-231156_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-231156_UTC.sig"
@@ -3299,8 +3329,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-232047_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-232047_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-232047_UTC.sig"
@@ -3335,8 +3366,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-232116_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-232116_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "docs/audits/SPDD-PURPLE-LOOP_20261004-232116_UTC.sig"
@@ -3403,8 +3435,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "TRUTH_MERKLE_INDEPENDENT_26B_RECEIPT.json"
+    "status": "verified",
+    "payload": "TRUTH_MERKLE_INDEPENDENT_26B_RECEIPT.json",
+    "key": "embedded in SPDD-BBQ-BLACKBOX-14GATE_20261005-182058_UTC.json (unpinned)"
    },
    "duplicate_of": [
     "docs/audits/TRUTH_MERKLE_INDEPENDENT_26B_RECEIPT.sig"
@@ -5002,8 +5035,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220434_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220434_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220434_UTC.sig"
@@ -5054,8 +5088,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220441_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220441_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220441_UTC.sig"
@@ -5106,8 +5141,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220501_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220501_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-ADV-WITNESS-GATE-001_AV-01_20261004-220501_UTC.sig"
@@ -5158,8 +5194,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261008-205453_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-ADV-WITNESS-GATE-001_AV-01_20261008-205453_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": []
   },
@@ -5192,8 +5229,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-220702_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-220702_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-220702_UTC.sig"
@@ -5228,8 +5266,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-220733_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-220733_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-220733_UTC.sig"
@@ -5264,8 +5303,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-221639_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-221639_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-221639_UTC.sig"
@@ -5300,8 +5340,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-223810_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-223810_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-223810_UTC.sig"
@@ -5336,8 +5377,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-224549_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-224549_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-224549_UTC.sig"
@@ -5372,8 +5414,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225047_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225047_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-225047_UTC.sig"
@@ -5408,8 +5451,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225112_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225112_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-225112_UTC.sig"
@@ -5444,8 +5488,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225612_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225612_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-225612_UTC.sig"
@@ -5480,8 +5525,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225635_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-225635_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-225635_UTC.sig"
@@ -5516,8 +5562,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-230516_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-230516_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-230516_UTC.sig"
@@ -5552,8 +5599,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-230528_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-230528_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-230528_UTC.sig"
@@ -5588,8 +5636,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-231108_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-231108_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-231108_UTC.sig"
@@ -5624,8 +5673,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-231155_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-231155_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-231155_UTC.sig"
@@ -5660,8 +5710,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-232046_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-232046_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-232046_UTC.sig"
@@ -5696,8 +5747,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-232115_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261004-232115_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-BBQ-BLACKBOX-14GATE_20261004-232115_UTC.sig"
@@ -5732,8 +5784,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261005-153149_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261005-153149_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": []
   },
@@ -5766,8 +5819,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261005-182058_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261005-182058_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": []
   },
@@ -5800,8 +5854,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261005-233532_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261005-233532_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": []
   },
@@ -5834,8 +5889,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261005-233612_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261005-233612_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": []
   },
@@ -5868,8 +5924,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261006-052656_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261006-052656_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": []
   },
@@ -5902,8 +5959,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261007-225129_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261007-225129_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": []
   },
@@ -5936,8 +5994,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261008-213344_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261008-213344_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": []
   },
@@ -5970,8 +6029,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261008-215328_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-BBQ-BLACKBOX-14GATE_20261008-215328_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": []
   },
@@ -6004,8 +6064,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-221950_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-221950_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-221950_UTC.sig"
@@ -6040,8 +6101,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-223811_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-223811_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-223811_UTC.sig"
@@ -6076,8 +6138,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-224550_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-224550_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-224550_UTC.sig"
@@ -6112,8 +6175,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-225047_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-225047_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-225047_UTC.sig"
@@ -6148,8 +6212,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-225113_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-225113_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-225113_UTC.sig"
@@ -6184,8 +6249,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-225613_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-225613_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-225613_UTC.sig"
@@ -6220,8 +6286,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-225636_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-225636_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-225636_UTC.sig"
@@ -6256,8 +6323,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-230516_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-230516_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-230516_UTC.sig"
@@ -6292,8 +6360,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-230529_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-230529_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-230529_UTC.sig"
@@ -6328,8 +6397,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-231109_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-231109_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-231109_UTC.sig"
@@ -6364,8 +6434,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-231156_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-231156_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-231156_UTC.sig"
@@ -6400,8 +6471,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-232047_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-232047_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-232047_UTC.sig"
@@ -6436,8 +6508,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261004-232116_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261004-232116_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": [
     "barn/receipts/SPDD-PURPLE-LOOP_20261004-232116_UTC.sig"
@@ -6472,8 +6545,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261008-213344_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261008-213344_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": []
   },
@@ -6506,8 +6580,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "SPDD-PURPLE-LOOP_20261008-215329_UTC.json"
+    "status": "verifies with its own embedded key (key not pinned)",
+    "payload": "SPDD-PURPLE-LOOP_20261008-215329_UTC.json",
+    "key_fingerprint": "ba624ed6...f066722"
    },
    "duplicate_of": []
   },
@@ -6629,8 +6704,9 @@
    "claims": 0,
    "parse": "ok",
    "signature": {
-    "status": "no repo public key verifies it",
-    "payload": "TRUTH_MERKLE_INDEPENDENT_26B_RECEIPT.json"
+    "status": "verified",
+    "payload": "TRUTH_MERKLE_INDEPENDENT_26B_RECEIPT.json",
+    "key": "embedded in SPDD-BBQ-BLACKBOX-14GATE_20261005-182058_UTC.json (unpinned)"
    },
    "duplicate_of": [
     "barn/receipts/TRUTH_MERKLE_INDEPENDENT_26B_RECEIPT.sig"
