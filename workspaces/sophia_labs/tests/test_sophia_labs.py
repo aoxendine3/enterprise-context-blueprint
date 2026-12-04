@@ -124,7 +124,7 @@ def test_runner_passes_and_hashes_exact_source():
     out = run_python_sandboxed("x = 2", "assert x == 2")
     assert out["verdict"] == "pass" and out["exit_code"] == 0
     assert HEX64.match(out["source_sha256"])
-    assert out["limits"]["cpu_seconds"] == 5
+    assert out["limits"]["wall_seconds"] == 10 and out["limits"]["note"]
 
 
 def test_runner_reports_failed_assert():

@@ -1,0 +1,32 @@
+# One command, fully self-contained:  docker compose up
+# Then open http://localhost:8765 . In Settings, press "Download this model into Ollama" once.
+# Uses an Ollama already on this computer instead:  OLLAMA_URL=http://host.docker.internal:11434 docker compose up sophia
+services:
+  sophia:
+    build: .
+    image: sophia-labs:1.0.0
+    ports:
+      - "127.0.0.1:8765:8765"   # this computer only
+    environment:
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - sophia-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 256
+    mem_limit: 2g
+    restart: unless-stopped
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+volumes:
+  sophia-data:
+  ollama-models:

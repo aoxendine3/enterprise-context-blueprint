@@ -1,0 +1,3 @@
+# Optional: the natural voice (Kokoro, voice af_heart). The app falls back to the browser voice without it.
+kokoro-onnx==0.6.1
+soundfile==0.14.0

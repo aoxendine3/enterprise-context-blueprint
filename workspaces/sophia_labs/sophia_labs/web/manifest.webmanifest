@@ -1,0 +1,10 @@
+{
+  "name": "Sophia-Labs",
+  "short_name": "Sophia",
+  "description": "Learn to build AI systems you can check: exercises graded by real tools.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07090e",
+  "theme_color": "#07090e",
+  "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"}]
+}

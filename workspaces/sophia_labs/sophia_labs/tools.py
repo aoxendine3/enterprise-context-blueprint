@@ -17,10 +17,13 @@ Scope, stated plainly:
 from __future__ import annotations
 
 import hashlib
+import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+POSIX = os.name == "posix"
 
 CPU_SECONDS = 5
 WALL_SECONDS = 10
@@ -43,10 +46,38 @@ def _clip(text: str) -> str:
 def _limit_resources() -> None:  # pragma: no cover - runs in the child process
     import resource
 
-    resource.setrlimit(resource.RLIMIT_CPU, (CPU_SECONDS, CPU_SECONDS))
-    resource.setrlimit(resource.RLIMIT_AS, (MEMORY_BYTES, MEMORY_BYTES))
-    resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_FILE_BYTES, MAX_FILE_BYTES))
-    resource.setrlimit(resource.RLIMIT_NPROC, (64, 64))
+    # Each limit is applied where the OS supports it. macOS ignores RLIMIT_AS,
+    # so memory is also capped with RLIMIT_DATA where available.
+    for name, value in (("RLIMIT_CPU", CPU_SECONDS), ("RLIMIT_AS", MEMORY_BYTES),
+                        ("RLIMIT_DATA", MEMORY_BYTES), ("RLIMIT_FSIZE", MAX_FILE_BYTES),
+                        ("RLIMIT_NPROC", 64)):
+        limit = getattr(resource, name, None)
+        if limit is None:
+            continue
+        try:
+            resource.setrlimit(limit, (value, value))
+        except (ValueError, OSError):
+            pass
+
+
+def active_limits() -> dict:
+    """Which limits this platform actually applies, stated plainly."""
+    if POSIX:
+        return {"cpu_seconds": CPU_SECONDS, "wall_seconds": WALL_SECONDS,
+                "memory_mb": MEMORY_BYTES // (1024 * 1024),
+                "note": "CPU, memory, file-size and process limits plus a wall clock"
+                        + (" (macOS may not enforce the memory cap)" if sys.platform == "darwin" else "")}
+    return {"cpu_seconds": None, "wall_seconds": WALL_SECONDS, "memory_mb": None,
+            "note": "Windows: wall-clock limit only. Use the Docker container for full limits."}
+
+
+def _child_env() -> dict:
+    env = {"PATH": "/usr/bin:/bin" if POSIX else os.environ.get("PATH", "")}
+    if not POSIX:  # Python on Windows needs these to start
+        for key in ("SYSTEMROOT", "SystemRoot", "TEMP", "TMP"):
+            if key in os.environ:
+                env[key] = os.environ[key]
+    return env
 
 
 def run_python_sandboxed(code: str, tests: str = "") -> dict:
@@ -65,9 +96,7 @@ def run_python_sandboxed(code: str, tests: str = "") -> dict:
         ``stdout``, ``stderr``, ``limits`` and ``source_sha256``.
     """
     source = code if not tests else f"{code}\n\n# --- tests ---\n{tests}\n"
-    receipt = {"source_sha256": _sha256(source), "limits": {
-        "cpu_seconds": CPU_SECONDS, "wall_seconds": WALL_SECONDS,
-        "memory_mb": MEMORY_BYTES // (1024 * 1024)}}
+    receipt = {"source_sha256": _sha256(source), "limits": active_limits()}
     if len(source) > MAX_SOURCE_CHARS:
         return {**receipt, "verdict": "error", "exit_code": None, "stdout": "",
                 "stderr": f"Source is {len(source)} chars; the limit is {MAX_SOURCE_CHARS}."}
@@ -79,7 +108,7 @@ def run_python_sandboxed(code: str, tests: str = "") -> dict:
             proc = subprocess.run(
                 [sys.executable, "-I", "-S", str(script)],
                 cwd=work, capture_output=True, text=True, timeout=WALL_SECONDS,
-                preexec_fn=_limit_resources, env={"PATH": "/usr/bin:/bin"},
+                preexec_fn=_limit_resources if POSIX else None, env=_child_env(),
             )
         except subprocess.TimeoutExpired as exc:
             partial = exc.stdout if isinstance(exc.stdout, str) else ""

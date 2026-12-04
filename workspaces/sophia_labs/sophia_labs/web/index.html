@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07090e">
+<title>Sophia-Labs</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<a class="skip" href="#exercise">Skip to exercise</a>
+<header class="top">
+  <div class="brand"><img src="/icon.svg" alt="" width="28" height="28"><span>Sophia-Labs</span></div>
+  <div class="top-actions">
+    <span id="model-pill" class="pill" role="status">Checking model…</span>
+    <button id="speak-toggle" class="icon-btn" aria-pressed="false" title="Speak replies aloud">🔈<span class="sr">Speak replies</span></button>
+    <button id="open-settings" class="btn ghost">Settings</button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <button class="tab" data-tab="path">Path</button>
+  <button class="tab active" data-tab="learn">Learn</button>
+  <button class="tab" data-tab="chat">Teacher</button>
+</nav>
+
+<main class="layout">
+  <aside id="path" class="panel pane" aria-label="Learning path">
+    <h2>CS2030 path</h2>
+    <p class="muted small" id="path-summary"></p>
+    <ol id="modules" class="modules"></ol>
+  </aside>
+
+  <section id="learn" class="panel pane active" aria-labelledby="ex-title">
+    <div class="ex-head">
+      <div>
+        <p class="eyebrow" id="ex-module"></p>
+        <h1 id="ex-title">Loading…</h1>
+      </div>
+      <div class="ex-nav">
+        <button id="prev-ex" class="btn ghost" aria-label="Previous exercise">←</button>
+        <span id="ex-count" class="muted small"></span>
+        <button id="next-ex" class="btn ghost" aria-label="Next exercise">→</button>
+      </div>
+    </div>
+    <p id="ex-goal" class="muted"></p>
+    <div id="exercise" class="prompt" tabindex="-1"></div>
+    <p id="ex-decl" class="decl" hidden></p>
+    <details id="hint-box"><summary>Hint</summary><p id="hint"></p></details>
+    <label for="editor" class="label">Your answer</label>
+    <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" rows="14"
+      placeholder="Write your code or formula here. Ctrl+Enter (⌘+Enter on Mac) checks it."></textarea>
+    <div class="row">
+      <button id="check" class="btn primary">Check my answer</button>
+      <button id="ask-help" class="btn ghost">Ask the teacher</button>
+    </div>
+    <div id="result" class="result" aria-live="polite" hidden></div>
+  </section>
+
+  <section id="chat" class="panel pane" aria-label="Teacher chat">
+    <div class="chat-head">
+      <h2>Teacher</h2>
+      <label class="small muted" for="teacher">Who answers</label>
+      <select id="teacher">
+        <option value="">Automatic</option>
+      </select>
+    </div>
+    <div id="messages" class="messages" aria-live="polite"></div>
+    <form id="chat-form" class="chat-form">
+      <button type="button" id="mic" class="icon-btn" title="Speak your question">🎙<span class="sr">Speak</span></button>
+      <label for="chat-input" class="sr">Message</label>
+      <textarea id="chat-input" rows="2" placeholder="Ask a question, paste code, or say 'hint'"></textarea>
+      <button class="btn primary" type="submit">Send</button>
+    </form>
+  </section>
+</main>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog" class="settings">
+    <h2 id="settings-title">Settings</h2>
+
+    <fieldset>
+      <legend>AI teacher</legend>
+      <label>Model provider
+        <select id="s-provider">
+          <option value="ollama">Ollama: runs on this computer (free, private)</option>
+          <option value="gemini">Gemini: Google's hosted service (needs GEMINI_API_KEY)</option>
+          <option value="none">None: guided mode, checks and hints only</option>
+        </select>
+      </label>
+      <label>Ollama address <input id="s-ollama-url" type="url" placeholder="http://127.0.0.1:11434"></label>
+      <label>Ollama model <input id="s-ollama-model" placeholder="qwen2.5:3b"></label>
+      <p id="model-help" class="small muted"></p>
+      <button type="button" id="pull-model" class="btn ghost">Download this model into Ollama</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Voice</legend>
+      <label>Voice
+        <select id="s-voice"></select>
+      </label>
+      <p id="voice-help" class="small muted"></p>
+      <button type="button" id="voice-setup" class="btn ghost">Set up the natural voice (about 120 MB)</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>This computer</legend>
+      <p id="lan-help" class="small muted"></p>
+      <p id="limits-help" class="small muted"></p>
+      <p id="data-help" class="small muted"></p>
+    </fieldset>
+
+    <div class="row end">
+      <button value="cancel" class="btn ghost">Close</button>
+      <button id="save-settings" value="save" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pairing" aria-labelledby="pair-title">
+  <form id="pair-form" class="settings">
+    <h2 id="pair-title">Enter the pairing code</h2>
+    <p class="muted">It's shown in the Sophia-Labs window on the computer running it.</p>
+    <input id="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" aria-label="Pairing code">
+    <p id="pair-error" class="error" role="alert"></p>
+    <div class="row end"><button class="btn primary">Connect</button></div>
+  </form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>
