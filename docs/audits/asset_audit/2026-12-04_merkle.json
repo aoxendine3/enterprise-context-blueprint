@@ -1,0 +1,88 @@
+{
+ "phase": "merkle",
+ "structures": [
+  {
+   "name": "catch DAG",
+   "path": "/home/user/enterprise-context-blueprint/core/memory/catch_log/merkle_catch_dag.json",
+   "nodes": 126,
+   "schemes": {
+    "legacy": 95,
+    "artifact": 14,
+    "evidence": 17
+   },
+   "broken_parent_links": [],
+   "hash_mismatches": [],
+   "root": "45a7eca360bfa7cd8883ed52496b276cd381090071a5621a0ec4da42a8b96299",
+   "verdict": "chain holds"
+  },
+  {
+   "name": "lineage nodes (merkle_db.sqlite)",
+   "path": "/home/user/enterprise-context-blueprint/memory/tri_brain/merkle_db.sqlite",
+   "nodes": 2,
+   "sessions": 1,
+   "node_id_mismatches": [],
+   "payload_hash_mismatches": [],
+   "broken_parent_links": [],
+   "global_root": "0918861db7d749553983ed8019d3179f121d573526d33e203154b87134de4a16",
+   "signatures": "not checked: HMAC key lives on the Mac (.sovereign/crypto_keys), correctly not in git"
+  },
+  {
+   "name": "lineage nodes (world_file.db, canonical)",
+   "verdict": "not in this checkout and never tracked in git: check on the Mac"
+  },
+  {
+   "name": "published root (merkle_root.hash)",
+   "claimed": "a71da2aa98f0a53142b33feb11ee5d3ac3b55a3117c579f028fd2ef68a45b202",
+   "known_good": "c26b3d7301cc0fd9ecb12985f6f929fac7601c212d709a60e6f5d4d42d18a8b1",
+   "matches_known_good": false,
+   "matches_merkle_db_root": false,
+   "note": "written from world_file.db on the Mac; only that file can confirm it"
+  },
+  {
+   "name": "file-hash registry (merkle_registry)",
+   "entries": 2473,
+   "files_present_here": 159,
+   "hash_drift": 32,
+   "not_checkable_here": 2314
+  },
+  {
+   "name": "file-hash registry (trinity_hashes)",
+   "entries": 4977,
+   "files_present_here": 0,
+   "hash_drift": 0,
+   "not_checkable_here": 4977
+  }
+ ],
+ "summary": {
+  "catch DAG": "chain holds",
+  "lineage nodes (merkle_db.sqlite)": {
+   "nodes": 2,
+   "sessions": 1,
+   "node_id_mismatches": [],
+   "payload_hash_mismatches": [],
+   "broken_parent_links": [],
+   "global_root": "0918861db7d749553983ed8019d3179f121d573526d33e203154b87134de4a16",
+   "signatures": "not checked: HMAC key lives on the Mac (.sovereign/crypto_keys), correctly not in git"
+  },
+  "lineage nodes (world_file.db, canonical)": "not in this checkout and never tracked in git: check on the Mac",
+  "published root (merkle_root.hash)": {
+   "claimed": "a71da2aa98f0a53142b33feb11ee5d3ac3b55a3117c579f028fd2ef68a45b202",
+   "known_good": "c26b3d7301cc0fd9ecb12985f6f929fac7601c212d709a60e6f5d4d42d18a8b1",
+   "matches_known_good": false,
+   "matches_merkle_db_root": false,
+   "note": "written from world_file.db on the Mac; only that file can confirm it"
+  },
+  "file-hash registry (merkle_registry)": {
+   "entries": 2473,
+   "files_present_here": 159,
+   "hash_drift": 32,
+   "not_checkable_here": 2314
+  },
+  "file-hash registry (trinity_hashes)": {
+   "entries": 4977,
+   "files_present_here": 0,
+   "hash_drift": 0,
+   "not_checkable_here": 4977
+  }
+ }
+}

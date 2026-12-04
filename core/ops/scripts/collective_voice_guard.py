@@ -14,6 +14,8 @@ preference — it is a governance rule, enforced here mechanically:
      Vance, DAXX, Jarvis, John, Orion, Selene, and the collective).
   3. NO FOREIGN BRANDING — no third-party assistant product may appear in our
      spoken or written surface.
+  5. CLARITY — no hype words and no absolute claim ("zero leaks", "100%",
+     "6x faster") without a source in the same sentence (claims_guard.py).
   4. NARRATION CADENCE — a dispatched turn declares its phase so the operator
      always hears: what we are about to do (NEXT), what just happened
      (BREAKDOWN), or the closing sum (SUMMARY).
@@ -58,6 +60,9 @@ OUTSIDE_VOICE = [
 # either, so this law cannot leak a brand into the project.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from outside_entity import scan_text  # noqa: E402
+# Clarity standard (docs/standards/COMMUNICATION_STANDARD.md): no hype words,
+# no unbacked absolutes. Adopted 2026-12-04 at Anthony's direction.
+from claims_guard import check_claims  # noqa: E402
 
 # Phases a dispatched turn may declare.
 PHASES = ("NEXT", "BREAKDOWN", "SUMMARY")
@@ -86,6 +91,8 @@ def check(text: str, require_plan: bool = False) -> dict:
             violations.append(f"{label}: ...{snippet}...")
     for v in scan_text(body):
         violations.append(f"outside entity ({v['kind']}): {v['detail']}")
+    for f in check_claims(body):
+        violations.append(f"overstated claim ({f['kind']}): '{f['phrase']}' needs a source or softer wording")
 
     phase = None
     pm = re.match(r"^\s*\[(NEXT|BREAKDOWN|SUMMARY)\]", body)
