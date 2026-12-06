@@ -1,0 +1,26 @@
+{
+  "chair_id": "01_formal_verification",
+  "status": "HYDRATED",
+  "last_wake_utc": "2026-12-06T03:48:23.050166+00:00",
+  "root_digest": "0296d888ef493e25a2d1af81ee2ab2f3f583cbb689ce2fa31a4601ee6ed564cd",
+  "capabilities": [
+    "z3_smt_verification",
+    "hoare_logic",
+    "separation_logic",
+    "ast_safety_gating",
+    "socratic_mentorship",
+    "fail_closed_verification"
+  ],
+  "bound_modules": [
+    "SOUL.md",
+    "profile.json",
+    "AGENTS.md",
+    "HEARTBEAT.json",
+    "../../silicon_bridge.py",
+    "../../scoped_primitives.py",
+    "../../innovator_engine.py",
+    "../../org_coordinator.py",
+    "../../session_scribe.py",
+    "../../receipts/AGI_5_LEVEL_ROADMAP.md"
+  ]
+}

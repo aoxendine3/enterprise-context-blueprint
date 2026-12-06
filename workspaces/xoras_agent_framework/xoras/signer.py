@@ -7,6 +7,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import time
 from dataclasses import dataclass, asdict
 from typing import Dict, Any, Optional
@@ -24,10 +25,11 @@ class EvidenceReceipt:
 
 class CryptographicSigner:
     def __init__(self, secret_key: Optional[bytes] = None, ed25519_private_bytes: Optional[bytes] = None):
-        if secret_key:
-            self.secret_key = secret_key
+        if secret_key is not None:
+            self.secret_key: Optional[bytes] = secret_key
         else:
-            self.secret_key = hashlib.sha256(b"XORAS_SYSTEMS_LLC_DEFAULT_AGENT_HMAC_KEY_2026").digest()
+            env_key = os.environ.get("XORAS_SIGNER_HMAC_KEY")
+            self.secret_key = env_key.encode("utf-8") if env_key else None
             
         # Ed25519 Asymmetric Key Pair
         try:
@@ -58,6 +60,8 @@ class CryptographicSigner:
             sig_bytes = self.ed25519_private_key.sign(envelope)
             signature_b64 = f"ed25519_{base64.b64encode(sig_bytes).decode('utf-8')}"
         else:
+            if not self.secret_key:
+                raise ValueError("HMAC secret_key is required when Ed25519 is unavailable; pass secret_key or set XORAS_SIGNER_HMAC_KEY")
             sig_bytes = hmac.new(self.secret_key, envelope, hashlib.sha256).digest()
             signature_b64 = f"hmac_{base64.b64encode(sig_bytes).decode('utf-8')}"
 
@@ -84,10 +88,14 @@ class CryptographicSigner:
             except Exception:
                 return False
         elif receipt.signature.startswith("hmac_"):
+            if not self.secret_key:
+                raise ValueError("HMAC secret_key is required when Ed25519 is unavailable; pass secret_key or set XORAS_SIGNER_HMAC_KEY")
             expected_sig = hmac.new(self.secret_key, envelope, hashlib.sha256).digest()
             actual_sig = base64.b64decode(receipt.signature[5:].encode("utf-8"))
             return hmac.compare_digest(expected_sig, actual_sig)
         else:
+            if not self.secret_key:
+                raise ValueError("HMAC secret_key is required when Ed25519 is unavailable; pass secret_key or set XORAS_SIGNER_HMAC_KEY")
             # Fallback legacy signature match
             expected_sig = hmac.new(self.secret_key, envelope, hashlib.sha256).digest()
             actual_sig = base64.b64decode(receipt.signature.encode("utf-8"))

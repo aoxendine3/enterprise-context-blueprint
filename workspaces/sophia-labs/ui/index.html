@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sophia Labs — XORAS Systems</title>
+  <style>
+    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --ok:#3fb950; --bad:#f85149; --warn:#d29922; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); }
+    header { display:flex; justify-content:space-between; align-items:center; padding:14px 24px; border-bottom:1px solid var(--border); background:var(--card); }
+    header h1 { margin:0; font-size:18px; letter-spacing:0.4px; }
+    .tag { font-size:12px; color:var(--muted); border:1px solid var(--border); padding:3px 8px; border-radius:999px; }
+    nav { display:flex; gap:8px; padding:12px 24px; border-bottom:1px solid var(--border); }
+    nav button { background:transparent; color:var(--muted); border:1px solid var(--border); padding:7px 14px; border-radius:6px; cursor:pointer; }
+    nav button.active { color:var(--text); border-color:var(--accent); background:#1f6feb22; }
+    main { max-width:1120px; margin:20px auto; padding:0 20px; display:grid; gap:16px; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; }
+    .card h2 { margin:0 0 10px; font-size:15px; }
+    textarea, input, select { width:100%; background:#0d1117; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:10px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; }
+    textarea { min-height:140px; resize:vertical; }
+    .btn { background:#238636; color:#fff; border:none; padding:9px 16px; border-radius:6px; cursor:pointer; font-weight:600; }
+    .btn.secondary { background:#1f6feb; }
+    .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:600; }
+    .FORMALLY_VERIFIED { background:#23863633; color:var(--ok); border:1px solid var(--ok); }
+    .FAILED, .BLOCKED { background:#f8514933; color:var(--bad); border:1px solid var(--bad); }
+    .TESTS_PASSED_UNPROVEN, .NOT_CHECKABLE { background:#d2992233; color:var(--warn); border:1px solid var(--warn); }
+    pre { white-space:pre-wrap; word-break:break-word; background:#0d1117; padding:10px; border-radius:6px; border:1px solid var(--border); font-size:12px; max-height:280px; overflow:auto; }
+    .item { padding:10px; border:1px solid var(--border); border-radius:6px; margin-bottom:8px; cursor:pointer; }
+    .item:hover { border-color:var(--accent); }
+    .muted { color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><h1>SOPHIA LABS</h1><div class="muted">XORAS Systems — CS2023+ Delta Verification &amp; Doctorate Faculty</div></div>
+    <div class="row" style="margin:0"><span class="tag" id="mastery-pill">Mastered: 0/6</span><span class="tag">Human Mentor: Escalation Ready</span></div>
+  </header>
+  <nav>
+    <button class="active" onclick="showTab('workbench', this)">Verify &amp; Coach</button>
+    <button onclick="showTab('learn', this)">CS2023+ Delta Courses</button>
+    <button onclick="showTab('faculty', this)">Doctorate Faculty (6)</button>
+    <button onclick="showTab('receipts', this)">Scribe &amp; DART Ledger</button>
+  </nav>
+  <main>
+    <section id="tab-workbench">
+      <div class="grid2">
+        <div class="card">
+          <h2>Code &amp; Invariant Submission</h2>
+          <label class="muted">Doctorate Chair</label>
+          <select id="chair-select"></select>
+          <label class="muted" style="display:block;margin-top:8px">Python Code</label>
+          <textarea id="code-box">def clamp_nonneg(x):
+    return x if x >= 0 else 0</textarea>
+          <label class="muted" style="display:block;margin-top:8px">Tests</label>
+          <textarea id="tests-box" style="min-height:80px">assert clamp_nonneg(5) == 5
+assert clamp_nonneg(-3) == 0</textarea>
+          <label class="muted" style="display:block;margin-top:8px">Z3 Spec (JSON, optional)</label>
+          <textarea id="z3-box" style="min-height:70px">{"vars":["x","y"],"pre":["x >= 0","y == x + 1"],"post":["y >= 1"]}</textarea>
+          <div class="row">
+            <button class="btn" onclick="runVerify()">Verify (AST + Sandbox + Z3)</button>
+            <button class="btn secondary" onclick="runCoach()">Ask Advisor / Coach</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Verification Receipt &amp; Coaching</h2>
+          <div id="badge-area" class="muted">Run verification or ask a question to generate a receipt.</div>
+          <label class="muted" style="display:block;margin-top:10px">Question for Sophia</label>
+          <input id="prompt-box" value="Coach me Socratically on this code and its invariants.">
+          <pre id="output-box" style="margin-top:10px">Ready.</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-learn" style="display:none"><div class="card"><h2>CS2023+ Delta Curriculum (20 Shifted Core Hours)</h2><div id="modules-list"></div></div></section>
+    <section id="tab-faculty" style="display:none"><div class="card"><h2>6 Doctorate Faculty Chairs</h2><div id="faculty-list"></div></div></section>
+    <section id="tab-receipts" style="display:none"><div class="card"><h2>Session Scribe &amp; DART Audit Trail</h2><pre id="ledger-box">Loading...</pre></div></section>
+  </main>
+
+  <script>
+    let STATE = {};
+    function showTab(name, btn) {
+      for (const id of ['workbench','learn','faculty','receipts']) {
+        document.getElementById('tab-' + id).style.display = (id === name) ? 'block' : 'none';
+      }
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (name === 'receipts') loadState();
+    }
+    async function loadState() {
+      const r = await fetch('/api/state');
+      STATE = await r.json();
+      const sel = document.getElementById('chair-select');
+      if (!sel.options.length) {
+        STATE.chairs.forEach(c => {
+          const o = document.createElement('option');
+          o.value = c.id; o.textContent = c.seat; sel.appendChild(o);
+        });
+      }
+      document.getElementById('mastery-pill').textContent = `Mastered: ${STATE.learner.mastered.length}/${STATE.modules.length}`;
+      const ml = document.getElementById('modules-list');
+      ml.innerHTML = '';
+      STATE.modules.forEach(m => {
+        const done = STATE.learner.mastered.includes(m.id) ? ' [MASTERED]' : '';
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `<strong>${m.title}${done}</strong><div class="muted">${m.block} — ${m.objective}</div>`;
+        div.onclick = () => {
+          document.getElementById('chair-select').value = m.chair_id;
+          document.getElementById('code-box').value = m.starter_code;
+          document.getElementById('tests-box').value = m.tests;
+          document.getElementById('z3-box').value = m.z3_spec ? JSON.stringify(m.z3_spec) : '';
+          document.getElementById('prompt-box').value = m.socratic_hint;
+          window.activeModuleId = m.id;
+          showTab('workbench', document.querySelector('nav button'));
+        };
+        ml.appendChild(div);
+      });
+      const fl = document.getElementById('faculty-list');
+      fl.innerHTML = '';
+      STATE.chairs.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `<strong>${c.seat}</strong><div class="muted">${c.degree}</div>`;
+        fl.appendChild(div);
+      });
+      document.getElementById('ledger-box').textContent = JSON.stringify(STATE.scribe_chain, null, 2) + '\n\n' + STATE.transcript_tail;
+    }
+    function parseSpec() {
+      const raw = document.getElementById('z3-box').value.trim();
+      if (!raw) return null;
+      return JSON.parse(raw);
+    }
+    async function runVerify() {
+      const body = {
+        module_id: window.activeModuleId || 'custom',
+        chair_id: document.getElementById('chair-select').value,
+        code: document.getElementById('code-box').value,
+        tests: document.getElementById('tests-box').value,
+        z3_spec: parseSpec()
+      };
+      const r = await fetch('/api/verify', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+      const data = await r.json();
+      const dartSeq = data.scribe_entry ? data.scribe_entry.dart_seq : 'n/a';
+      document.getElementById('badge-area').innerHTML = `<span class="badge ${data.receipt.badge}">${data.receipt.badge}</span> sha256: <code>${data.receipt.sha256.slice(0,12)}</code> | dart_seq: <code>${dartSeq}</code>`;
+      document.getElementById('output-box').textContent = JSON.stringify(data.receipt, null, 2);
+      loadState();
+    }
+    async function runCoach() {
+      const body = {
+        chair_id: document.getElementById('chair-select').value,
+        prompt: document.getElementById('prompt-box').value,
+        code: document.getElementById('code-box').value,
+        tests: document.getElementById('tests-box').value,
+        z3_spec: parseSpec()
+      };
+      const r = await fetch('/api/coach', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+      const data = await r.json();
+      const receipt = data.verification ? data.verification.receipt : null;
+      const badge = receipt ? receipt.badge : 'NOT_CHECKABLE';
+      const reply = (data.model_response && (data.model_response.text || data.model_response.error)) || 'No model response.';
+      document.getElementById('badge-area').innerHTML = `<span class="badge ${badge}">${badge}</span> Chair: <strong>${data.chair_id}</strong>`;
+      document.getElementById('output-box').textContent = reply + '\n\n---\nReceipt:\n' + JSON.stringify(receipt, null, 2);
+      loadState();
+    }
+    loadState();
+  </script>
+</body>
+</html>

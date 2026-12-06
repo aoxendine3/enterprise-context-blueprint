@@ -1,0 +1,10 @@
+{
+  "chair_id": "03_distributed_consensus",
+  "schema": "xoras.sophia.citizen_capsule.v1",
+  "status": "SYNCED",
+  "root_digest": "4aac6069dcc054fa91016894b1912d5e3f91bd8ef64121f16454be5cc566e820",
+  "soul_sha256": "33116e232e2061ef6d3e0554833def6c9ba3b6cb50828449b51eafc1e831657d",
+  "agents_sha256": "a53c8dfb5427691d09d60005888e267024a69b1beca393ea99cfb639c09fec28",
+  "db_file": "capsule_memory.db",
+  "updated_utc": "2026-12-06T03:48:23.053627+00:00"
+}

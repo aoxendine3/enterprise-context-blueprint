@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sophia-labs"
+version = "0.1.0"
+description = "Sophia Labs standalone verification, faculty registry, and local-first coaching SDK by XORAS Systems."
+authors = [
+    { name = "XORAS Systems" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "z3-solver>=4.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
+
+[tool.setuptools]
+py-modules = [
+    "sophia_sdk",
+    "verifier_pipeline",
+    "session_scribe",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

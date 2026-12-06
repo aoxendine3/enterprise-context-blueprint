@@ -1,0 +1,26 @@
+{
+  "chair_id": "04_ai_epistemology",
+  "status": "HYDRATED",
+  "last_wake_utc": "2026-12-06T03:48:23.053866+00:00",
+  "root_digest": "7c42ce4b2b04ca46cbd69f810f8ad1353088e18feecf8b97d2e120c86ebac854",
+  "capabilities": [
+    "epistemic_grounding",
+    "agm_belief_revision",
+    "hyperbolic_semantic_gating",
+    "local_inference_governance",
+    "socratic_mentorship",
+    "fail_closed_verification"
+  ],
+  "bound_modules": [
+    "SOUL.md",
+    "profile.json",
+    "AGENTS.md",
+    "HEARTBEAT.json",
+    "../../silicon_bridge.py",
+    "../../scoped_primitives.py",
+    "../../innovator_engine.py",
+    "../../org_coordinator.py",
+    "../../session_scribe.py",
+    "../../receipts/AGI_5_LEVEL_ROADMAP.md"
+  ]
+}

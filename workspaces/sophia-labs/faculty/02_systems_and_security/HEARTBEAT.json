@@ -1,0 +1,26 @@
+{
+  "chair_id": "02_systems_and_security",
+  "status": "HYDRATED",
+  "last_wake_utc": "2026-12-06T03:48:23.051107+00:00",
+  "root_digest": "e5099f10eaa89d078cb1970cedbbcd3080e45a895b616491474d63d3dc056853",
+  "capabilities": [
+    "kernel_containment",
+    "memory_safety",
+    "seccomp_bpf_audit",
+    "sandbox_isolation",
+    "socratic_mentorship",
+    "fail_closed_verification"
+  ],
+  "bound_modules": [
+    "SOUL.md",
+    "profile.json",
+    "AGENTS.md",
+    "HEARTBEAT.json",
+    "../../silicon_bridge.py",
+    "../../scoped_primitives.py",
+    "../../innovator_engine.py",
+    "../../org_coordinator.py",
+    "../../session_scribe.py",
+    "../../receipts/AGI_5_LEVEL_ROADMAP.md"
+  ]
+}

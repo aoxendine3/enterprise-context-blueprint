@@ -1,0 +1,10 @@
+{
+  "chair_id": "02_systems_and_security",
+  "schema": "xoras.sophia.citizen_capsule.v1",
+  "status": "SYNCED",
+  "root_digest": "e5099f10eaa89d078cb1970cedbbcd3080e45a895b616491474d63d3dc056853",
+  "soul_sha256": "e8241e265ac0f0327ca0bc533beaf1ca920f44f4364c16b6f83c9f2adbe61bed",
+  "agents_sha256": "0ae013888ca648f6d8062294b8421e893b0a9db4651a42890e674854ad5c833e",
+  "db_file": "capsule_memory.db",
+  "updated_utc": "2026-12-06T03:48:23.052389+00:00"
+}

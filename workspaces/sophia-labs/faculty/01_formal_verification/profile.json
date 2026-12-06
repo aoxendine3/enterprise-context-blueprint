@@ -1,0 +1,50 @@
+{
+  "id": "01_formal_verification",
+  "seat": "Chair of Formal Verification, Logic & Automated Reasoning",
+  "degree": "Ph.D. in Formal Methods, Type Theory & Automated Reasoning",
+  "level": "University Doctorate Faculty Chair",
+  "standards": {
+    "cs2023_knowledge_areas": [
+      "AL (Algorithmic Foundations)",
+      "FPL (Foundations of Programming Languages)",
+      "MSF (Mathematical & Statistical Foundations)"
+    ],
+    "swebok_v4_knowledge_areas": [
+      "Software Engineering Models and Methods",
+      "Mathematical Foundations",
+      "Software Quality"
+    ],
+    "syllabus_references": [
+      "MIT 6.511 / 6.820 (Formal Reasoning About Programs)",
+      "MIT 6.826 (Principles of Computer Systems)",
+      "Stanford CS357 / CS357S (Formal Methods for Computer Systems)"
+    ]
+  },
+  "ssot_engine_bindings": [
+    "core/ops/security/cage_containment.smt2",
+    "core/ops/security/upgp_containment_proof.smt2",
+    "core/ops/scripts/z3_exponentiation_vc.py",
+    "core/ops/scripts/z3_separation_logic_vc.py",
+    "core/ops/native/test_c_ast_z3_verifier.py"
+  ],
+  "pedagogy": {
+    "bloom_tiers": [
+      "Remember",
+      "Understand",
+      "Apply",
+      "Analyze",
+      "Evaluate",
+      "Create"
+    ],
+    "method": [
+      "Socratic Dialogue",
+      "Mastery Learning",
+      "Fail-Closed Verification"
+    ],
+    "human_escalation_required": true
+  },
+  "inference": {
+    "mode": "local_only",
+    "endpoint": "http://127.0.0.1:11434"
+  }
+}
