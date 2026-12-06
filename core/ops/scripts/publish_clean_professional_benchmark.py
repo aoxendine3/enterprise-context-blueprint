@@ -7,7 +7,7 @@ import urllib.request
 import sys
 
 REPO_DIR = "/tmp/kaggle-benchmark-assets"
-API_KEY = "zqVSGpmDdfZDdzKzyJyFcSp9"
+API_KEY = os.environ.get("DEVTO_API_KEY", "")
 ARTICLE_ID = 4824977
 COVER_IMAGE = "https://raw.githubusercontent.com/aoxendine3/kaggle-benchmark-assets/main/kaggle_benchmark_hero_cover_banner.jpg"
 

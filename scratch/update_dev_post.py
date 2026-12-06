@@ -1,8 +1,9 @@
 import urllib.request
 import json
+import os
 
 article_id = "4824977"
-api_key = "zqVSGpmDdfZDdzKzyJyFcSp9"
+api_key = os.environ.get("DEVTO_API_KEY", "")
 
 markdown_body = """---
 title: "Multi-Turn Agentic Context Decay & State Pollution: Benchmarking 18,432-D Poincaré Memory vs Gemini 3.5 & Gemma-4"

@@ -192,8 +192,8 @@ To show hidden files temporarily in Finder: **Cmd+Shift+.** (toggle). Use only f
 | [`high-confidence-cleanup-report.md`](./high-confidence-cleanup-report.md) | Safe cache/symlink cleanup already performed |
 | [`wake-surface-hardening-report.md`](./wake-surface-hardening-report.md) | Wake/log surface hardening (relates to `~/.xoras_wake.log`) |
 | [`memory-trust-hardening-report.md`](./memory-trust-hardening-report.md) | Memory/trust boundaries (relates to `memory/`, `.gemini/brain`) |
-| [`LEGACY_REDIRECTS.md`](../../LEGACY_REDIRECTS.md) | Planned Desktop symlink migrations |
-| [`ROOTS.md`](../../ROOTS.md) | Canonical folder schema and guardrails |
+| [`LEGACY_REDIRECTS.md`](../../../../barn/archives/the_barn/root_scripts/LEGACY_REDIRECTS.md) | Planned Desktop symlink migrations |
+| [`ROOTS.md`](../../../../ROOTS.md) | Canonical folder schema and guardrails |
 
 When `FULL_SYSTEM_AUDIT.md` is created, add a back-link from that doc to this file under **Hidden & Home-Dir State**.
 

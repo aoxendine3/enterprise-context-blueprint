@@ -1,0 +1,10 @@
+{
+  "chair_id": "04_ai_epistemology",
+  "schema": "xoras.sophia.citizen_capsule.v1",
+  "status": "SYNCED",
+  "root_digest": "7c42ce4b2b04ca46cbd69f810f8ad1353088e18feecf8b97d2e120c86ebac854",
+  "soul_sha256": "131f0c28973948476044855d20755cc0044caf3b4d9e33c7e322861d9b9f1778",
+  "agents_sha256": "2d5fcc128c880269c813d8ded29a7345bab99cce55f4ff8db860e098db6804c7",
+  "db_file": "capsule_memory.db",
+  "updated_utc": "2026-12-06T03:48:23.054896+00:00"
+}

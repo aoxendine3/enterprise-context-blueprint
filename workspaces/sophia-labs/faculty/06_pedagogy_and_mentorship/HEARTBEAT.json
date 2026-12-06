@@ -1,0 +1,26 @@
+{
+  "chair_id": "06_pedagogy_and_mentorship",
+  "status": "HYDRATED",
+  "last_wake_utc": "2026-12-06T03:48:23.056287+00:00",
+  "root_digest": "48af395f5b05ccf834cd97b2094d3057728bd38aa898950111b44a036df031a1",
+  "capabilities": [
+    "adaptive_cs_pedagogy",
+    "bloom_taxonomy_diagnosis",
+    "mastery_gating",
+    "cs2023_plus_delta_curriculum",
+    "socratic_mentorship",
+    "fail_closed_verification"
+  ],
+  "bound_modules": [
+    "SOUL.md",
+    "profile.json",
+    "AGENTS.md",
+    "HEARTBEAT.json",
+    "../../silicon_bridge.py",
+    "../../scoped_primitives.py",
+    "../../innovator_engine.py",
+    "../../org_coordinator.py",
+    "../../session_scribe.py",
+    "../../receipts/AGI_5_LEVEL_ROADMAP.md"
+  ]
+}

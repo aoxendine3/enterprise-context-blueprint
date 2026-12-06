@@ -1,0 +1,26 @@
+{
+  "chair_id": "05_software_engineering_governance",
+  "status": "HYDRATED",
+  "last_wake_utc": "2026-12-06T03:48:23.055123+00:00",
+  "root_digest": "8bb587634375419af70de700ce7f9c6056800f3e5eac558a252a53fbbbbf0ae1",
+  "capabilities": [
+    "swebok_v4_governance",
+    "architecture_review",
+    "epistemic_provenance",
+    "release_gate_enforcement",
+    "socratic_mentorship",
+    "fail_closed_verification"
+  ],
+  "bound_modules": [
+    "SOUL.md",
+    "profile.json",
+    "AGENTS.md",
+    "HEARTBEAT.json",
+    "../../silicon_bridge.py",
+    "../../scoped_primitives.py",
+    "../../innovator_engine.py",
+    "../../org_coordinator.py",
+    "../../session_scribe.py",
+    "../../receipts/AGI_5_LEVEL_ROADMAP.md"
+  ]
+}

@@ -208,3 +208,15 @@ core/ops/scripts/fullscreen_ui/current_transcript.txt
 # macOS AppleDouble & Finder metadata
 ._*
 .DS_Store
+
+# OAuth & credential exclusions (CONV-STD-001)
+client_secret*.json
+*client_secret*.json
+*credentials*.json
+*.p12
+*.pfx
+**/.env
+**/.env.*
+!*.env.example
+**/xoras.env.yaml
+!**/xoras.env.yaml.example

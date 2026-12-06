@@ -14,8 +14,10 @@ class XORASSerpAPIClient:
         if api_key:
             self.api_key = api_key
         else:
-            # Fallback to system environment config
-            self.api_key = os.environ.get("SERPAPI_API_KEY", "e9978d7e19db5418e9a11815286be53af5a0a69675b1160c306c2636b667387e")
+            # Fail-closed: require explicit env configuration
+            self.api_key = os.environ.get("XORAS_SERPAPI_KEY") or os.environ.get("SERPAPI_API_KEY")
+            if not self.api_key:
+                raise ValueError("XORAS_SERPAPI_KEY or SERPAPI_API_KEY is required")
 
     def search(self, query: str, engine: str = "google", **kwargs) -> Dict[str, Any]:
         """Executes a structured search query via SerpAPI."""

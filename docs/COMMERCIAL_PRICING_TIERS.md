@@ -40,7 +40,7 @@ To support ongoing maintenance, continuous integration hardware, and cross-platf
 <script async src="https://js.stripe.com/v3/buy-button.js"></script>
 <stripe-buy-button
   buy-button-id="buy_btn_1UMvNZDvwBN84qg66VqfyYeE"
-  publishable-key="pk_live_51TVkhdDvwBN84qg6xvgNc7EmIqwfPn5JuWPlt26pIoHAD4Nh5FCVtbGW0nhH276AAOgzZGWO3Z3L0ioidVbAcqUv00tRy9YkDm">
+  publishable-key="<STRIPE_PUBLISHABLE_KEY>">
 </stripe-buy-button>
 ```
 

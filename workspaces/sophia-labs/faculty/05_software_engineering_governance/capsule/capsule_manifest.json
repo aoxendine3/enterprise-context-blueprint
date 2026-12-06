@@ -1,0 +1,10 @@
+{
+  "chair_id": "05_software_engineering_governance",
+  "schema": "xoras.sophia.citizen_capsule.v1",
+  "status": "SYNCED",
+  "root_digest": "8bb587634375419af70de700ce7f9c6056800f3e5eac558a252a53fbbbbf0ae1",
+  "soul_sha256": "d6c693add7454161062ca803990b60b053e6a152883bca1ffb0c106c3a317dfe",
+  "agents_sha256": "b949f19095bcb3fe579ccf72d8e2c54090a8464bdec75aac605b7c94e3802485",
+  "db_file": "capsule_memory.db",
+  "updated_utc": "2026-12-06T03:48:23.056078+00:00"
+}

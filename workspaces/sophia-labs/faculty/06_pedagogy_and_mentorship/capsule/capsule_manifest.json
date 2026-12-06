@@ -1,0 +1,10 @@
+{
+  "chair_id": "06_pedagogy_and_mentorship",
+  "schema": "xoras.sophia.citizen_capsule.v1",
+  "status": "SYNCED",
+  "root_digest": "48af395f5b05ccf834cd97b2094d3057728bd38aa898950111b44a036df031a1",
+  "soul_sha256": "fc61c3951f8668382bd4333505c09479b9ee6cf941ac333913606373eb14efea",
+  "agents_sha256": "f06cd1452e216e1ebfea50fa1b968285e9b478e55af450f86eaa1a113a4fb0d6",
+  "db_file": "capsule_memory.db",
+  "updated_utc": "2026-12-06T03:48:23.057281+00:00"
+}

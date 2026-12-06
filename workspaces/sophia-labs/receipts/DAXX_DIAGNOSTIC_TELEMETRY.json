@@ -1,0 +1,125 @@
+{
+  "system": "XORAS_SYSTEMS_SOPHIA_LABS",
+  "sweep": "DAXX_6_BATTERY_DIAGNOSTIC_SWEEP",
+  "timestamp_utc": "2026-12-06T03:48:23.036109+00:00",
+  "elapsed_s": 0.1369,
+  "batteries_passed": 6,
+  "batteries_total": 6,
+  "all_passed": true,
+  "batteries": {
+    "battery_1": {
+      "battery": "B1_BARE_METAL_TELEMETRY",
+      "passed": true,
+      "neon": {
+        "n": 18432,
+        "iterations": 5000,
+        "elapsed_s": 0.012266,
+        "total_bytes": 737280000,
+        "mb_per_sec": 57324.06,
+        "checksum": 80630156.25
+      },
+      "alignment": {
+        "cache_line_bytes": 128,
+        "aligned_buffer_128b": true,
+        "hex_cell_3200_bytes": 3200,
+        "hex_cell_ed25519_bytes": 3200,
+        "ed25519_vec_offset": 64,
+        "ed25519_sig_offset": 3136
+      }
+    },
+    "battery_2": {
+      "battery": "B2_NETWORK_GAUNTLET",
+      "passed": true,
+      "udp_burst": {
+        "protocol_port_reference": 11434,
+        "bound_ephemeral_port": 60957,
+        "packets_sent": 500,
+        "packets_received": 500,
+        "packets_rejected": 0,
+        "drop_rate": 0.0,
+        "bytes_transmuted": 1600000,
+        "elapsed_s": 0.005685,
+        "mb_per_sec": 268.39
+      },
+      "tcp_control_plane": {
+        "samples": 100,
+        "slo_p95_ms": 5.0,
+        "min_ms": 0.0344,
+        "mean_ms": 0.0607,
+        "p50_ms": 0.0627,
+        "p95_ms": 0.0741,
+        "max_ms": 0.0987
+      }
+    },
+    "battery_3": {
+      "battery": "B3_CRYPTO_ADVERSARIAL",
+      "passed": true,
+      "ed25519": {
+        "iterations": 1000,
+        "signs_per_sec": 56080.79,
+        "verifies_per_sec": 26112.93,
+        "valid_envelope_verified": true
+      },
+      "bit_flip_injection": {
+        "probes_tested": 8,
+        "probes_rejected": 8,
+        "rejection_rate": 1.0
+      },
+      "replay_failsafe": {
+        "duplicate_nonce_rejected": true,
+        "ledger_row_count": 1
+      }
+    },
+    "battery_4": {
+      "battery": "B4_MTPO_SAGA_ROLLBACK",
+      "passed": true,
+      "original_sha256": "526b5e3ade85ede9e7965cfcf42a0cd490d79c72279df2cc56f321ea1497a597",
+      "mutated_sha256": "788e2f4715a1877554bcbcf394c70274546b8902d01019b4c65ce9878a0cafb2",
+      "restored_sha256": "526b5e3ade85ede9e7965cfcf42a0cd490d79c72279df2cc56f321ea1497a597",
+      "sha256_exact_match": true,
+      "rolled_back": true,
+      "advisory_signals_delivered": 1
+    },
+    "battery_5": {
+      "battery": "B5_MARS_4_LAYER_GATE",
+      "passed": true,
+      "layer_1_ast": {
+        "files_scanned": 29,
+        "syntax_failures": 0
+      },
+      "layer_2_sast": {
+        "unsafe_calls": 0,
+        "secret_hits": 0
+      },
+      "layer_3_native_dylib": {
+        "exists": true,
+        "path": "/private/tmp/ecb_push_main/workspaces/sophia-labs/native/libxoras_silicon.dylib",
+        "expected_symbols": 7,
+        "missing_symbols": []
+      },
+      "layer_4_sanitizer_clean": {
+        "sanitizer_runtime_refs": [],
+        "clean": true
+      }
+    },
+    "battery_6": {
+      "battery": "B6_TREPO_FAULT_LOCALIZATION",
+      "passed": true,
+      "earliest_trusted_frame": "run_battery_6_trepo_localization",
+      "scalar_range_guards": {
+        "valid_in_domain": true,
+        "nan_rejected": true,
+        "inf_rejected": true,
+        "oob_rejected": true
+      },
+      "pointer_guards": {
+        "live_buffer_mapped": true,
+        "closed_buffer_rejected": true,
+        "null_rejected": true,
+        "unaligned_rejected": true
+      }
+    }
+  },
+  "scribe_seq": 3,
+  "scribe_sha256": "c4d415e51021566bfe8cfd903ef34494ffa3fefaca14c407cec82332b340ad50"
+}

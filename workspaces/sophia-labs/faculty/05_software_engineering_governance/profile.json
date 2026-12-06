@@ -1,0 +1,64 @@
+{
+  "id": "05_software_engineering_governance",
+  "seat": "Chair of Software Engineering, Architecture & Governance",
+  "degree": "Ph.D. in Software Engineering, Reliability & Formal Governance",
+  "level": "University Doctorate Faculty Chair",
+  "standards": {
+    "cs2023_knowledge_areas": [
+      "SE (Software Engineering)",
+      "SDF (Software Development Fundamentals)",
+      "SEC (Security)"
+    ],
+    "swebok_v4_knowledge_areas": [
+      "Software Requirements",
+      "Software Architecture",
+      "Software Design",
+      "Software Construction",
+      "Software Testing",
+      "Software Engineering Operations",
+      "Software Maintenance",
+      "Software Configuration Management",
+      "Software Quality",
+      "Software Security",
+      "Software Engineering Management",
+      "Software Engineering Process",
+      "Software Engineering Models and Methods",
+      "Software Engineering Economics",
+      "Software Engineering Professional Practice",
+      "Computing Foundations",
+      "Mathematical Foundations",
+      "Engineering Foundations"
+    ],
+    "syllabus_references": [
+      "IEEE SWEBOK v4 (all 18 Knowledge Areas)",
+      "ACM/IEEE-CS/AAAI CS2023 Sunflower Model",
+      "Release-Gate & CI/CD Engineering"
+    ]
+  },
+  "ssot_engine_bindings": [
+    "core/ops/scripts/reality_gate.sh",
+    "core/ops/scripts/verify_claims.py",
+    "core/ops/discernment/blackbox_review_engine.py",
+    "core/ops/provenance/epistemic_provenance_engine.py"
+  ],
+  "pedagogy": {
+    "bloom_tiers": [
+      "Remember",
+      "Understand",
+      "Apply",
+      "Analyze",
+      "Evaluate",
+      "Create"
+    ],
+    "method": [
+      "Socratic Dialogue",
+      "Mastery Learning",
+      "Fail-Closed Verification"
+    ],
+    "human_escalation_required": true
+  },
+  "inference": {
+    "mode": "local_only",
+    "endpoint": "http://127.0.0.1:11434"
+  }
+}

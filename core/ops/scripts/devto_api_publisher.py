@@ -5,7 +5,7 @@ import subprocess
 import time
 import os
 
-API_KEY = "zqVSGpmDdfZDdzKzyJyFcSp9"
+API_KEY = os.environ.get("DEVTO_API_KEY", "")
 BASE_URL = "https://dev.to/api/articles"
 
 TITLE = "Multi-Turn Agentic Context Decay & State Pollution: Benchmarking 18,432-D Poincaré Memory vs Gemini 3.5 & Gemma-4"
