@@ -5,7 +5,7 @@ import subprocess
 import time
 import os
 
-API_KEY = "zqVSGpmDdfZDdzKzyJyFcSp9"
+API_KEY = os.environ.get("DEVTO_API_KEY", "")
 ARTICLE_ID = 4824977
 BASE_URL = f"https://dev.to/api/articles/{ARTICLE_ID}"
 

@@ -39,5 +39,11 @@ def test_soc2_compliance_auditor():
     assert report.compliance_verdict == "NON_COMPLIANT_MISSING_LOGS"
 
 def test_serpapi_client_initialization():
-    client = XORASSerpAPIClient()
-    assert client.api_key is not None
+    import os
+    from unittest.mock import patch
+    import pytest
+    with patch.dict(os.environ, {}, clear=True):
+        with pytest.raises(ValueError, match="SERPAPI_API_KEY"):
+            XORASSerpAPIClient()
+    client = XORASSerpAPIClient(api_key="test-key")
+    assert client.api_key == "test-key"

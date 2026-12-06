@@ -3,7 +3,7 @@ import sys
 import json
 import urllib.request
 
-API_KEY = os.environ.get("ELEVENLABS_API_KEY", "sk_d55face808a29a43e637767eb1a6ab62a490d58ca4a5925b")
+API_KEY = os.environ.get("ELEVENLABS_API_KEY", "")
 # George / Narrative Voice ID: JBFqnCBsd6RMkjVDRZzb or Eric: DdNHQEC7ANncWzt6Iivg
 VOICE_ID = sys.argv[1] if len(sys.argv) > 1 else "JBFqnCBsd6RMkjVDRZzb" # George
 OUTPUT_PATH = sys.argv[2] if len(sys.argv) > 2 else "memory/agent_logs/industry_bottleneck_narration.mp3"

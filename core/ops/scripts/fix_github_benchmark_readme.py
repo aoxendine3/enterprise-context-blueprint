@@ -6,7 +6,7 @@ import json
 import urllib.request
 
 REPO_DIR = "/tmp/kaggle-benchmark-assets"
-API_KEY = "zqVSGpmDdfZDdzKzyJyFcSp9"
+API_KEY = os.environ.get("DEVTO_API_KEY", "")
 ARTICLE_ID = 4824977
 
 BENCHMARK_README_CONTENT = """# Kaggle Multi-Turn Agentic Context & State Pollution Benchmark (2026)

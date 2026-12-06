@@ -6,7 +6,7 @@ import time
 import urllib.request
 import subprocess
 
-API_KEY = os.environ.get("ELEVENLABS_API_KEY", "sk_d55face808a29a43e637767eb1a6ab62a490d58ca4a5925b")
+API_KEY = os.environ.get("ELEVENLABS_API_KEY", "")
 
 VOICE_MAP = {
     "MAXX": "JBFqnCBsd6RMkjVDRZzb",      # George

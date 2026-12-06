@@ -218,3 +218,5 @@ client_secret*.json
 **/.env
 **/.env.*
 !*.env.example
+**/xoras.env.yaml
+!**/xoras.env.yaml.example
