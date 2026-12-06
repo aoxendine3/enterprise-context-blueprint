@@ -24,7 +24,7 @@ jobs:
     runs-on: macos-14 # Apple Silicon M-series runner for bare metal parity
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: "Move 1: Zero-Trust Digest-Pinned Zig Toolchain Install (Dual-Mirror Proof)"
         run: |

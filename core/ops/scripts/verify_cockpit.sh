@@ -2,7 +2,11 @@
 # Verification-only cockpit gate. Never regenerates dist assets.
 set -euo pipefail
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SCRIPT_REALPATH="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
+REPO="$(cd "$(dirname "$SCRIPT_REALPATH")/../.." && pwd)"
+if [ "$(basename "$REPO")" = "core" ]; then
+  REPO="$(dirname "$REPO")"
+fi
 COCKPIT="$REPO/workspaces/telemetry_cockpit"
 DIST="$COCKPIT/dist"
 

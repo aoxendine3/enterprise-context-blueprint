@@ -58,3 +58,26 @@ jobs:
       - name: Run Sophia Labs Test Suite
         run: |
           PYTHONPATH=workspaces/sophia-labs pytest -o addopts="" --rootdir=workspaces/sophia-labs workspaces/sophia-labs/tests -v
+
+  doc-and-cockpit-gate:
+    name: Doc Truth, Sync & Telemetry Cockpit Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+
+      - name: Run Doc Truth Audit, Doc Sync Gate & Telemetry Cockpit Suite
+        run: |
+          python3 core/ops/scripts/doc_truth_audit.py
+          python3 core/ops/scripts/enforce_doc_sync_gate.py
+          bash core/ops/scripts/verify_cockpit.sh
