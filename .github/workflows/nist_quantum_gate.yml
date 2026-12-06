@@ -2,7 +2,7 @@ name: NIST & Quantum Security Gate
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, "feat/**", "ci/**", "security/**" ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   nist-quantum-verify:
-    name: NIST RMF/SP800-90B & Quantum Verification
+    name: NIST RMF/SP800-90B, Quantum & Sophia Labs Verification
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -26,10 +26,14 @@ jobs:
       - name: Install Python verification dependencies
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install cryptography pytest
+          python3 -m pip install cryptography pytest z3-solver
 
       - name: Run NIST Formal Verifier, SP 800-90B Entropy & Quantum Node 20 Suite
         run: |
           python3 core/ops/native/nist_formal_verifier.py
           python3 core/ops/scripts/nist_sp800_90b_entropy_checker.py
           pytest -o addopts="" --rootdir=workspaces/sandboxes/trifecta_challenge workspaces/sandboxes/trifecta_challenge/tests/test_node_20_zorex_quantum.py -v
+
+      - name: Run Sophia Labs Test Suite
+        run: |
+          PYTHONPATH=workspaces/sophia-labs pytest -o addopts="" --rootdir=workspaces/sophia-labs workspaces/sophia-labs/tests -v
