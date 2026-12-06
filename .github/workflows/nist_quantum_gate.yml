@@ -1,0 +1,35 @@
+name: NIST & Quantum Security Gate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nist-quantum-verify:
+    name: NIST RMF/SP800-90B & Quantum Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python verification dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install cryptography pytest
+
+      - name: Run NIST Formal Verifier, SP 800-90B Entropy & Quantum Node 20 Suite
+        run: |
+          python3 core/ops/native/nist_formal_verifier.py
+          python3 core/ops/scripts/nist_sp800_90b_entropy_checker.py
+          pytest -o addopts="" --rootdir=workspaces/sandboxes/trifecta_challenge workspaces/sandboxes/trifecta_challenge/tests/test_node_20_zorex_quantum.py -v
