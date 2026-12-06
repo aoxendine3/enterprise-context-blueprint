@@ -173,8 +173,10 @@ def run_battery_2_network_gauntlet(
         t0 = time.perf_counter()
         try:
             target = (receiver.host, receiver.port)
-            for dgram in datagrams:
+            for idx, dgram in enumerate(datagrams):
                 sender.sendto(dgram, target)
+                if (idx + 1) % 32 == 0:
+                    time.sleep(0.0001)
             deadline = time.perf_counter() + 2.0
             while len(received_seqs) < burst_count and time.perf_counter() < deadline:
                 time.sleep(0.001)

@@ -432,6 +432,12 @@ class UdpHexCellReceiver:
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
             self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            for rcvbuf in (4 * 1024 * 1024, 2 * 1024 * 1024):
+                try:
+                    self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, rcvbuf)
+                    break
+                except OSError:
+                    continue
             self._sock.setblocking(False)
             self._sock.bind((host, port))
         except Exception:
